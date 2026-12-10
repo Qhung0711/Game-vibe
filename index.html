@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Đại Chiến Nữ Hiệp 2.1 – Anime Action RPG</title>
+<title>Đại Chiến Nữ Hiệp 2.2 – Anime Action RPG</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--gold:#f4c55b;--gold2:#b8832a;--pur:#7c3aed;--red:#e0344f;--cy:#36d1e0;--bg:#0b0716;--panel:rgba(28,18,52,.86);--line:rgba(244,197,91,.35);--txt:#f3eaff;--mut:#b7a6d8}
@@ -326,6 +326,7 @@ textarea.sv{width:100%;height:120px;border-radius:10px;padding:8px;background:#0
 body.inb #app:before{display:none}
 body.inb #view,body.inb #nav,body.inb #top{visibility:hidden}
 
+
 /* ================= ADMIN CHARACTER STUDIO ================= */
 body.st-on{overflow:hidden}
 body.st-on #app{visibility:hidden}
@@ -464,6 +465,54 @@ body.st-on #app{visibility:hidden}
 }
 @media (max-width:420px){.st-acts{max-width:56%}.st-hd{gap:5px;padding-left:6px;padding-right:6px}.st-ib{width:34px;height:34px}}
 
+
+/* ===== Trình xem chi tiết nhân vật ===== */
+.cd-art.cdv{height:min(62vh,540px);perspective:900px;background:#0b0716}
+.cdv-st{position:absolute;inset:0;transition:transform .6s cubic-bezier(.3,1.2,.4,1);transform-style:preserve-3d}
+.cdv-st.flip{transform:rotateY(180deg)}
+.cdv-st>svg{width:100%;height:100%}
+.cdv.m-full .cdv-st>svg image:not(.blink),.cdv.m-full .cdv-st>svg image.blink{animation:breathe2 4s ease-in-out infinite;transform-origin:50% 92%;transform-box:view-box}
+.cdv-st>svg image.blink{opacity:0;animation:blink 4.6s steps(1) infinite!important}
+@keyframes blink{0%,93%{opacity:0}94%,97%{opacity:1}98%,100%{opacity:0}}
+@keyframes breathe2{50%{transform:scale(1.008,1.014) translateY(-1px)}}
+.cdv-ctl{position:absolute;right:10px;top:8px;display:flex;gap:6px;z-index:3;align-items:center}
+.cdv-modes{display:flex;background:#0b0716cc;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cdv-modes button{padding:7px 9px;font-size:12px;font-weight:800;color:var(--mut)}
+.cdv-modes button.on{background:linear-gradient(#a26bff,#6d28d9);color:#fff}
+.cdv-flip{width:36px;height:34px;border-radius:10px;background:#0b0716cc;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#ffe9a3}
+.cdv-flip svg{width:20px;height:20px}
+.cdv-poses{position:absolute;right:10px;top:50px;display:flex;flex-direction:column;gap:5px;z-index:3}
+.cdv-poses button{padding:6px 9px;border-radius:10px;font-size:11px;font-weight:800;background:#0b0716cc;border:1px solid #ffffff22;color:var(--mut)}
+.cdv-poses button.on{border-color:var(--gold);color:#ffe9a3;box-shadow:0 0 8px #f4c55b66}
+.cdv-cos{position:absolute;left:12px;top:56px;max-width:52%;font-size:11px;padding:4px 8px;border-radius:8px;background:#0b0716cc;border:1px solid #ffffff22;color:#d9ccff;z-index:3}
+.cdv .meta{z-index:3;background:linear-gradient(transparent,#05020ccc 40%);margin:0 -12px -10px;padding:30px 12px 10px}
+/* ===== Studio Body & Face ===== */
+.bf-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;max-height:56vh;overflow-y:auto}
+.bf-it{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;border-radius:10px;background:#0006;border:1px solid #ffffff1c!important}
+.bf-it span{width:64px;height:64px;border-radius:8px;overflow:hidden;background:#120a22}
+.bf-it span svg,.bf-it span img{width:100%;height:100%;object-fit:cover}
+.bf-it small{font-size:10px;text-align:center;line-height:1.15}
+
+/* ===== 2.2.1 – sửa giao diện Admin / Studio trên điện thoại ===== */
+#toast{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px)}
+#toast.show{transform:translateX(-50%)}
+.stu .st-toast{top:auto;bottom:calc(16px + env(safe-area-inset-bottom))}
+.st-hd .st-hist{display:flex;gap:5px;flex:none}
+.st-tools{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
+@media (max-width:900px){
+ .st-hd{flex-wrap:wrap;row-gap:6px}
+ .st-hd .st-title{flex:1 1 0;min-width:0}
+ .st-hd .st-acts{order:3;flex:1 0 100%;max-width:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;overflow:visible}
+ .st-hd .st-acts .st-btn{min-height:30px;padding:4px 4px;font-size:11px;letter-spacing:0;width:100%}
+ .st-right{height:40%}
+}
+@media (max-width:360px){
+ .st-hd .st-ib{width:32px;height:32px}
+ .st-hd .st-hist{gap:3px}
+ .st-title b{font-size:14px}
+ .st-tool{width:32px;height:32px}
+}
+@media (max-height:700px) and (max-width:900px){.st-right{height:38%}.st-hd .st-acts .st-btn{min-height:28px}}
 </style>
 </head>
 <body>
@@ -479,7 +528,7 @@ body.st-on #app{visibility:hidden}
 <script>
 "use strict";
 /* ================= HẰNG SỐ & DỮ LIỆU ================= */
-const SAVE_KEY='dcnh_save',OLD_KEY='daichien_nuhiep_v1',BACKUP_KEY='dcnh_backup',SAVE_VERSION=2,GAME_VER='2.1.0';
+const SAVE_KEY='dcnh_save',OLD_KEY='daichien_nuhiep_v1',BACKUP_KEY='dcnh_backup',SAVE_VERSION=2,GAME_VER='2.2.0';
 const EL={
  fire:{n:'Hỏa',c:'#ff6a3d',c2:'#7a1020',g:'#ffb36b',st:'burn'},
  ice:{n:'Băng',c:'#7fd8ff',c2:'#123a7a',g:'#e0f7ff',st:'chill'},
@@ -862,6 +911,7 @@ const STORY_BOSS_LINES={
  hoaphung:['Ta sẽ tái sinh từ tro tàn, bao nhiêu lần cũng được!','Ngọn lửa này... ta trao lại cho các ngươi.'],
 };
 
+
 "use strict";
 /* ================= ĐỒ HỌA: SVG TỰ VẼ (không dùng ảnh ngoài, không emoji) ================= */
 function shade(hex,p){let n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;
@@ -1181,6 +1231,8 @@ function art(L,o={}){
 function charArt(id,o={}){
  if(typeof CUSTOM!=='undefined'&&CUSTOM[id])return customArt(id,o);
  const c=CM[id]||BM[id];if(!c)return '';
+ if(!(typeof S!=='undefined'&&S&&S.set&&S.set.classic)){const aw0=o.aw!==undefined?o.aw:(typeof S!=='undefined'&&S&&S.chars&&S.chars[id]?S.chars[id].awk:0);
+  return wrapArt(id,charImageUrl(id,{aw:aw0,pose:o.pose,blink:false}),Object.assign({},o,{blinkUrl:o.blink?charImageUrl(id,{aw:aw0,pose:o.pose,blink:true}):null}),c.el);}
  const aw=o.aw!==undefined?o.aw:(typeof S!=='undefined'&&S&&S.chars&&S.chars[id]?S.chars[id].awk:0);
  return art(c.lk,Object.assign({el:c.el,seed:id,boss:!!BM[id]},o,{aw}));
 }
@@ -1289,6 +1341,7 @@ const EQG={
  acc:'<circle cx="24" cy="28" r="13" fill="none" stroke="url(#q)" stroke-width="5"/><path d="M24 4 L30 12 L24 20 L18 12Z" fill="#fff" stroke="url(#q)" stroke-width="2"/>',
 };
 function eqIcon(slot,q){const c=QC[q],k='q'+(++_uid);return `<svg viewBox="0 0 48 48"><defs><linearGradient id="${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(c,.55)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.45)}"/></linearGradient></defs>${EQG[slot].replace(/url\(#q\)/g,'url(#'+k+')')}</svg>`;}
+
 
 "use strict";
 /* ================= BỘ DỰNG HÌNH THAM SỐ (Character Studio) =================
@@ -1606,6 +1659,590 @@ function applyCostume(P,cos){
  return Q;
 }
 
+
+"use strict";
+/* =====================================================================
+   ANATOMY & FACE SYSTEM v2 – dựng nhân vật nữ trưởng thành theo tham số.
+   Cơ thể tính từ các mốc (vai, ngực, dưới ngực, eo, hông, đùi, gối, cổ chân)
+   rồi nối bằng spline mềm. Trang phục sinh ra từ chính các mốc này nên tự
+   thích nghi khi đổi vòng 1, eo, hông, chiều cao. Mọi nhân vật luôn mặc lớp
+   nền kín đáo (underlayer) – không có nội dung khỏa thân.
+   Hệ tọa độ giữ nguyên: khung 200x344 (x 0..200, y -24..320).
+===================================================================== */
+const RENDER_VER=2;
+const BODY_PRESETS={
+ slim:{n:'Slim – Thanh mảnh',v:{height:1,headRatio:1,neck:1.02,shoulder:.95,bust:.86,waist:.9,hips:.92,thigh:.9,legs:1.03,arms:.98}},
+ elegant:{n:'Elegant – Thanh lịch',v:{height:1.02,headRatio:.98,neck:1.06,shoulder:.97,bust:1,waist:.87,hips:1,thigh:.95,legs:1.05,arms:1}},
+ athletic:{n:'Athletic – Khỏe khoắn',v:{height:1.01,headRatio:1,neck:1,shoulder:1.07,bust:.96,waist:.95,hips:.98,thigh:1.06,legs:1.01,arms:1.03}},
+ curvy:{n:'Curvy – Đường cong nổi bật',v:{height:1,headRatio:1,neck:1,shoulder:1,bust:1.22,waist:.84,hips:1.16,thigh:1.08,legs:1,arms:1}},
+ mature:{n:'Mature – Trưởng thành, đầy đặn',v:{height:1.01,headRatio:.98,neck:1.02,shoulder:1.02,bust:1.18,waist:.92,hips:1.12,thigh:1.06,legs:1.01,arms:1}},
+ goddess:{n:'Goddess – Tỷ lệ fantasy',v:{height:1.05,headRatio:.95,neck:1.07,shoulder:1,bust:1.16,waist:.82,hips:1.1,thigh:1,legs:1.08,arms:1.02}},
+};
+const BODY_LIM={height:[.92,1.08],headRatio:[.85,1.1],neck:[.85,1.2],shoulder:[.85,1.15],bust:[.75,1.3],waist:[.78,1.15],hips:[.85,1.3],thigh:[.85,1.2],legs:[.9,1.1],arms:[.9,1.1],hands:[.8,1.3],feet:[.8,1.25]};
+const FACE_LIM={faceW:[.88,1.12],faceL:[.9,1.12],chin:[.7,1.3],cheek:[.88,1.12],cheekbone:[0,1],shade:[0,1],hlFace:[0,1],blush:[0,.8]};
+const POSES=[['stand','Đứng'],['battle','Chiến đấu'],['victory','Chiến thắng'],['elegant','Thanh lịch']];
+Object.assign(OPT,{
+ eyeStyle:[['soft','Dịu dàng'],['sharp','Sắc sảo'],['round','Tròn to'],['cat','Mắt mèo'],['droopy','Mắt rủ'],['sleepy','Mơ màng'],['closed','Nhắm']],
+ pupil:[['round','Tròn'],['slit','Dọc (thú)'],['star','Ngôi sao'],['heart','Trái tim'],['none','Không']],
+ brow:[['soft','Mềm'],['sharp','Xếch'],['flat','Thẳng'],['angry','Giận'],['worried','Lo âu'],['arched','Cong cao']],
+ nose:[['line','Nét'],['small','Nhỏ'],['button','Tròn nhỏ'],['sharp','Thanh'],['dot','Chấm'],['none','Ẩn']],
+ mouth:[['closed','Khép'],['calm','Bình thản'],['softsmile','Mỉm cười'],['smile','Cười'],['grin','Cười tươi'],['seductive','Quyến rũ'],['smirk','Nhếch mép'],['angry','Tức giận'],['pout','Chu môi'],['open','Há']],
+ expression:[['neutral','Bình thường'],['happy','Vui'],['cool','Lạnh lùng'],['charming','Quyến rũ'],['angry','Giận dữ'],['sad','Buồn'],['wink','Nháy mắt']],
+ build:[['slim','Mảnh mai'],['normal','Cân đối'],['athletic','Săn chắc']],
+ bodyPreset:Object.entries(BODY_PRESETS).map(([k,v])=>[k,v.n]),
+ pose:POSES,
+});
+Object.assign(EXPR,{
+ neutral:{mouth:'calm',brow:'soft',blush:.28,eyeR:'soft',eyeL:'soft'},
+ happy:{mouth:'smile',brow:'soft',blush:.45,eyeR:'soft',eyeL:'soft'},
+ cool:{mouth:'closed',brow:'sharp',blush:.12,eyeR:'sharp',eyeL:'sharp'},
+ charming:{mouth:'seductive',brow:'arched',blush:.4,eyeR:'cat',eyeL:'cat'},
+ angry:{mouth:'angry',brow:'angry',blush:.18,eyeR:'sharp',eyeL:'sharp'},
+ sad:{mouth:'pout',brow:'worried',blush:.35,eyeR:'droopy',eyeL:'droopy'},
+ wink:{mouth:'softsmile',brow:'soft',blush:.45,eyeR:'closed',eyeL:'soft'},
+});
+/* ---------- tham số mặc định (mở rộng, tương thích dữ liệu cũ) ---------- */
+function defaultParams(){
+ return{
+  head:{shape:'oval',skin:'#f6d5bf',size:1,x:0,y:0,expression:'neutral',blush:.3,nose:'small',mouth:'softsmile',ears:'normal',
+   faceW:1,faceL:1,chin:1,cheek:1,cheekbone:.35,shade:.5,hlFace:.5,lip:'#d9667a',gloss:.5,noseShade:.5,noseHl:.5,
+   eyeL:{style:'soft',color:'#c04bff',color2:'#ffb3f0',size:1,x:0,y:0,pupil:'round',hl:3,lash:1,liner:.5,tilt:0,spacing:1},
+   eyeR:{style:'soft',color:'#c04bff',color2:'#ffb3f0',size:1,x:0,y:0,pupil:'round',hl:3,lash:1,liner:.5,tilt:0,spacing:1},
+   brow:{shape:'soft',color:'',thick:1.5,y:0,x:0,curve:0}},
+  hair:{color:'#3b2a6e',hl:'#a58ce0',
+   back:{style:'long',len:1,w:1,x:0,y:0},bangs:{style:'side',s:1,x:0,y:0},sides:{style:'long',len:1},
+   pony:{style:'none',len:1,s:1,x:0,y:0},bun:{style:'none',s:1,x:0,y:0}},
+  body:Object.assign({preset:'elegant',build:'normal',torso:1,hands:1,feet:1,pose:'stand'},BODY_PRESETS.elegant.v),
+  cloth:{under:{on:true,color:'#2a2440'},
+   top:{on:true,style:'dress',c1:'#5b21b6',c2:'#f4c55b',s:1,x:0,y:0},
+   bottom:{on:false,style:'skirt',c1:'#3b1a6e',c2:'#f4c55b',len:1,x:0,y:0},
+   outer:{on:false,style:'cape',c1:'#1a0b2e',c2:'#f4c55b',s:1,x:0,y:0},
+   gloves:{on:true,style:'long',color:'#1a1026'},
+   shoes:{on:true,style:'boots',color:'#2a1a3a',s:1}},
+  acc:{hat:{style:'none',color:'#3a1f5c',x:0,y:0,s:1},glasses:{style:'none',color:'#222222'},earring:{style:'stud',color:'#f4c55b'},
+   necklace:{style:'choker',color:'#1a1026'},bracelet:{style:'none',color:'#f4c55b'},wings:{style:'none',s:1,y:0},
+   tail:{style:'none',color:'#3b2a6e'},horns:{style:'none'},crown:{style:'circlet'},weapon:{style:'staff',s:1,x:0,y:0}},
+  fx:{aura:'soft',sparkle:true},
+ };
+}
+const ROLE_PRESET={tank:'athletic',warrior:'athletic',assassin:'slim',mage:'elegant',support:'mature',controller:'curvy'};
+function presetFor(c){
+ if(!c)return 'elegant';if(BM[c.id])return 'goddess';if(c.r==='UR')return 'goddess';
+ const alt={warrior:'elegant',assassin:'curvy',mage:'curvy',support:'elegant',controller:'mature',tank:'mature'};
+ const r=seeded('pre'+c.id)();return r<.6?ROLE_PRESET[c.role]:alt[c.role];
+}
+function lkToParams(L,el,c){
+ const P=defaultParams(),H=P.head;
+ H.skin=L.sk;H.eyeL.color=H.eyeR.color=L.e;H.eyeL.color2=H.eyeR.color2=shade(L.e,.55);
+ const es=L.es==='sharp'?'sharp':'soft';H.eyeL.style=H.eyeR.style=es;
+ H.mouth={smile:'softsmile',calm:'closed',smirk:'seductive'}[L.m]||'softsmile';
+ H.brow.shape=L.es==='sharp'?'sharp':'soft';
+ const r=seeded('face'+(c?c.id:L.h));
+ H.faceW=+(.95+r()*.08).toFixed(3);H.chin=+(.85+r()*.3).toFixed(3);H.cheekbone=+(.2+r()*.5).toFixed(3);
+ H.eyeL.size=H.eyeR.size=+(.98+r()*.1).toFixed(3);H.eyeL.tilt=H.eyeR.tilt=L.es==='sharp'?6:0;
+ H.lip=['#d9667a','#c94f6d','#e27d8f','#b8435f','#e86f86'][Math.floor(r()*5)];
+ if(c&&c.role==='assassin'){H.eyeL.liner=H.eyeR.liner=.9;}
+ if(c&&(c.el==='dark'||BM[c.id])){H.eyeL.pupil=H.eyeR.pupil=r()<.5?'slit':'round';}
+ P.hair.color=L.h;P.hair.hl=shade(L.h,.4);
+ const hs=L.hs;
+ P.hair.back.style={long:'long',wavy:'wavy',bob:'bob',short:'short',twin:'short',pony:'short',buns:'bob',braid:'short'}[hs]||'long';
+ P.hair.pony.style=hs==='pony'?'high':hs==='twin'?'twin':hs==='braid'?'low':'none';
+ P.hair.bun.style=hs==='buns'?'twin':'none';P.hair.sides.style=hs==='short'?'short':'long';
+ P.hair.bangs.style=L.bg||'side';
+ const C=P.cloth;C.top.style=L.o||'dress';C.top.c1=L.c1;C.top.c2=L.c2;
+ C.under.color=shade(L.c1==='#ffffff'?L.c2:L.c1,-.55);
+ C.bottom.on=['armor','ninja','coat'].includes(L.o);C.bottom.style=L.o==='coat'?'pants':L.o==='ninja'?'shorts':'skirt';C.bottom.c1=shade(L.c1,-.25);C.bottom.c2=L.c2;
+ C.outer.on=L.o==='armor';C.outer.style='cape';C.outer.c1=shade(L.c1,-.35);C.outer.c2=L.c2;
+ C.gloves.on=['dress','armor','ninja'].includes(L.o);C.gloves.color=L.o==='dress'?shade(L.c1,-.4):shade(L.c2,-.35);
+ C.shoes.style=L.o==='armor'?'greaves':['dress','aodai','priestess','robe'].includes(L.o)?'heels':'boots';C.shoes.color=shade(L.c2,-.25);
+ const acc=L.acc||[];const A=P.acc;
+ A.crown.style=acc.find(a=>['tiara','crown','circlet','halo','flower','ribbon','feather'].includes(a))||'none';
+ if(A.crown.style==='feather')A.crown.style='flower';
+ A.horns.style=acc.find(a=>['horns','dragonhorns','foxears'].includes(a))||'none';
+ A.hat.style=acc.includes('witchhat')?'witch':'none';A.hat.color=L.c2;
+ A.wings.style=L.wg||'none';A.weapon.style=L.w||'none';A.earring.style=r()<.6?'stud':'drop';A.necklace.style=r()<.5?'choker':'pendant';
+ A.necklace.color=shade(L.c1,-.4);P.fx.aura='none';P.fx.sparkle=false;
+ const pr=presetFor(c);Object.assign(P.body,BODY_PRESETS[pr].v,{preset:pr});
+ return P;
+}
+/* ---------- tiện ích hình học ---------- */
+const f1=v=>Math.round(v*100)/100;
+function crPath(pts,closed,t=.5){
+ const n=pts.length;if(n<2)return '';const P=i=>closed?pts[(i+n)%n]:pts[clamp(i,0,n-1)];
+ let d=`M${f1(pts[0][0])},${f1(pts[0][1])}`;const last=closed?n:n-1;
+ for(let i=0;i<last;i++){const p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2),k=t/3;
+  d+=` C${f1(p1[0]+(p2[0]-p0[0])*k)},${f1(p1[1]+(p2[1]-p0[1])*k)} ${f1(p2[0]-(p3[0]-p1[0])*k)},${f1(p2[1]-(p3[1]-p1[1])*k)} ${f1(p2[0])},${f1(p2[1])}`;}
+ return d+(closed?'Z':'');
+}
+const mirPts=pts=>pts.map(([x,y])=>[200-x,y]);
+const rad=d=>d*Math.PI/180;
+/* ---------- MÔ HÌNH CƠ THỂ ---------- */
+function bodyModel(B){
+ const g=k=>clamp(+B[k]||1,...BODY_LIM[k]);
+ const h=g('height'),bu=g('bust'),wa=g('waist'),hi=g('hips'),th=g('thigh'),sh=g('shoulder'),nk=g('neck');
+ let lg=g('legs');
+ const Y=y=>104+(y-104)*h;
+ const M={h,bu,wa,hi,th,lg,
+  nw:6.6*(2-nk)*.92+0.6,neckTop:94,neckY:Y(105),
+  sw:29*sh,shY:Y(112),
+  bw:22.5+4.2*bu,bY:Y(133),br:7.2+3.4*bu,
+  uw:19.5+1.6*bu,uY:Y(145),
+  ww:15.4*wa,wY:Y(160),
+  hw:24.5*hi+1.5,hY:Y(186),
+  crY:Y(200)};
+ let leg=44*h*lg;const foot=M.crY+leg*2+9;if(foot>318){leg*=(318-M.crY-9)/(leg*2);M.lg=lg=leg/(44*h);}
+ M.kY=M.crY+leg;M.aY=M.kY+leg;M.calfY=M.kY+leg*.38;M.footY=M.aY+8;
+ M.kx=100-M.hw*.44-1;M.ax=M.kx+1.5;
+ M.neckH=M.neckY-M.neckTop;
+ return M;
+}
+function torsoPts(M){
+ return [[100-M.nw,M.neckTop+4],[100-M.nw-.4,M.neckY-2],[100-M.sw*.62,M.shY-4],[100-M.sw,M.shY+1.5],[100-M.sw+1.2,M.shY+10],
+  [100-M.bw,M.bY-2],[100-M.bw+.6,M.bY+4],[100-M.uw,M.uY],[100-M.ww-.6,M.wY-4],[100-M.ww,M.wY+2],[100-M.hw*.88,M.wY+15],[100-M.hw,M.hY],[100-M.hw+1.4,M.hY+9],[100-M.hw*.55,M.crY-1],[100,M.crY+2.5]];
+}
+function torsoPath(M){const L=torsoPts(M);return crPath([...L,...mirPts(L).reverse().slice(1,-1)],true,.55);}
+function legPts(M,side){
+ const kx=M.kx,ax=M.ax,t=M.th;
+ const pts=[[100-M.hw+1,M.hY+2],[100-M.hw*.97,M.hY+18],[kx-8.6*t,M.kY-10],[kx-7.4*t,M.kY+1],[kx-8.2*t,M.calfY],[ax-4.2,M.aY-6],[ax-4.4,M.aY+2],[ax-4.8,M.footY],
+  [ax+4.6,M.footY],[ax+3.6,M.aY],[ax+3.8,M.aY-8],[kx+5.4*t,M.calfY-6],[kx+5,M.kY+2],[kx+5.6*t,M.kY-12],[100-2.2*t,M.hY+24],[100-.4,M.crY+1],[100-.4,M.hY]];
+ return side==='l'?pts:mirPts(pts);
+}
+const legPath=(M,s)=>crPath(legPts(M,s),true,.5);
+/* ---------- tư thế & cánh tay ---------- */
+const POSE_DEF={stand:{l:[13,-7],r:[13,-7]},battle:{l:[38,-95],r:[-28,-35]},victory:{l:[40,-118],r:[165,-12]},elegant:{l:[10,-58],r:[10,-6]}};
+function armModel(M,B,side,pose){
+ const s=side==='l'?-1:1,ar=clamp(+B.arms||1,...BODY_LIM.arms);
+ const pd=(POSE_DEF[pose]||POSE_DEF.stand)[side];
+ const Sx=100+s*(M.sw-4.5),Sy=M.shY+3,lu=43*M.h*ar,lf=39*M.h*ar;
+ const a1=rad(pd[0]),a2=rad(pd[0]+pd[1]);
+ const Ex=Sx+s*Math.sin(a1)*lu,Ey=Sy+Math.cos(a1)*lu,Hx=Ex+s*Math.sin(a2)*lf,Hy=Ey+Math.cos(a2)*lf;
+ return{S:[Sx,Sy],E:[Ex,Ey],H:[Hx,Hy],fa:pd[0]+pd[1],ua:pd[0],s};
+}
+function capsule(a,b,wa,wb){
+ const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+ return [[a[0]+nx*wa,a[1]+ny*wa],[b[0]+nx*wb,b[1]+ny*wb],[b[0]+dx/L*wb*.6,b[1]+dy/L*wb*.6],[b[0]-nx*wb,b[1]-ny*wb],[a[0]-nx*wa,a[1]-ny*wa],[a[0]-dx/L*wa*.5,a[1]-dy/L*wa*.5]];
+}
+function armPath(A,ext=0,toElbow){
+ const up=capsule(A.S,A.E,6.4+ext,4.6+ext),fo=capsule(A.E,A.H,4.6+ext,3.5+ext);
+ return crPath(up,true,.35)+(toElbow?'':' '+crPath(fo,true,.35));
+}
+function handSVG(A,col,sc,u){
+ const dx=A.H[0]-A.E[0],dy=A.H[1]-A.E[1],ang=Math.atan2(dy,dx)*180/Math.PI-90;
+ return `<g transform="translate(${f1(A.H[0])},${f1(A.H[1])}) rotate(${f1(ang)}) scale(${sc})"><path d="M-3.6,-1 C-4.6,3 -3.6,8.6 -.4,9.6 C2.4,10 4.2,6.4 4,2.4 C4,0 3.6,-1.2 3.2,-1.4Z" fill="${col}"/><path d="M-3.2,2 C-5.6,3 -6.4,5.4 -5.4,6.4" stroke="${col}" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-1,6.4 L-.8,9.4 M1.2,6.2 L1.6,9.2" stroke="${shade(col,-.25)}" stroke-width=".5"/></g>`;
+}
+/* ---------- defs dùng chung ---------- */
+function anatDefs(u,P,M,E){
+ const sk=P.head.skin;
+ return `<linearGradient id="${u}skn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(sk,.12)}"/><stop offset=".45" stop-color="${sk}"/><stop offset="1" stop-color="${shade(sk,-.16)}"/></linearGradient>
+ <radialGradient id="${u}bh" cx=".4" cy=".35" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="${u}bs" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+ <linearGradient id="${u}side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
+ <clipPath id="${u}tc"><path d="${torsoPath(M)}"/></clipPath>
+ <clipPath id="${u}lc"><path d="${legPath(M,'l')} ${legPath(M,'r')}"/></clipPath>
+ <clipPath id="${u}bc"><path d="${torsoPath(M)} ${legPath(M,'l')} ${legPath(M,'r')}"/></clipPath>`;
+}
+/* Đổ bóng hình khối (3 vòng) – vẽ đè lên da hoặc vải, cắt theo thân */
+function formShade(M,u,k=1){
+ const r=M.br,bx=M.bw-r*.95,by=M.bY+1;
+ let s=`<g clip-path="url(#${u}tc)">`;
+ s+=`<rect x="40" y="${f1(M.neckY-6)}" width="120" height="${f1(M.crY-M.neckY+12)}" fill="url(#${u}side)" opacity="${.9*k}"/>`;
+ [-1,1].forEach(sd=>{const cx=100+sd*bx;
+  s+=`<ellipse cx="${f1(cx)}" cy="${f1(by-r*.15)}" rx="${f1(r*1.05)}" ry="${f1(r*.95)}" fill="url(#${u}bh)" opacity="${.55*k}"/>`;
+  s+=`<path d="M${f1(cx-sd*r*1.05)},${f1(by-1)} Q${f1(cx-sd*r*.9)},${f1(by+r*1.05)} ${f1(cx)},${f1(by+r*1.02)} Q${f1(cx+sd*r*.95)},${f1(by+r*.95)} ${f1(cx+sd*r*1.15)},${f1(by-r*.2)}" stroke="#000" stroke-opacity="${.32*k}" stroke-width="${f1(1.3+r*.08)}" fill="none" stroke-linecap="round"/>`;
+  s+=`<ellipse cx="${f1(cx)}" cy="${f1(by+r*1.15)}" rx="${f1(r*1.05)}" ry="${f1(r*.38)}" fill="url(#${u}bs)" opacity="${.9*k}"/>`;});
+ s+=`<path d="M${f1(100-M.uw+1)},${f1(M.uY)} Q${f1(100-M.ww+3.5)},${f1(M.wY)} ${f1(100-M.hw+3)},${f1(M.hY)}" stroke="#000" stroke-opacity="${.16*k}" stroke-width="3" fill="none"/>`;
+ s+=`<path d="${mir(`M${f1(100-M.uw+1)},${f1(M.uY)} Q${f1(100-M.ww+3.5)},${f1(M.wY)} ${f1(100-M.hw+3)},${f1(M.hY)}`)}" stroke="#000" stroke-opacity="${.22*k}" stroke-width="3.4" fill="none"/>`;
+ s+=`<ellipse cx="100" cy="${f1(M.hY+3)}" rx="${f1(M.hw*.7)}" ry="7" fill="#fff" opacity="${.07*k}"/>`;
+ return s+'</g>';
+}
+/* ---------- KHUÔN MẶT ---------- */
+function facePath(H){
+ const fw=clamp(+H.faceW||1,...FACE_LIM.faceW),fl=clamp(+H.faceL||1,...FACE_LIM.faceL),ch=clamp(+H.chin||1,...FACE_LIM.chin),ck=clamp(+H.cheek||1,...FACE_LIM.cheek),cb=+H.cheekbone||0;
+ const base={oval:0,round:.06,sharp:-.08,heart:-.04}[H.shape]||0;
+ const W=22*fw,jy=81+(fl-1)*12,cy=95.5+(fl-1)*14,cw=(4.4+base*20)*ch,jw=(13.5+base*14)*fw*ck;
+ const R=[[100,30.5],[100+W*.7,33],[100+W,44],[100+W+cb*.9,58],[100+jw+3.6,jy-6],[100+jw,jy+2],[100+cw+3,cy-4.5],[100+cw*.5,cy-.4],[100,cy]];
+ return{d:crPath([...R,...mirPts(R).reverse().slice(1,-1)],true,.5),W,cy,jy};
+}
+function eyeShape(st){
+ return{soft:'M-6.4,.8 C-4.6,-5.6 4.6,-6.2 6.8,-1 C5.4,4.6 -3,5.8 -6.4,.8Z',
+  sharp:'M-6.8,1.4 C-4,-4.6 4.6,-6.6 7.4,-3 C5.4,3 -2.4,5 -6.8,1.4Z',
+  round:'M-6,.6 C-5,-6.8 5,-7.4 6.4,-.6 C5.4,5.8 -4.4,6.4 -6,.6Z',
+  cat:'M-6.6,1.6 C-3.6,-4.4 4,-6 7.8,-4.2 C5.6,2.4 -2.4,4.8 -6.6,1.6Z',
+  droopy:'M-6.4,-.6 C-4,-6 4.6,-5 6.8,1.4 C4.6,5 -3.4,5 -6.4,-.6Z',
+  sleepy:'M-6.4,1.4 C-4,-2.6 4.6,-3 6.8,.2 C5.2,4.6 -3,5.4 -6.4,1.4Z'}[st]||'M-6.4,.8 C-4.6,-5.6 4.6,-6.2 6.8,-1 C5.4,4.6 -3,5.8 -6.4,.8Z';
+}
+const LID={soft:'M-6.6,.6 C-4.8,-6 4.8,-6.6 7.2,-1.2',sharp:'M-7,1.2 C-4,-5 4.8,-7 7.8,-3.2',round:'M-6.2,.4 C-5,-7.2 5.2,-7.8 6.8,-.8',cat:'M-6.8,1.4 C-3.6,-4.8 4.2,-6.4 8.2,-4.6',droopy:'M-6.6,-.8 C-4,-6.4 4.8,-5.4 7,1.4',sleepy:'M-6.6,1.2 C-4,-3 4.8,-3.4 7,0'};
+function eyeAdv(cx,cy,flip,E,u,k,skin){
+ const st=E.style||'soft',sz=1.12*clamp(+E.size||1,.7,1.4),tilt=clamp(+E.tilt||0,-15,15),ink='#1c0f1a',c1=E.color||'#7a4bff',c2=E.color2||shade(c1,.55);
+ const g=`<g transform="translate(${f1(cx)},${f1(cy)}) scale(${flip?-sz:sz},${sz}) rotate(${-tilt})">`;
+ const lash=clamp(+E.lash||1,.4,1.8),liner=clamp(+E.liner||0,0,1.5);
+ if(st==='closed')return g+`<path d="M-6.4,.4 Q0,4.6 6.8,.2" stroke="${ink}" stroke-width="${f1(1.2+lash*.5)}" fill="none" stroke-linecap="round"/><path d="M6.2,.6 L8.6,-1.4 M4.6,2 L6.4,3.6" stroke="${ink}" stroke-width=".9" stroke-linecap="round"/></g>`;
+ const sc=eyeShape(st),lid=LID[st]||LID.soft;
+ let s=g+`<clipPath id="${u}ec${k}"><path d="${sc}"/></clipPath>`;
+ s+=`<path d="${sc}" fill="#fbf7ff"/>`;
+ s+=`<g clip-path="url(#${u}ec${k})">`;
+ s+=`<ellipse cx=".4" cy=".9" rx="4.5" ry="5.6" fill="url(#${u}ir${k})"/>`;
+ s+=`<ellipse cx=".4" cy=".9" rx="4.5" ry="5.6" fill="none" stroke="${shade(c1,-.65)}" stroke-width=".7"/>`;
+ s+=`<ellipse cx=".4" cy="1.9" rx="3" ry="3.4" fill="${c2}" opacity=".45"/>`;
+ s+=[0,40,80,120,160,200,240,280,320].map(a=>`<path d="M${f1(.4+Math.sin(rad(a))*1.8)},${f1(.9+Math.cos(rad(a))*2.2)} L${f1(.4+Math.sin(rad(a))*4)},${f1(.9+Math.cos(rad(a))*5)}" stroke="${shade(c1,-.4)}" stroke-width=".35" opacity=".5"/>`).join('');
+ const pp=E.pupil||'round';
+ if(pp==='round')s+=`<ellipse cx=".4" cy="1.1" rx="1.8" ry="2.5" fill="${shade(c1,-.78)}"/>`;
+ if(pp==='slit')s+=`<ellipse cx=".4" cy="1" rx=".7" ry="3.4" fill="${shade(c1,-.82)}"/>`;
+ if(pp==='star')s+=`<path d="M.4,-1.8 L1.1,.3 L3.1,.4 L1.5,1.6 L2.1,3.6 L.4,2.4 L-1.3,3.6 L-.7,1.6 L-2.3,.4 L-.3,.3Z" fill="${shade(c1,-.75)}"/>`;
+ if(pp==='heart')s+=`<path d="M.4,3.3 C-2.8,1 -2.2,-1.8 .4,-.4 C3,-1.8 3.6,1 .4,3.3Z" fill="${shade(c1,-.75)}"/>`;
+ s+=`<path d="M-7,-6 C-2,-3 3,-3.4 8,-6 L8,-1.4 C3,-.2 -2,-.2 -7,-1.4Z" fill="${ink}" opacity=".32"/>`;
+ if(st==='sleepy')s+=`<rect x="-8" y="-8" width="16" height="7.2" fill="${skin}"/>`;
+ s+=`</g>`;
+ const hl=clamp(Math.round(+E.hl||0),0,3);
+ if(hl>=1)s+=`<ellipse cx="-1.6" cy="${st==='sleepy'?.6:-1.8}" rx="1.8" ry="1.5" fill="#fff"/>`;
+ if(hl>=2)s+=`<circle cx="2.2" cy="3" r=".85" fill="#fff" opacity=".95"/>`;
+ if(hl>=3)s+=`<path d="M-2.6,2.6 L-2.2,3.6 L-1.2,4 L-2.2,4.4 L-2.6,5.4 L-3,4.4 L-4,4 L-3,3.6Z" fill="#fff" opacity=".8"/>`;
+ s+=`<path d="${lid}" stroke="${ink}" stroke-width="${f1(1.5*lash)}" fill="none" stroke-linecap="round"/>`;
+ s+=`<path d="${lid.replace(/^M[^C]+/,'M-4.6,'+(st==='sleepy'?'-1.6':'-4.4'))}" stroke="${ink}" stroke-width="${f1(.9*lash)}" fill="none" opacity=".75"/>`;
+ if(liner>0)s+=`<path d="M5.6,-2.6 L${f1(7.4+liner*2.4)},${f1(-4.2-liner*1.4)} L6.6,-1" fill="${ink}"/>`;
+ s+=[0,1,2].map(i=>`<path d="M${f1(4+i*1.3)},${f1(-4.2+i*1.2+(st==='sleepy'?2:0))} l${f1(1.4*lash)},${f1(-1.6*lash)}" stroke="${ink}" stroke-width=".7" stroke-linecap="round"/>`).join('');
+ s+=`<path d="M-1.6,${st==='round'?6.2:5.3} Q1.6,${st==='round'?6.6:5.8} 4.6,${st==='round'?5.4:4.5}" stroke="${ink}" stroke-width=".5" fill="none" opacity=".45"/>`;
+ s+=`<path d="M-4.4,${st==='sleepy'?-3.2:-7.6} Q.8,${st==='sleepy'?-5.4:-9.8} 5.6,${st==='sleepy'?-3.4:-7.4}" stroke="${shade(skin,-.35)}" stroke-width=".55" fill="none" opacity=".7"/>`;
+ return s+'</g>';
+}
+const BROW2={soft:[[-6.5,-10],[0,-12.6],[7,-10.6]],sharp:[[-6,-9.6],[1,-12.4],[7.6,-13]],flat:[[-6.5,-10.8],[0,-11.2],[7,-11]],angry:[[-6.4,-9],[0,-10.8],[7,-13.2]],worried:[[-6.4,-12.8],[0,-12],[7,-9.4]],arched:[[-6.6,-9.6],[-.4,-14],[7.2,-11.6]]};
+function browSVG(cx,cy,flip,B,col){
+ const p=BROW2[B.shape]||BROW2.soft,cv=clamp(+B.curve||0,-3,3),th=clamp(+B.thick||1.5,.6,3);
+ const a=p[0],m=[p[1][0],p[1][1]-cv],b=p[2];
+ return `<g transform="translate(${f1(cx+(flip?-1:1)*(+B.x||0))},${f1(cy+(+B.y||0))}) scale(${flip?-1.12:1.12},1.12)"><path d="M${a} Q${m} ${b}" stroke="${col}" stroke-width="${th}" fill="none" stroke-linecap="round"/><path d="M${a[0]+1},${a[1]+.2} Q${m[0]},${m[1]+.4} ${b[0]-3},${b[1]+.6}" stroke="${col}" stroke-width="${f1(th*.55)}" fill="none" stroke-linecap="round" opacity=".7"/></g>`;
+}
+function noseSVG(H,sk,ny){
+ const ns=shade(sk,-.32),sh=clamp(+H.noseShade||0,0,1),hl=clamp(+H.noseHl||0,0,1),y=ny;let s='';
+ if(sh>0&&H.nose!=='none')s+=`<path d="M99,${y-9} Q97.6,${y-3} 98.6,${y+.4}" stroke="${ns}" stroke-width="1.6" opacity="${f1(sh*.35)}" fill="none" stroke-linecap="round"/>`;
+ switch(H.nose){
+  case'line':s+=`<path d="M100.3,${y-4} Q99.2,${y-.5} 100.8,${y+.5}" stroke="${ns}" stroke-width=".9" fill="none" stroke-linecap="round"/>`;break;
+  case'small':s+=`<path d="M99.2,${y} Q100.4,${y+.9} 101.8,${y-.2}" stroke="${ns}" stroke-width=".85" fill="none" stroke-linecap="round"/>`;break;
+  case'button':s+=`<ellipse cx="100.4" cy="${y-.3}" rx="1.3" ry=".8" fill="${ns}" opacity=".55"/>`;break;
+  case'sharp':s+=`<path d="M100.6,${y-6} L99.4,${y-.6} L101.6,${y+.2}" stroke="${ns}" stroke-width=".8" fill="none" stroke-linejoin="round"/>`;break;
+  case'dot':s+=`<circle cx="100.3" cy="${y}" r=".8" fill="${ns}"/>`;break;
+ }
+ if(hl>0&&H.nose!=='none')s+=`<ellipse cx="100.9" cy="${y-2.4}" rx=".7" ry="1.4" fill="#fff" opacity="${f1(hl*.7)}"/>`;
+ return s;
+}
+function mouthSVG(H,my){
+ const lc=H.lip||'#d9667a',dk=shade(lc,-.45),gl=clamp(+H.gloss||0,0,1),y=my;let s='';
+ const lower=(w,dy,op=.85)=>`<path d="M${100-w},${y+dy} Q100,${y+dy+2.6} ${100+w},${y+dy} Q100,${y+dy+1}  ${100-w},${y+dy}Z" fill="${lc}" opacity="${op}"/>`;
+ const glo=(gx,gy)=>gl>0?`<ellipse cx="${gx}" cy="${gy}" rx="1.1" ry=".45" fill="#fff" opacity="${f1(gl*.8)}"/>`:'';
+ switch(H.mouth){
+  case'closed':s=`<path d="M96.6,${y} Q100,${y+.8} 103.4,${y}" stroke="${dk}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`+lower(2.6,.9)+glo(100.6,y+2);break;
+  case'calm':s=`<path d="M96.6,${y} Q100,${y+1.2} 103.4,${y}" stroke="${dk}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`+lower(2.4,1)+glo(100.6,y+2.1);break;
+  case'softsmile':s=`<path d="M96,${y-.6} Q100,${y+2} 104,${y-.6}" stroke="${dk}" stroke-width="1.15" fill="none" stroke-linecap="round"/>`+lower(2.6,1.6)+glo(100.6,y+2.8);break;
+  case'smile':s=`<path d="M95.4,${y-1} Q100,${y+3.6} 104.6,${y-1}" stroke="${dk}" stroke-width="1.25" fill="none" stroke-linecap="round"/>`+lower(2.6,2.2,.7);break;
+  case'grin':s=`<path d="M95,${y-1.2} Q100,${y+5.4} 105,${y-1.2} Q100,${y+.6} 95,${y-1.2}Z" fill="#fff" stroke="${dk}" stroke-width="1"/><path d="M97,${y+2.4} Q100,${y+4} 103,${y+2.4}" fill="${lc}" opacity=".7"/>`;break;
+  case'seductive':s=`<path d="M96.2,${y+.4} Q99,${y+1.4} 101.4,${y+.6} Q103.4,${y} 104.6,${y-1.4}" stroke="${dk}" stroke-width="1.15" fill="none" stroke-linecap="round"/><path d="M97,${y+1.2} Q100.4,${y+4.2} 103.6,${y+.8} Q100.4,${y+2.2} 97,${y+1.2}Z" fill="${lc}"/>`+glo(100.8,y+2.4);break;
+  case'smirk':s=`<path d="M96,${y+.8} Q101,${y+1.8} 105,${y-1.4}" stroke="${dk}" stroke-width="1.2" fill="none" stroke-linecap="round"/>`+lower(2.2,1.4,.7);break;
+  case'angry':s=`<path d="M96.4,${y+1.2} Q100,${y-.8} 103.6,${y+1.2}" stroke="${dk}" stroke-width="1.25" fill="none" stroke-linecap="round"/><path d="M98,${y+2} Q100,${y+2.6} 102,${y+2}" stroke="${lc}" stroke-width="1" fill="none"/>`;break;
+  case'pout':s=`<path d="M97.6,${y+.6} Q100,${y-.8} 102.4,${y+.6}" stroke="${dk}" stroke-width="1.1" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="${y+2}" rx="2.2" ry="1.2" fill="${lc}"/>`+glo(100.6,y+1.6);break;
+  case'open':s=`<path d="M96,${y-1} Q100,${y+6.4} 104,${y-1} Q100,${y+.4} 96,${y-1}Z" fill="#8a2f45"/><path d="M97.6,${y+2.8} Q100,${y+5} 102.4,${y+2.8}" fill="#ff8fa6"/>`;break;
+  default:s=`<path d="M96,${y-.6} Q100,${y+2} 104,${y-.6}" stroke="${dk}" stroke-width="1.15" fill="none" stroke-linecap="round"/>`;
+ }
+ return s;
+}
+function faceSVG(P,u,headT,opt){
+ const H=P.head,HR=P.hair,A=P.acc,sk=H.skin,skd=shade(sk,-.14),fp=facePath(H),sp=k=>11.2*clamp(+(k==='l'?H.eyeL:H.eyeR).spacing||1,.85,1.15);
+ let s=`<g transform="${headT}">`;
+ const ex=fp.W+1;
+ if(H.ears==='normal')s+=`<path d="M${100-ex},58 C${94-ex},56 ${93-ex},70 ${100-ex+1},72Z" fill="${skd}"/><path d="${mir(`M${100-ex},58 C${94-ex},56 ${93-ex},70 ${100-ex+1},72Z`)}" fill="${skd}"/>`;
+ if(H.ears==='elf')s+=`<path d="M${100-ex+1},59 L${86-ex},46 L${100-ex+1},71Z" fill="${skd}"/><path d="${mir(`M${100-ex+1},59 L${86-ex},46 L${100-ex+1},71Z`)}" fill="${skd}"/>`;
+ s+=`<path d="${fp.d}" fill="url(#${u}fsk)"/>`;
+ s+=`<clipPath id="${u}fc"><path d="${fp.d}"/></clipPath><g clip-path="url(#${u}fc)">`;
+ const shd=clamp(+H.shade||0,0,1),hlf=clamp(+H.hlFace||0,0,1);
+ s+=`<linearGradient id="${u}fsh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(sk,-.35)}" stop-opacity="${f1(shd*.3)}"/><stop offset="1" stop-color="${shade(sk,-.35)}" stop-opacity="0"/></linearGradient><rect x="70" y="44" width="60" height="${f1(8+shd*6)}" fill="url(#${u}fsh)"/>`;
+ s+=`<path d="M${100+fp.W-6},50 Q${100+fp.W+2},72 ${100+6},${fp.cy+2} L${100+fp.W+4},${fp.cy+4}Z" fill="${shade(sk,-.25)}" opacity="${f1(shd*.4)}"/>`;
+ s+=`<ellipse cx="${100-fp.W*.55}" cy="73" rx="4.6" ry="2.4" fill="#fff" opacity="${f1(hlf*.28)}"/><ellipse cx="${100+fp.W*.55}" cy="73" rx="4" ry="2" fill="#fff" opacity="${f1(hlf*.16)}"/>`;
+ s+=`</g>`;
+ const bl=clamp(H.blush===undefined?.3:+H.blush,0,.8);
+ [-1,1].forEach(sd=>{const bx=100+sd*fp.W*.56;s+=`<ellipse cx="${f1(bx)}" cy="75.6" rx="4.6" ry="2" fill="#ff6f8a" opacity="${f1(bl*.8)}"/><path d="M${f1(bx-2.4)},76.6 l1.2,-1.6 M${f1(bx-.4)},76.6 l1.2,-1.6 M${f1(bx+1.6)},76.6 l1.2,-1.6" stroke="#e0456a" stroke-width=".45" opacity="${f1(bl)}"/>`;});
+ const eL=opt.blink?Object.assign({},H.eyeL,{style:'closed'}):H.eyeL,eR=opt.blink?Object.assign({},H.eyeR,{style:'closed'}):H.eyeR;
+ s+=eyeAdv(100+sp('r')+(+H.eyeR.x||0),65+(+H.eyeR.y||0),false,eR,u,1,sk)+eyeAdv(100-sp('l')-(+H.eyeL.x||0),65+(+H.eyeL.y||0),true,eL,u,2,sk);
+ const bc=H.brow.color||shade(HR.color,-.45);
+ s+=browSVG(100+sp('r'),65,false,H.brow,bc)+browSVG(100-sp('l'),65,true,H.brow,bc);
+ const ny=77.6+(fp.cy-95.5)*.4;
+ s+=noseSVG(H,sk,ny)+mouthSVG(H,84.2+(fp.cy-95.5)*.55);
+ if(A.earring.style!=='none'){const ec=A.earring.color,xL=100-ex+2,xR=100+ex-2;s+=A.earring.style==='stud'?`<circle cx="${xL}" cy="71" r="1.4" fill="${ec}"/><circle cx="${xR}" cy="71" r="1.4" fill="${ec}"/>`:A.earring.style==='drop'?`<path d="M${xL},71 L${xL-2},77 L${xL},80 L${xL+2},77Z M${xR},71 L${xR-2},77 L${xR},80 L${xR+2},77Z" fill="${ec}"/>`:`<circle cx="${xL}" cy="74" r="3" fill="none" stroke="${ec}" stroke-width="1.1"/><circle cx="${xR}" cy="74" r="3" fill="none" stroke="${ec}" stroke-width="1.1"/>`;}
+ return s+'</g>';
+}
+/* ---------- TRANG PHỤC THÍCH NGHI ---------- */
+function band(M,u,y0,y1,fill,extra='',clip='tc',topD){
+ const top=topD||`M20,${f1(y0)} L180,${f1(y0)}`;
+ return `<g clip-path="url(#${u}${clip})"><path d="${top} L180,${f1(y1)} L20,${f1(y1)}Z" fill="${fill}" ${extra}/></g>`;
+}
+function skirtPath(M,y0,hem,flare,wave){
+ const w0=M.ww+1.4,wh=M.hw+2.6,wb=Math.max(wh+2,M.hw*flare);
+ const L=[[100-w0,y0],[100-(w0+wh)/2-1,(y0+M.hY)/2],[100-wh,M.hY+2],[100-(wh+wb)/2-1,(M.hY+hem)/2+2],[100-wb,hem]];
+ let hemPts=[];const n=6;for(let i=0;i<=n;i++){const x=100-wb+i*(2*wb/n);hemPts.push([x,hem+(wave?(i%2?2.6:-.6):0)]);}
+ return crPath([...L,...hemPts.slice(1,-1),...mirPts(L).reverse()],true,.45);
+}
+function legsBand(M,u,y0,y1,fill,stroke){
+ const id=`${u}lb${Math.round(y0)}_${Math.round(y1)}`;
+ return `<clipPath id="${id}"><rect x="0" y="${f1(y0)}" width="200" height="${f1(y1-y0)}"/></clipPath><g clip-path="url(#${id})"><path d="${legPath(M,'l')} ${legPath(M,'r')}" fill="${fill}" stroke="${stroke||fill}" stroke-width="1.4"/></g>`;
+}
+function sleeve(A,col,ext,toElbow,wide){
+ if(wide){const dx=A.H[0]-A.E[0],dy=A.H[1]-A.E[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,w=11;
+  const pts=[[A.S[0]+nx*7,A.S[1]+ny*7],[A.E[0]+nx*8,A.E[1]+ny*8],[A.H[0]+nx*w-dx/L*3,A.H[1]+ny*w-dy/L*3],[A.H[0]-nx*w*.9-dx/L*4,A.H[1]-ny*w*.9-dy/L*4],[A.E[0]-nx*6,A.E[1]-ny*6],[A.S[0]-nx*6,A.S[1]-ny*6]];
+  return `<path d="${crPath(pts,true,.3)}" fill="${col}"/>`;}
+ return `<path d="${armPath(A,ext,toElbow)}" fill="${col}"/>`;
+}
+function outfitAdv(P,M,u,el,arms){
+ const C=P.cloth,E=EL[el]||EL.light,T=C.top,c1=T.c1,c2=T.c2,gd=`url(#${u}gd)`,G1=`url(#${u}c1)`,G2=`url(#${u}c2)`,pl=`url(#${u}pl)`;
+ const o=T.on?T.style:'none';let back='',body='',sl={l:'',r:''},legs='',over='';
+ const neckLine=(y,dip)=>`M20,${f1(y)} L${f1(100-M.nw-3)},${f1(y)} Q100,${f1(y+dip)} ${f1(100+M.nw+3)},${f1(y)} L180,${f1(y)}`;
+ const trimTorso=(y,col=gd,w=1.8)=>`<g clip-path="url(#${u}tc)"><path d="M20,${f1(y)} L180,${f1(y)}" stroke="${col}" stroke-width="${w}"/></g>`;
+ const SL=(col,ext,toEl,wide)=>{sl.l+=sleeve(arms.l,col,ext,toEl,wide);sl.r+=sleeve(arms.r,col,ext,toEl,wide);};
+ switch(o){
+  case'dress':
+   body+=band(M,u,M.neckY+4,M.wY+3,G1,'',`tc`,neckLine(M.shY+6,6));
+   body+=`<path d="${skirtPath(M,M.wY+1,M.kY-4,1.5,true)}" fill="${G1}"/>`;
+   body+=`<path d="${skirtPath(M,M.wY+1,M.kY-4,1.5,true)}" fill="url(#${u}side)" opacity=".7"/>`;
+   for(let i=-2;i<=2;i++)body+=`<path d="M${f1(100+i*M.ww*.45)},${f1(M.hY-4)} L${f1(100+i*M.hw*.62)},${f1(M.kY-6)}" stroke="#000" stroke-opacity=".16" stroke-width="1"/>`;
+   body+=`<path d="M${f1(100-M.hw*1.5)},${f1(M.kY-4)} Q100,${f1(M.kY+2)} ${f1(100+M.hw*1.5)},${f1(M.kY-4)}" stroke="${gd}" stroke-width="2" fill="none"/>`;
+   body+=trimTorso(M.wY+2,c2,3)+`<circle cx="100" cy="${f1(M.wY+2)}" r="2.6" fill="${E.c}" stroke="${gd}"/>`;
+   body+=`<g clip-path="url(#${u}tc)"><path d="${neckLine(M.shY+6,6)}" stroke="${gd}" stroke-width="1.8" fill="none"/></g>`;
+   over+=`<ellipse cx="${f1(100-M.sw+2)}" cy="${f1(M.shY+2)}" rx="7.4" ry="5" fill="${c1}"/><ellipse cx="${f1(100+M.sw-2)}" cy="${f1(M.shY+2)}" rx="7.4" ry="5" fill="${c1}"/>`;
+   break;
+  case'armor':
+   body+=band(M,u,M.shY+2,M.uY+3,pl,`stroke="${gd}" stroke-width="1.4"`);
+   [-1,1].forEach(sd=>{const cx=100+sd*(M.bw-M.br*.95);body+=`<g clip-path="url(#${u}tc)"><ellipse cx="${f1(cx)}" cy="${f1(M.bY)}" rx="${f1(M.br*1.12)}" ry="${f1(M.br*1.08)}" fill="${pl}" stroke="${gd}" stroke-width="1.2"/></g>`;});
+   for(let i=0;i<3;i++){const y=M.uY+4+i*((M.wY-M.uY)/3);body+=band(M,u,y,y+(M.wY-M.uY)/3-1,pl,`stroke="${gd}" stroke-width=".8"`);}
+   body+=trimTorso(M.wY+1,shade(c1,-.4),6)+`<rect x="96" y="${f1(M.wY-2)}" width="8" height="7" rx="1.5" fill="${gd}"/>`;
+   [-1,1].forEach(sd=>{const x=100+sd*M.hw*.55;body+=`<path d="M${f1(x-sd*9)},${f1(M.wY+4)} L${f1(x+sd*11)},${f1(M.wY+4)} L${f1(x+sd*13)},${f1(M.hY+18)} L${f1(x-sd*6)},${f1(M.hY+14)}Z" fill="${pl}" stroke="${gd}" stroke-width="1"/>`;});
+   body+=`<path d="M${f1(100-M.ww*.8)},${f1(M.wY+4)} L${f1(100+M.ww*.8)},${f1(M.wY+4)} L${f1(100+M.ww*.6)},${f1(M.hY+16)} L${f1(100-M.ww*.6)},${f1(M.hY+16)}Z" fill="${c1}"/>`;
+   body+=`<path d="M92,${f1(M.bY+12)} L100,${f1(M.bY+17)} L108,${f1(M.bY+12)}" stroke="${E.c}" stroke-width="1.6" fill="none"/>`;
+   over+=`<path d="M${f1(100-M.sw-6)},${f1(M.shY+6)} C${f1(100-M.sw-6)},${f1(M.shY-8)} ${f1(100-M.sw+14)},${f1(M.shY-8)} ${f1(100-M.sw+12)},${f1(M.shY+4)} C${f1(100-M.sw+6)},${f1(M.shY+12)} ${f1(100-M.sw-2)},${f1(M.shY+12)} ${f1(100-M.sw-6)},${f1(M.shY+6)}Z" fill="${pl}" stroke="${gd}" stroke-width="1.2"/>`;
+   over+=`<path d="${mir(`M${f1(100-M.sw-6)},${f1(M.shY+6)} C${f1(100-M.sw-6)},${f1(M.shY-8)} ${f1(100-M.sw+14)},${f1(M.shY-8)} ${f1(100-M.sw+12)},${f1(M.shY+4)} C${f1(100-M.sw+6)},${f1(M.shY+12)} ${f1(100-M.sw-2)},${f1(M.shY+12)} ${f1(100-M.sw-6)},${f1(M.shY+6)}Z`)}" fill="${pl}" stroke="${gd}" stroke-width="1.2"/>`;
+   ['l','r'].forEach(k=>{const A=arms[k];sl[k]+=`<path d="${crPath(capsule(A.E,A.H,5.4,4.4),true,.35)}" fill="${pl}" stroke="${gd}" stroke-width=".8"/>`;});
+   break;
+  case'robe':
+   body+=band(M,u,M.neckY-2,M.crY+4,G1,'',`tc`,neckLine(M.neckY,8));
+   body+=`<path d="${skirtPath(M,M.wY,M.aY+4,1.7,false)}" fill="${G1}"/><path d="${skirtPath(M,M.wY,M.aY+4,1.7,false)}" fill="url(#${u}side)"/>`;
+   body+=`<path d="M96,${f1(M.neckY)} L104,${f1(M.neckY)} L106,${f1(M.aY+4)} L94,${f1(M.aY+4)}Z" fill="${c2}" opacity=".9"/><path d="M95,${f1(M.neckY)} L93,${f1(M.aY+4)} M105,${f1(M.neckY)} L107,${f1(M.aY+4)}" stroke="${gd}" stroke-width="1"/>`;
+   body+=trimTorso(M.wY,shade(c1,-.45),6)+`<path d="M${f1(100-M.hw*1.7)},${f1(M.aY+3)} L${f1(100+M.hw*1.7)},${f1(M.aY+3)}" stroke="${gd}" stroke-width="2"/>`;
+   SL(c1,0,false,true);
+   break;
+  case'ninja':
+   body+=band(M,u,M.neckY-1,M.hY+6,G1);
+   body+=`<g clip-path="url(#${u}tc)"><path d="M${f1(100-M.nw-2)},${f1(M.neckY-1)} L${f1(100+M.ww*.6)},${f1(M.wY-2)} M${f1(100+M.nw+2)},${f1(M.neckY-1)} L${f1(100-M.ww*.3)},${f1(M.uY+4)}" stroke="${shade(c1,.35)}" stroke-width="2" fill="none"/></g>`;
+   body+=trimTorso(M.wY+1,shade(c1,-.5),7)+`<path d="M104,${f1(M.wY+2)} L112,${f1(M.hY+14)} L106,${f1(M.hY+14)}Z M108,${f1(M.wY+2)} L120,${f1(M.hY+10)} L114,${f1(M.hY+12)}Z" fill="${shade(c1,-.3)}"/>`;
+   [-1,1].forEach(sd=>body+=`<path d="M${f1(100+sd*M.ww)},${f1(M.wY+5)} L${f1(100+sd*(M.hw+3))},${f1(M.hY)} L${f1(100+sd*(M.hw+1))},${f1(M.hY+22)} L${f1(100+sd*6)},${f1(M.hY+18)}Z" fill="${G1}" stroke="${gd}" stroke-width="1"/>`);
+   SL(shade(c2,-.1),.6,false);
+   back+=`<path d="M${f1(100-M.nw-2)},${f1(M.neckY-2)} C70,${f1(M.shY)} 44,${f1(M.shY+20)} 20,${f1(M.shY+14)} C36,${f1(M.shY+6)} 52,${f1(M.neckY-4)} 70,${f1(M.neckY-8)}Z" fill="${c1}"/>`;
+   over+=`<path d="M${f1(100-M.nw-4)},${f1(M.neckY-8)} Q100,${f1(M.neckY+2)} ${f1(100+M.nw+4)},${f1(M.neckY-8)} L${f1(100+M.nw+5)},${f1(M.neckY-1)} Q100,${f1(M.neckY+9)} ${f1(100-M.nw-5)},${f1(M.neckY-1)}Z" fill="${c1}"/>`;
+   break;
+  case'aodai':
+   legs+=legsBand(M,u,M.hY-6,M.aY+2,shade(c2,.05),shade(c2,-.3));
+   body+=band(M,u,M.neckY-6,M.hY+8,G1,`stroke="${shade(c1,-.4)}" stroke-width="1"`);
+   body+=`<path d="${crPath([[100-M.hw*.62,M.hY+4],[100-M.hw*.66,M.kY],[100-M.hw*.7,M.aY+2],[100+M.hw*.7,M.aY+2],[100+M.hw*.66,M.kY],[100+M.hw*.62,M.hY+4]],true,.25)}" fill="${G1}" stroke="${shade(c1,-.4)}" stroke-width="1"/><path d="M${f1(100-M.hw*.68)},${f1(M.aY)} L${f1(100+M.hw*.68)},${f1(M.aY)}" stroke="${gd}" stroke-width="1.6"/>`;
+   body+=`<path d="M100,${f1(M.hY+14)} C92,${f1(M.hY+34)} 108,${f1(M.hY+56)} 100,${f1(M.hY+78)}" stroke="${shade(c1,-.25)}" stroke-width="1.1" fill="none" opacity=".7"/>`;
+   body+=`<path d="M${f1(100-M.nw-1.5)},${f1(M.neckTop+6)} L${f1(100+M.nw+1.5)},${f1(M.neckTop+6)} L${f1(100+M.nw+2)},${f1(M.neckY+1)} L${f1(100-M.nw-2)},${f1(M.neckY+1)}Z" fill="${shade(c1,-.12)}" stroke="${gd}" stroke-width=".8"/>`;
+   body+=`<g clip-path="url(#${u}tc)"><path d="M104,${f1(M.neckY+1)} Q${f1(100+M.bw*.7)},${f1(M.shY+6)} ${f1(100+M.sw-2)},${f1(M.shY+10)}" stroke="${gd}" stroke-width="1.4" fill="none"/></g>`;
+   SL(c1,.5,false);
+   break;
+  case'coat':
+   body+=band(M,u,M.neckY-2,M.hY+4,G2,'',`tc`,neckLine(M.neckY,14));
+   body+=trimTorso(M.wY,'#1a1020',5)+`<rect x="96" y="${f1(M.wY-2.5)}" width="8" height="6" rx="1" fill="${gd}"/>`;
+   [-1,1].forEach(sd=>{const pts=[[100+sd*(M.nw+1),M.neckY-2],[100+sd*(M.sw-1),M.shY+2],[100+sd*(M.bw+.8),M.bY],[100+sd*(M.ww+1.2),M.wY],[100+sd*(M.hw+3),M.hY],[100+sd*(M.hw+6),M.kY+6],[100+sd*(M.hw*.42),M.kY+2],[100+sd*(M.ww*.48),M.hY],[100+sd*(M.bw*.36),M.bY+2],[100+sd*(M.nw+3),M.neckY+6]];
+    body+=`<path d="${crPath(pts,true,.35)}" fill="${G1}" stroke="${gd}" stroke-width="1.2"/>`;});
+   SL(c1,.8,false);
+   break;
+  case'priestess':
+   body+=band(M,u,M.neckY-3,M.wY+3,G2,'',`tc`,neckLine(M.neckY-1,6));
+   body+=`<path d="${skirtPath(M,M.wY,M.aY+4,1.55,false)}" fill="${G1}"/><path d="${skirtPath(M,M.wY,M.aY+4,1.55,false)}" fill="url(#${u}side)"/>`;
+   for(let i=-2;i<=2;i++)body+=`<path d="M${f1(100+i*M.ww*.5)},${f1(M.wY+4)} L${f1(100+i*M.hw*.75)},${f1(M.aY+2)}" stroke="${shade(c1,-.35)}" stroke-width="1"/>`;
+   body+=`<g clip-path="url(#${u}tc)"><path d="M${f1(100-M.nw-4)},${f1(M.neckY-2)} L100,${f1(M.bY+6)} L${f1(100+M.nw+4)},${f1(M.neckY-2)}" stroke="${c1}" stroke-width="3" fill="none"/></g>`+trimTorso(M.wY+1,c1,7);
+   body+=`<path d="M${f1(100-M.hw*1.55)},${f1(M.aY+3)} L${f1(100+M.hw*1.55)},${f1(M.aY+3)}" stroke="${gd}" stroke-width="1.8"/>`;
+   SL(c2,0,false,true);
+   break;
+  case'blouse':
+   body+=band(M,u,M.neckY-3,M.wY+4,G1);
+   body+=`<path d="M${f1(100-M.nw-3)},${f1(M.neckY-2)} L100,${f1(M.neckY+8)} L${f1(100+M.nw+3)},${f1(M.neckY-2)} L${f1(100+M.nw+6)},${f1(M.neckY+3)} L100,${f1(M.neckY+11)} L${f1(100-M.nw-6)},${f1(M.neckY+3)}Z" fill="${c2}"/>`;
+   body+=`<path d="M100,${f1(M.neckY+8)} L100,${f1(M.wY+3)}" stroke="${shade(c1,-.3)}"/>`+[0,1,2].map(i=>`<circle cx="100" cy="${f1(M.uY-8+i*8)}" r="1.3" fill="${c2}"/>`).join('');
+   body+=trimTorso(M.wY+2,c2,5);
+   SL(c1,1.6,true);
+   break;
+ }
+ return{back,body,sl,legs,over};
+}
+/* ---------- DỰNG TOÀN BỘ CÁC LỚP ---------- */
+function artParts(P,el,opt={}){
+ const u=opt.u||('p'+(++_uid)+'_'),E=EL[el]||EL.light,H=P.head,HR=P.hair,B=P.body,C=P.cloth,A=P.acc;
+ const M=bodyModel(B),pose=opt.pose||B.pose||'stand';
+ const keepL=['shield','daggers'].includes(A.weapon.style)?'stand':pose;
+ const arms={l:armModel(M,B,'l',keepL),r:armModel(M,B,'r',pose)};
+ const L={sk:H.skin,h:HR.color,e:H.eyeR.color,es:H.eyeR.style,c1:C.top.c1,c2:C.top.c2,o:C.top.on?C.top.style:'none',acc:[],w:A.weapon.style,wg:A.wings.style};
+ const hr=clamp(+B.headRatio||1,...BODY_LIM.headRatio);
+ const headT=tf(H.x,H.y,(+H.size||1)*hr,100,98);
+ const parts={},sk=H.skin,skd=shade(sk,-.14),wpT=weaponT(arms.r,A.weapon);
+ // ===== SHADOW / AURA
+ let s=`<ellipse cx="100" cy="${f1(M.footY+1)}" rx="54" ry="8" fill="#000" opacity=".35"/>`;
+ if(P.fx.aura&&P.fx.aura!=='none')s+=`<ellipse cx="100" cy="150" rx="${P.fx.aura==='strong'?110:92}" ry="165" fill="url(#${u}au)" opacity="${P.fx.aura==='strong'?1:.6}"/>`;
+ if(P._glow&&P._glow!=='none'){const gc=P._glow==='gold'?'#ffd66b':P._glow==='rainbow'?`url(#${u}rb)`:E.c;s+=`<ellipse cx="100" cy="150" rx="104" ry="168" fill="none" stroke="${gc}" stroke-width="10" opacity=".35"/><ellipse cx="100" cy="150" rx="96" ry="160" fill="${gc}" opacity=".18"/>`;}
+ parts.shadow=s;
+ // ===== ACC BACK
+ s='';
+ if(A.wings.style!=='none')s+=`<g transform="${tf(0,(A.wings.y||0)+(M.shY-112),A.wings.s||1,100,120)}">${wingSVG(A.wings.style,L,u,el)}</g>`;
+ if(A.tail.style!=='none'){const tc=A.tail.color||HR.color,ty=M.hY-186+4;
+  s+=({fox:`<path d="M112,${176+ty} C150,${170+ty} 178,${200+ty} 170,${250+ty} C160,${236+ty} 150,${226+ty} 132,${222+ty} C150,${210+ty} 136,${190+ty} 112,${190+ty}Z" fill="${tc}"/><path d="M170,${250+ty} C164,${240+ty} 158,${236+ty} 150,${234+ty} C160,${226+ty} 168,${236+ty} 170,${250+ty}Z" fill="#fff"/>`,
+   cat:`<path d="M110,${184+ty} C150,${190+ty} 150,${240+ty} 168,${236+ty}" stroke="${tc}" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+   dragon:`<path d="M108,${178+ty} C150,${190+ty} 170,${230+ty} 186,${262+ty} L172,${256+ty} C160,${230+ty} 140,${206+ty} 108,${196+ty}Z" fill="${tc}"/>`,
+   demon:`<path d="M110,${184+ty} C150,${200+ty} 130,${250+ty} 160,${258+ty}" stroke="${tc}" stroke-width="4" fill="none"/><path d="M160,${258+ty} L170,${246+ty} L172,${264+ty}Z" fill="${tc}"/>`}[A.tail.style]||'');}
+ if(A.weapon.style!=='none')s+=`<g transform="${wpT}">${weaponSVG(A.weapon.style,L,u,el,true)}</g>`;
+ if(C.outer.on&&['cape','cloak','longcoat'].includes(C.outer.style)){const oc=`url(#${u}oo)`,hem=Math.min(312,M.aY+(C.outer.style==='cape'?-6:4));
+  const pts=C.outer.style==='cape'?[[100-M.sw+2,M.shY-2],[100-M.sw-8,M.wY],[100-M.hw-20,hem],[100,hem+8],[100+M.hw+20,hem],[100+M.sw+8,M.wY],[100+M.sw-2,M.shY-2],[100,M.neckY]]:
+   [[100-M.sw+1,M.shY-1],[100-M.sw-5,M.wY],[100-M.hw-12,hem],[100+M.hw+12,hem],[100+M.sw+5,M.wY],[100+M.sw-1,M.shY-1],[100,M.neckY-2]];
+  s+=`<g transform="${tf(C.outer.x,C.outer.y,C.outer.s||1,100,110)}"><path d="${crPath(pts,true,.3)}" fill="${oc}"/><path d="${crPath(pts,true,.3)}" fill="url(#${u}side)"/></g>`;}
+ const fit=outfitAdv(P,M,u,el,arms);
+ s+=fit.back;
+ parts.accBack=s;
+ // ===== HAIR BACK
+ s=`<g transform="${headT}"><ellipse cx="100" cy="48" rx="29" ry="30" fill="url(#${u}hr)"/>`;
+ const hb=HR.back;
+ if(hb.style!=='none'){const d=hb.style==='curly'?HAIRCURLY:(HAIRB[hb.style]||HAIRB.long);s+=`<g transform="translate(${hb.x||0},${hb.y||0}) translate(100,50) scale(${hb.w||1},${hb.len||1}) translate(-100,-50)"><path d="${d}" fill="url(#${u}hr)"/><path d="${d}" fill="url(#${u}side)" opacity=".6"/></g>`;}
+ const pn=HR.pony;
+ if(pn.style!=='none'){const g0=`<g transform="translate(${pn.x||0},${pn.y||0})">`;
+  if(pn.style==='high')s+=g0+`<g transform="translate(130,30) scale(${pn.s||1},${pn.len||1}) translate(-130,-30)"><path d="M116,26 C150,16 170,58 162,110 C156,150 168,182 150,214 C146,182 140,162 142,130 C144,92 140,60 120,42 Z" fill="url(#${u}hr)"/><path d="M150,60 C156,90 152,120 152,150" stroke="${HR.hl}" stroke-width="2" fill="none" opacity=".5"/></g></g>`;
+  if(pn.style==='low')s+=g0+`<g transform="translate(120,80) scale(${pn.s||1},${pn.len||1}) translate(-120,-80)"><path d="M112,70 C140,80 146,130 140,170 C136,196 142,214 132,232 C126,210 122,190 124,166 C126,130 122,100 110,86Z" fill="url(#${u}hr)"/><rect x="112" y="76" width="12" height="5" rx="2" fill="${C.top.c2}"/></g></g>`;
+  if(pn.style==='twin'){const t='M78,38 C50,46 38,100 46,150 C50,182 42,204 50,222 C60,204 68,190 66,158 C64,118 72,78 86,50 Z';s+=g0+`<g transform="translate(100,40) scale(${pn.s||1},${pn.len||1}) translate(-100,-40)"><path d="${t}" fill="url(#${u}hr)"/><path d="${mir(t)}" fill="url(#${u}hr)"/></g></g>`;}}
+ s+='</g>';parts.hairBack=s;
+ // ===== BODY (giải phẫu)
+ const aR=k=>`<path d="${armPath(arms[k])}" fill="url(#${u}skn)"/>`+handSVG(arms[k],C.gloves.on?C.gloves.color:sk,clamp(+B.hands||1,.8,1.3),u);
+ s=`<path d="${legPath(M,'l')}" fill="url(#${u}skn)"/><path d="${legPath(M,'r')}" fill="url(#${u}skn)"/>`;
+ s+=`<g clip-path="url(#${u}lc)"><path d="M${f1(M.kx-3)},${f1(M.kY-2)} q3,3 6,0 M${f1(200-M.kx-3)},${f1(M.kY-2)} q3,3 6,0" stroke="${skd}" stroke-width=".8" fill="none"/><rect x="0" y="${f1(M.hY)}" width="200" height="${f1(M.footY-M.hY)}" fill="url(#${u}side)" opacity=".8"/></g>`;
+ s+=`<path d="M${f1(100-M.nw)},${f1(M.neckTop)} L${f1(100-M.nw-.4)},${f1(M.neckY+2)} L${f1(100+M.nw+.4)},${f1(M.neckY+2)} L${f1(100+M.nw)},${f1(M.neckTop)}Z" fill="${sk}"/><path d="M${f1(100-M.nw)},${f1(M.neckTop+2)} Q100,${f1(M.neckTop+10)} ${f1(100+M.nw)},${f1(M.neckTop+2)} L${f1(100+M.nw)},${f1(M.neckTop+6)} Q100,${f1(M.neckTop+13)} ${f1(100-M.nw)},${f1(M.neckTop+6)}Z" fill="${skd}" opacity=".8"/>`;
+ s+=`<path d="${torsoPath(M)}" fill="url(#${u}skn)"/>`;
+ s+=`<path d="M${f1(100-M.nw-1)},${f1(M.neckY+1)} Q${f1(100-M.sw*.45)},${f1(M.neckY+4)} ${f1(100-M.sw*.7)},${f1(M.neckY+1)} M${f1(100+M.nw+1)},${f1(M.neckY+1)} Q${f1(100+M.sw*.45)},${f1(M.neckY+4)} ${f1(100+M.sw*.7)},${f1(M.neckY+1)}" stroke="${skd}" stroke-width=".8" fill="none"/>`;
+ // lớp nền kín đáo – luôn có
+ const uc=C.under.on?C.under.color:'#4a4458',ucg=`url(#${u}ug)`;
+ s+=band(M,u,M.neckY+5,M.crY+6,ucg,'','tc',`M20,${f1(M.neckY+7)} L${f1(100-M.nw-2)},${f1(M.neckY+6)} Q100,${f1(M.neckY+9)} ${f1(100+M.nw+2)},${f1(M.neckY+6)} L180,${f1(M.neckY+7)}`);
+ s+=legsBand(M,u,M.hY-4,M.hY+20,uc,shade(uc,-.2));
+ s+=formShade(M,u,.9);
+ s+=`<g clip-path="url(#${u}tc)"><path d="${torsoPath(M)}" fill="none" stroke="${shade(uc,-.5)}" stroke-width="1.6" opacity=".6"/></g>`;
+ parts.body=`<g>${aR('l')}</g>`+s+`<g>${aR('r')}</g>`;
+ parts._armR=aR('r');
+ // ===== CLOTHING
+ s='';
+ const BO=C.bottom;
+ if(BO.on){const b1=`url(#${u}ob)`,b2=BO.c2,len=clamp(+BO.len||1,.8,1.3);let bs='';
+  if(BO.style==='skirt')bs=`<path d="${skirtPath(M,M.wY+1,Math.min(M.kY-2,M.hY+(M.kY-M.hY)*.62*len),1.38,true)}" fill="${b1}" stroke="${b2}" stroke-width="1.6"/>`;
+  else if(BO.style==='longskirt')bs=`<path d="${skirtPath(M,M.wY+1,Math.min(M.aY+4,M.hY+(M.aY-M.hY)*len),1.5,false)}" fill="${b1}"/><path d="${skirtPath(M,M.wY+1,Math.min(M.aY+4,M.hY+(M.aY-M.hY)*len),1.5,false)}" fill="url(#${u}side)"/>`;
+  else if(BO.style==='pants')bs=band(M,u,M.wY,M.crY+4,b1)+legsBand(M,u,M.hY-4,Math.min(M.aY+1,M.hY+(M.aY-M.hY)*len),b1,shade(BO.c1,-.3));
+  else if(BO.style==='shorts')bs=band(M,u,M.wY,M.crY+4,b1)+legsBand(M,u,M.hY-4,M.hY+22*len,b1,b2);
+  else if(BO.style==='hakama'){const hem=M.aY+3;bs=`<path d="${crPath([[100-M.ww-1,M.wY],[100-M.hw-4,M.hY],[100-M.hw-14,hem],[100-3,hem],[100,M.kY-10],[103,hem],[100+M.hw+14,hem],[100+M.hw+4,M.hY],[100+M.ww+1,M.wY]],true,.25)}" fill="${b1}"/>`+[-2,-1,1,2].map(i=>`<path d="M${f1(100+i*5)},${f1(M.wY+4)} L${f1(100+i*(M.hw+12)/2)},${f1(hem-2)}" stroke="#0003"/>`).join('');}
+  s+=`<g transform="translate(${BO.x||0},${BO.y||0})">${bs}</g>`;}
+ s+=fit.legs;
+ const SH=C.shoes;
+ if(SH.on){const fk=(SH.s||1)*clamp(+B.feet||1,.8,1.25),sc=SH.color;let sh='';
+  if(SH.style==='boots')sh=legsBand(M,u,M.kY+4,M.footY+2,`url(#${u}bt)`,shade(sc,-.3))+`<path d="M${f1(M.kx-9)},${f1(M.kY+5)} L${f1(M.kx+7)},${f1(M.kY+5)} M${f1(200-M.kx-7)},${f1(M.kY+5)} L${f1(200-M.kx+9)},${f1(M.kY+5)}" stroke="url(#${u}gd)" stroke-width="2"/>`;
+  else if(SH.style==='greaves')sh=legsBand(M,u,M.kY-6,M.footY+2,`url(#${u}pl)`,'#8a6a2a')+`<ellipse cx="${f1(M.kx)}" cy="${f1(M.kY)}" rx="6" ry="5" fill="url(#${u}pl)" stroke="url(#${u}gd)"/><ellipse cx="${f1(200-M.kx)}" cy="${f1(M.kY)}" rx="6" ry="5" fill="url(#${u}pl)" stroke="url(#${u}gd)"/>`;
+  else if(SH.style==='heels')sh=legsBand(M,u,M.aY-2,M.footY+2,sc,shade(sc,-.3))+`<path d="M${f1(M.ax-3)},${f1(M.footY)} l1,6 M${f1(200-M.ax+3)},${f1(M.footY)} l-1,6" stroke="${sc}" stroke-width="2.2"/>`;
+  else sh=`<path d="M${f1(M.ax-5)},${f1(M.aY+2)} L${f1(M.ax+5)},${f1(M.aY+5)} M${f1(M.ax-5)},${f1(M.footY-1)} L${f1(M.ax+5)},${f1(M.footY-1)} M${f1(200-M.ax+5)},${f1(M.aY+2)} L${f1(200-M.ax-5)},${f1(M.aY+5)} M${f1(200-M.ax+5)},${f1(M.footY-1)} L${f1(200-M.ax-5)},${f1(M.footY-1)}" stroke="${sc}" stroke-width="2"/>`;
+  s+=`<g transform="translate(100,${f1(M.footY)}) scale(${f1(fk)},1) translate(-100,${f1(-M.footY)})">${sh}</g>`;}
+ if(C.top.on){let tb=fit.body;
+  if(P._pattern&&P._pattern!=='none')tb+=`<g clip-path="url(#${u}tc)"><rect x="40" y="${f1(M.neckY)}" width="120" height="${f1(M.crY-M.neckY)}" fill="url(#${u}pt)" opacity=".5"/></g>`;
+  s+=`<g transform="${tf(C.top.x,C.top.y,C.top.s||1,100,140)}">${tb}${formShade(M,u,.75)}<g clip-path="url(#${u}tc)"><path d="${torsoPath(M)}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.6"/></g>${fit.over}</g>`;}
+ const GL=C.gloves,glove=k=>GL.on?(GL.style==='long'?`<path d="${crPath(capsule(arms[k].E,arms[k].H,4.9,3.8),true,.35)}" fill="${GL.color}"/>`:`<path d="${crPath(capsule([arms[k].E[0]*.3+arms[k].H[0]*.7,arms[k].E[1]*.3+arms[k].H[1]*.7],arms[k].H,4.2,3.8),true,.35)}" fill="${GL.color}"/>`):'';
+ const armL=fit.sl.l+glove('l'),armR=fit.sl.r+glove('r');
+ if(C.outer.on){const oc=`url(#${u}oo)`;
+  if(C.outer.style==='scarf')s+=`<g transform="${tf(C.outer.x,C.outer.y,C.outer.s||1,100,104)}"><path d="M${f1(100-M.nw-6)},${f1(M.neckY-6)} Q100,${f1(M.neckY+6)} ${f1(100+M.nw+6)},${f1(M.neckY-6)} L${f1(100+M.nw+8)},${f1(M.neckY+2)} Q100,${f1(M.neckY+14)} ${f1(100-M.nw-8)},${f1(M.neckY+2)}Z" fill="${oc}"/><path d="M110,${f1(M.neckY+4)} L118,${f1(M.bY+16)} L108,${f1(M.bY+18)} L104,${f1(M.neckY+6)}Z" fill="${oc}"/></g>`;
+  else if(C.outer.style==='longcoat')s+=`<g transform="${tf(C.outer.x,C.outer.y,C.outer.s||1,100,110)}">${[-1,1].map(sd=>`<path d="${crPath([[100+sd*(M.nw+2),M.neckY-2],[100+sd*(M.sw),M.shY+2],[100+sd*(M.bw+1.5),M.bY],[100+sd*(M.ww+2),M.wY],[100+sd*(M.hw+4),M.hY],[100+sd*(M.hw+8),M.aY-6],[100+sd*(M.hw*.5),M.aY-8],[100+sd*(M.ww*.6),M.hY],[100+sd*(M.bw*.42),M.bY+4],[100+sd*(M.nw+4),M.neckY+8]],true,.35)}" fill="${oc}" stroke="${C.outer.c2}" stroke-width="1.3"/>`).join('')}</g>`;
+  else s+=`<g transform="${tf(C.outer.x,C.outer.y,C.outer.s||1,100,104)}"><path d="M${f1(100-M.sw+2)},${f1(M.shY-3)} Q100,${f1(M.neckY-2)} ${f1(100+M.sw-2)},${f1(M.shY-3)} L${f1(100+M.sw+4)},${f1(M.shY+8)} Q100,${f1(M.neckY+6)} ${f1(100-M.sw-4)},${f1(M.shY+8)}Z" fill="${oc}"/><circle cx="100" cy="${f1(M.neckY+2)}" r="3.4" fill="${C.outer.c2}"/></g>`;}
+ if(A.necklace.style==='choker')s+=`<path d="M${f1(100-M.nw)},${f1(M.neckTop+5)} Q100,${f1(M.neckTop+9)} ${f1(100+M.nw)},${f1(M.neckTop+5)}" stroke="${A.necklace.color}" stroke-width="2.4" fill="none"/><circle cx="100" cy="${f1(M.neckTop+8.6)}" r="1.8" fill="${E.c}"/>`;
+ if(A.necklace.style==='pendant')s+=`<path d="M${f1(100-M.nw-1)},${f1(M.neckY-2)} Q100,${f1(M.neckY+14)} ${f1(100+M.nw+1)},${f1(M.neckY-2)}" stroke="${A.necklace.color}" stroke-width="1" fill="none"/><path d="M100,${f1(M.neckY+10)} L103,${f1(M.neckY+15)} L100,${f1(M.neckY+20)} L97,${f1(M.neckY+15)}Z" fill="${E.c}" stroke="url(#${u}gd)"/>`;
+ parts.clothing=`<g>${armL}</g>`+s+`<g>${armR}</g>`;
+ parts._armL=armL;parts._armRc=armR;
+ // ===== FACE
+ parts.face=faceSVG(P,u,headT,opt);
+ // ===== HAIR FRONT
+ s=`<g transform="${headT}">`;
+ const bu=HR.bun;
+ if(bu.style!=='none'){s+=`<g transform="translate(${bu.x||0},${bu.y||0}) translate(100,28) scale(${bu.s||1}) translate(-100,-28)">`+(bu.style==='twin'?`<circle cx="74" cy="28" r="13" fill="url(#${u}hr)"/><circle cx="126" cy="28" r="13" fill="url(#${u}hr)"/><path d="M66,24 Q74,18 82,24 M118,24 Q126,18 134,24" stroke="${HR.hl}" stroke-width="1.6" fill="none" opacity=".7"/>`:`<circle cx="100" cy="14" r="14" fill="url(#${u}hr)"/><path d="M92,10 Q100,4 108,10" stroke="${HR.hl}" stroke-width="1.6" fill="none" opacity=".7"/>`)+'</g>';}
+ const sd=HR.sides,fwk=clamp(+H.faceW||1,...FACE_LIM.faceW);
+ if(sd.style!=='none'){const lock=sd.style==='short'?'M78,46 C73,60 73,76 74,88 C78,84 80,80 82,76 C80,66 82,56 86,50 Z':'M78,46 C72,66 72,90 70,108 C76,104 80,100 82,94 C80,80 82,62 86,50 Z';
+  s+=`<g transform="translate(100,46) scale(${f1(fwk)},${sd.len||1}) translate(-100,-46)"><path d="${lock}" fill="url(#${u}hr)"/><path d="${mir(lock)}" fill="url(#${u}hr)"/></g>`;}
+ const bn=HR.bangs;
+ if(bn.style!=='none')s+=`<g transform="${tf(bn.x,bn.y,bn.s||1,100,44)}"><g transform="translate(100,44) scale(${f1(fwk)},1) translate(-100,-44)"><path d="${bn.style==='curly'?BANGCURLY:(BANGS[bn.style]||BANGS.side)}" fill="url(#${u}hr)"/><path d="M82,38 Q100,29 118,38" stroke="${HR.hl}" stroke-width="2.6" fill="none" opacity=".45" stroke-linecap="round"/><path d="M86,42 Q92,38 96,40" stroke="#fff" stroke-width="1.4" fill="none" opacity=".35"/><path d="M90,36 C92,44 90,50 89,54 M108,36 C107,44 109,50 110,53" stroke="${shade(HR.color,-.3)}" stroke-width=".5" fill="none" opacity=".35"/></g></g>`;
+ s+='</g>';parts.hairFront=s;
+ // ===== ACCESSORIES
+ s=`<g transform="${headT}">`;
+ if(A.horns.style!=='none')s+=accSVG(A.horns.style,L,u,el,false);
+ if(A.crown.style!=='none'){const a=A.crown.style;s+=a==='ribbon'?accSVG('ribbon',Object.assign({},L,{c2:C.top.c2==='#ffffff'?C.top.c1:C.top.c2}),u,el,false):accSVG(a,L,u,el,true);}
+ if(A.glasses.style==='round')s+=`<g stroke="${A.glasses.color}" stroke-width=".9" fill="#ffffff22"><circle cx="89" cy="65.5" r="6.4"/><circle cx="111" cy="65.5" r="6.4"/><path d="M95.4,65 L104.6,65"/></g>`;
+ if(A.glasses.style==='shades')s+=`<path d="M81,61 L97,61 L96,69 Q89,71 82,68Z M103,61 L119,61 L118,68 Q111,71 104,69Z" fill="${A.glasses.color}" opacity=".92"/><path d="M97,62 L103,62" stroke="${A.glasses.color}" stroke-width="1.2"/>`;
+ if(A.glasses.style==='monocle')s+=`<circle cx="111" cy="65.5" r="6.4" fill="#ffffff22" stroke="url(#${u}gd)" stroke-width="1.1"/>`;
+ if(A.hat.style!=='none'){const hc=A.hat.color;let ht='';
+  if(A.hat.style==='witch')ht=`<ellipse cx="100" cy="34" rx="46" ry="9" fill="${shade(hc,-.1)}"/><path d="M76,33 C84,10 98,-10 128,-14 C116,-4 118,14 124,33Z" fill="${hc}"/><path d="M78,30 Q100,24 122,30 L123,25 Q100,19 78,25Z" fill="${C.top.c1}"/>`;
+  if(A.hat.style==='beret')ht=`<ellipse cx="96" cy="30" rx="30" ry="11" fill="${hc}" transform="rotate(-10 96 30)"/>`;
+  if(A.hat.style==='hood')ht=`<path d="M70,62 C66,24 86,12 100,12 C114,12 134,24 130,62 C126,40 116,28 100,28 C84,28 74,40 70,62Z" fill="${hc}"/>`;
+  if(A.hat.style==='cap')ht=`<path d="M76,36 C78,18 122,18 124,36Z" fill="${hc}"/><path d="M76,34 L60,40 L78,40Z" fill="${shade(hc,-.25)}"/>`;
+  s+=`<g transform="${tf(A.hat.x,A.hat.y,A.hat.s||1,100,30)}">${ht}</g>`;}
+ s+='</g>';
+ if(A.weapon.style!=='none')s+=`<g transform="${wpT}">${weaponSVG(A.weapon.style,L,u,el,false)}</g>`;
+ if(A.bracelet.style!=='none')['l','r'].forEach(k=>{const a=arms[k],x=a.E[0]*.15+a.H[0]*.85,y=a.E[1]*.15+a.H[1]*.85;s+=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="4.6" ry="1.8" fill="${A.bracelet.style==='gem'?E.c:A.bracelet.color}" stroke="url(#${u}gd)" stroke-width=".6" transform="rotate(${f1(-a.s*a.fa)} ${f1(x)} ${f1(y)})"/>`;});
+ if(C.accOn===false)s='';
+ parts.acc=s;
+ // ===== FX
+ s='';
+ if(P.fx.sparkle){const r=seeded('fx'+el);for(let i=0;i<9;i++){const x=20+r()*160,y=20+r()*280,k=.6+r()*1.1;s+=`<path d="M${x},${y-5*k} L${x+1.2*k},${y-1.2*k} L${x+5*k},${y} L${x+1.2*k},${y+1.2*k} L${x},${y+5*k} L${x-1.2*k},${y+1.2*k} L${x-5*k},${y} L${x-1.2*k},${y-1.2*k}Z" fill="${E.g}" opacity="${(.4+r()*.5).toFixed(2)}"/>`;}}
+ parts.fx=s;
+ const ug=C.under.on?C.under.color:'#4a4458';
+ const extra=`<linearGradient id="${u}ug" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(ug,.15)}"/><stop offset="1" stop-color="${shade(ug,-.25)}"/></linearGradient>
+ <linearGradient id="${u}bt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(SH.color,.25)}"/><stop offset=".5" stop-color="${SH.color}"/><stop offset="1" stop-color="${shade(SH.color,-.4)}"/></linearGradient>
+ <linearGradient id="${u}fsk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(sk,.1)}"/><stop offset=".55" stop-color="${sk}"/><stop offset="1" stop-color="${shade(sk,-.1)}"/></linearGradient>`;
+ const irg=k=>{const e=k===1?H.eyeR:H.eyeL,c1=e.color||'#7a4bff',c2=e.color2||shade(c1,.55);return `<linearGradient id="${u}ir${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(c1,-.6)}"/><stop offset=".45" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;};
+ const mix=(a,b,t)=>{const A2=parseInt(a.slice(1),16),Bc=parseInt(b.slice(1),16),m=(sh)=>Math.round(((A2>>sh)&255)*(1-t)+((Bc>>sh)&255)*t);return '#'+((1<<24)|(m(16)<<16)|(m(8)<<8)|m(0)).toString(16).slice(1);};
+ const mt=mix(C.top.c1,'#dfe4ee',.68),plg=`<linearGradient id="${u}pl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(mt,.55)}"/><stop offset=".45" stop-color="${mt}"/><stop offset="1" stop-color="${shade(mt,-.5)}"/></linearGradient>`;
+ const defs=defsP(u,L,E,P).replace(/<linearGradient id="[^"]*pl"[\s\S]*?<\/linearGradient>/,'').replace(/<linearGradient id="[^"]*ir[12]"[\s\S]*?<\/linearGradient>/g,'').replace('</defs>',irg(1)+irg(2)+plg+anatDefs(u,P,M,E)+extra+'</defs>');
+ return{defs,parts,M,arms};
+}
+function weaponT(A,W){
+ const th=Math.atan2(A.s*(A.H[0]-A.E[0]),A.H[1]-A.E[1])*180/Math.PI,th0=9;
+ const rot=-(th-th0);
+ return `translate(${f1(A.H[0]-145+(W.x||0))},${f1(A.H[1]-196+(W.y||0))}) rotate(${f1(rot)} 145 196) translate(145,196) scale(${W.s||1}) translate(-145,-196)`;
+}
+/* ---------- ẢNH NHÂN VẬT (blob SVG, có cache) ---------- */
+const IMG_CACHE=new Map();
+function svgUrl(key,build){
+ let u=IMG_CACHE.get(key);if(u)return u;
+ u=URL.createObjectURL(new Blob([build()],{type:'image/svg+xml'}));IMG_CACHE.set(key,u);return u;
+}
+function paramsSVG(P,el,opt={},layers,paints){
+ const res=artParts(P,el,{u:'z_',blink:opt.blink,pose:opt.pose});
+ const order=layers||PART_LAYERS.map(([k])=>({part:k,visible:true,opacity:1}));
+ let body='';
+ for(const l of order){if(l.visible===false)continue;const op=l.opacity===undefined?1:l.opacity;let g='';
+  if(l.part&&res.parts[l.part])g+=res.parts[l.part];
+  const pu=paints&&l.id&&paints[l.id];if(pu)g+=`<image href="${pu}" x="-72" y="-24" width="344" height="344" preserveAspectRatio="none" style="image-rendering:pixelated"/>`;
+  if(g)body+=op<1?`<g opacity="${op}">${g}</g>`:g;}
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${SQ_VB}" width="688" height="688">${res.defs}${body}</svg>`;
+}
+function builtinParams(id,aw){
+ const c=CM[id]||BM[id];const P=lkToParams(c.lk,c.el,c);
+ if(aw>=3||BM[id])P.fx.aura=BM[id]?'strong':'soft';
+ if(BM[id]){P.head.eyeL.liner=P.head.eyeR.liner=1;P.head.expression='cool';}
+ return P;
+}
+function charImageUrl(id,o={}){
+ const aw=o.aw||0,pose=o.pose||'stand',blink=!!o.blink;
+ if(typeof CUSTOM!=='undefined'&&CUSTOM[id]){const C=CUSTOM[id];if(!C.D)return C.urls&&C.urls.default||'';
+  const cosId=o.cos||(typeof S!=='undefined'&&S&&S.costume&&S.costume[id])||'default';
+  const cos=(C.D.costumes||[]).find(c=>c.id===cosId&&(o.cos||cosId==='default'||costumeUnlocked(id,c)))||C.D.costumes[0];
+  return svgUrl(`C|${id}|${C.ver}|${cos.id}|${pose}|${blink}|${aw}`,()=>{const P=applyCostume(paramsOf(C.D),cos);if(aw>=3&&P.fx.aura==='none')P.fx.aura='soft';return paramsSVG(P,C.D.element,{pose,blink},C.D.layers,C.layerPaints);});}
+ return svgUrl(`B|${id}|${RENDER_VER}|${aw}|${pose}|${blink}`,()=>paramsSVG(builtinParams(id,aw),(CM[id]||BM[id]).el,{pose,blink}));
+}
+function wrapArt(id,url,o,el){
+ const u='w'+(++_uid)+'_',E=EL[el];
+ const vb=o.crop==='bust'?'28 6 144 192':o.crop==='face'?'66 26 68 68':o.crop==='wide'?'-20 -20 240 340':o.crop==='portrait'?'36 4 128 152':'0 -24 200 344';
+ const wh=o.w?` width="${o.w}" height="${o.h}"`:'';
+ let s='';if(o.bg)s+=bgSVG(el,id,u);
+ s+=`<image href="${url}" x="-72" y="-24" width="344" height="344" preserveAspectRatio="none"/>`;
+ if(o.blinkUrl)s+=`<image class="blink" href="${o.blinkUrl}" x="-72" y="-24" width="344" height="344" preserveAspectRatio="none"/>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"${wh} preserveAspectRatio="xMidYMid ${['bust','face','portrait'].includes(o.crop)?'slice':'meet'}"><defs><radialGradient id="${u}bg" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="${shade(E.c,-.15)}"/><stop offset=".45" stop-color="${E.c2}"/><stop offset="1" stop-color="#06030e"/></radialGradient></defs>${s}</svg>`;
+}
+
 "use strict";
 /* ================= TIỆN ÍCH ================= */
 const $=s=>document.querySelector(s);
@@ -1634,7 +2271,7 @@ function defaultSave(){
   q:{dDate:'',d:{battle:0,up:0,gacha:0,boss:0},dC:[],dAll:false,wKey:'',w:{battle:0,boss:0,eqUp:0},wC:[],aC:[]},
   st:{battles:0,wins:0,bossKills:0,special:0,perfect:0,finisher:0,pulls:0,eqUp:0,quests:0},
   titles:[],story:{},shop:{date:'',deal:null,freeAt:0},login:{date:'',streak:0,day:0},
-  set:{sound:true,shake:true,fx:'high'},seen:{},legacy:null,costume:{},costOwned:{},orphans:{}};
+  set:{sound:true,shake:true,fx:'high',classic:false},seen:{},legacy:null,costume:{},costOwned:{},orphans:{}};
 }
 function fillDefaults(t,d){for(const k in d){if(t[k]===undefined||t[k]===null&&d[k]!==null){t[k]=JSON.parse(JSON.stringify(d[k]));}
  else if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])&&typeof t[k]==='object'&&!Array.isArray(t[k])&&!['chars','shards','cleared','story','costume','costOwned','orphans'].includes(k))fillDefaults(t[k],d[k]);}
@@ -1974,6 +2611,7 @@ function todayDungeons(){const w=new Date().getDay();if(w===0)return DUNGEONS.ma
 const DUN_TIER=[{n:'Dễ',lv:8},{n:'Thường',lv:28},{n:'Khó',lv:55}];
 const RAID_TIER=[{n:'Thường',lv:22,m:1},{n:'Khó',lv:45,m:1.1},{n:'Ác Mộng',lv:75,m:1.25}];
 
+
 "use strict";
 /* ================= ÂM THANH (tổng hợp, không cần file) ================= */
 let AC=null;
@@ -1991,6 +2629,9 @@ const SPR={};
 function loadSprite(id,aw){
  const key=id+'|'+aw;if(SPR[key])return Promise.resolve(SPR[key]);
  if(typeof CUSTOM!=='undefined'&&CUSTOM[id])return loadCustomSprite(id,key).then(s=>{SPR[key]=s;return s;});
+ if(!S.set.classic)return urlImage(charImageUrl(id,{aw})).then(im=>{if(!im){SPR[key]=null;return null;}const k=im.width/344,base=document.createElement('canvas');base.width=400;base.height=688;base.getContext('2d').drawImage(im,72*k,0,200*k,344*k,0,0,400,688);
+  const mk=col=>{const c=document.createElement('canvas');c.width=400;c.height=688;const x=c.getContext('2d');x.drawImage(base,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=col;x.fillRect(0,0,400,688);return c;};
+  SPR[key]={img:base,white:mk('rgba(255,255,255,.85)'),red:mk('rgba(255,40,60,.55)'),dark:mk('rgba(10,0,20,.9)')};return SPR[key];});
  return new Promise(res=>{
   const svg=charArt(id,{crop:'full',aw,w:400,h:688});
   const img=new Image();
@@ -2792,6 +3433,7 @@ function endBattle(win,quit){
  const b=BT;setTimeout(()=>{if(BT!==b)return;BT.on=false;document.body.classList.remove('inb');$('#battle').classList.remove('show');$('#battle').innerHTML='';if(b.cfg.onEnd)b.cfg.onEnd(res);},quit?50:600);
 }
 
+
 "use strict";
 /* ================= STUDIO: LƯU TRỮ (IndexedDB) ================= */
 const STUDIO_DB='dcnh_studio',CFG_KEY='dcnh_studio_cfg',ADMIN_SS='dcnh_admin';
@@ -2950,7 +3592,8 @@ function registerCustom(pub){
  const D=pub.D,c=charFromDoc(D);
  const old=CUSTOM[D.id];if(old)Object.values(old.urls).forEach(u=>{try{URL.revokeObjectURL(u);}catch(e){}});
  const urls={};for(const[cid,u]of Object.entries(pub.sprites||{}))urls[cid]=URL.createObjectURL(dataURLtoBlob(u));
- CUSTOM[D.id]={urls,portrait:pub.portrait,anims:D.animations,paints:pub.paints||{},N:D.canvasSize,costumes:D.costumes};
+ const prev=CUSTOM[D.id];
+ CUSTOM[D.id]={urls,portrait:pub.portrait,anims:D.animations,paints:pub.paints||{},N:D.canvasSize,costumes:D.costumes,D:normalizeDoc(D),layerPaints:pub.layerPaints||pub._draftPaints||{},ver:(prev&&prev.ver||0)+1+Math.random()};
  const i=CHARS.findIndex(x=>x.id===D.id);if(i>=0)CHARS[i]=c;else CHARS.push(c);CM[D.id]=c;
  for(const k in SPR)if(k.startsWith(D.id+'|'))delete SPR[k];
  if(typeof S!=='undefined'&&S&&S.orphans&&S.orphans[D.id]){const o=S.orphans[D.id];S.chars[D.id]=o.c;if(o.sh)S.shards[D.id]=o.sh;delete S.orphans[D.id];save();}
@@ -2962,7 +3605,7 @@ function unregisterCustom(id){
 }
 async function loadCustomChars(){
  const recs=await dbAll('chars');let n=0;
- for(const r of recs){if(r.pub&&r.pub.D){try{registerCustom(r.pub);n++;}catch(e){console.warn('register',r.id,e);}}}
+ for(const r of recs){if(r.pub&&r.pub.D){try{if(!r.pub.layerPaints)r.pub._draftPaints=r.paints||{};registerCustom(r.pub);n++;}catch(e){console.warn('register',r.id,e);}}}
  return n;
 }
 /* ================= TRANG PHỤC (phía người chơi) ================= */
@@ -2983,12 +3626,14 @@ function costumeUnlocked(id,cos){
 }
 function customUrl(id){
  const C=CUSTOM[id];if(!C)return '';
+ if(C.D&&!(S&&S.set&&S.set.classic))return charImageUrl(id,{aw:S&&S.chars&&S.chars[id]?S.chars[id].awk:0});
  const want=S&&S.costume&&S.costume[id];
  if(want&&C.urls[want]){const cos=(CM[id].costumes||[]).find(c=>c.id===want);if(cos&&costumeUnlocked(id,cos))return C.urls[want];}
  return C.urls.default||Object.values(C.urls)[0]||'';
 }
 function customArt(id,o={}){
  const c=CM[id],u='cu'+(++_uid)+'_',E=EL[c.el];
+ if(CUSTOM[id].D&&!(S&&S.set&&S.set.classic)){const aw0=o.aw!==undefined?o.aw:(S&&S.chars&&S.chars[id]?S.chars[id].awk:0);return wrapArt(id,charImageUrl(id,{aw:aw0,pose:o.pose,cos:o.cos}),Object.assign({},o,{blinkUrl:o.blink?charImageUrl(id,{aw:aw0,pose:o.pose,blink:true,cos:o.cos}):null}),c.el);}
  const vb=o.crop==='bust'?'28 6 144 192':o.crop==='face'?'62 14 76 76':o.crop==='wide'?'-20 -20 240 340':'0 -24 200 344';
  const wh=o.w?` width="${o.w}" height="${o.h}"`:'';
  const aw=o.aw!==undefined?o.aw:(S&&S.chars&&S.chars[id]?S.chars[id].awk:0);
@@ -3000,7 +3645,7 @@ function customArt(id,o={}){
 }
 /* Sprite chiến đấu cho nhân vật tùy biến */
 async function loadCustomSprite(id,key){
- const C=CUSTOM[id];const im=await urlImage(customUrl(id));if(!im)return null;
+ const C=CUSTOM[id];const im=await urlImage(customUrl(id));if(!im)return null;await (im.decode?im.decode().catch(()=>{}):0);
  const k=im.width/344,base=document.createElement('canvas');base.width=400;base.height=688;base.getContext('2d').drawImage(im,72*k,0,200*k,344*k,0,0,400,688);
  const mk=col=>{const c=document.createElement('canvas');c.width=400;c.height=688;const x=c.getContext('2d');x.drawImage(base,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=col;x.fillRect(0,0,400,688);return c;};
  const anim={};
@@ -3023,6 +3668,7 @@ function customPose(u,isP,spr){
  const n=an.frames.length,i=p===null?(an.loop?Math.floor(BT.rt*an.fps)%n:Math.min(n-1,Math.floor(BT.rt*an.fps)%(n+6))):Math.min(n-1,Math.floor(p*n));
  return Object.assign({N:spr.N},an.frames[Math.min(i,n-1)]);
 }
+
 
 "use strict";
 /* ================= KHUNG GIAO DIỆN ================= */
@@ -3259,7 +3905,7 @@ function chooseCharFor(e){
 function cdCos(B,id){
  const c=CM[id],C=CUSTOM[id],cur=S.costume[id]||'default';
  const list=c.costumes||[];const hasEvent=list.some(x=>x.unlock&&x.unlock.type==='event'&&!costumeUnlocked(id,x));
- B.innerHTML=`<div class="g2">${list.map(x=>{const un=costumeUnlocked(id,x),[a,b,t]=costumeProgress(x),r=COS_RAR.find(z=>z[0]===x.rarity)||COS_RAR[0],url=C&&C.urls[x.id];
+ B.innerHTML=`<div class="g2">${list.map(x=>{const un=costumeUnlocked(id,x),[a,b,t]=costumeProgress(x),r=COS_RAR.find(z=>z[0]===x.rarity)||COS_RAR[0],url=C&&C.D&&!S.set.classic?charImageUrl(id,{cos:x.id}):C&&C.urls[x.id];
   return `<div class="panel" style="padding:8px;border-color:${r[2]}88"><div style="aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:#120a22;${un?'':'filter:grayscale(1) brightness(.5)'}">${url?`<svg viewBox="28 6 144 192" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%"><image href="${url}" x="-72" y="-24" width="344" height="344"/></svg>`:''}</div>
   <b style="display:block;margin-top:6px">${esc(x.name)}</b><span class="sm" style="color:${r[2]};font-weight:800">${r[1]}</span>
   ${un?`<button class="btn sm ${cur===x.id?'gr':''} wide" data-wear="${x.id}" style="margin-top:6px" ${cur===x.id?'disabled':''}>${cur===x.id?'Đang mặc':'Mặc'}</button>`:`<p class="sm mut" style="margin-top:4px">${t}${b>1?` (${Math.min(a,b)}/${b})`:''}</p>`}</div>`;}).join('')}</div>
@@ -3661,6 +4307,7 @@ async function boot(){
  window.addEventListener('pagehide',saveNow);
 }
 
+
 "use strict";
 /* ================= ADMIN CHARACTER STUDIO – GIAO DIỆN ================= */
 const SI={
@@ -3897,7 +4544,7 @@ function bindFields(root,opt={}){
  const vecPaths=p=>!p.startsWith('D.')||/^D\.(element)$/.test(p);
  root.querySelectorAll('[data-p]').forEach(el=>{
   const p=el.dataset.p,isR=el.type==='range',isC=el.type==='checkbox';
-  const h=()=>{let v=isC?el.checked:el.value;if(isR||el.dataset.num)v=+v;if(el.dataset.num){v=clamp(v,+el.min,+el.max);}
+  const h=()=>{if(!el.isConnected||!ST||ST._mute)return;let v=isC?el.checked:el.value;if(isR||el.dataset.num)v=+v;if(el.dataset.num){v=clamp(v,+el.min,+el.max);}
    const ok=edit(()=>setPath(p,v),'f:'+p,{vec:vecPaths(p),tl:false});if(!ok){el.value=getPath(p);return;}
    const b=root.querySelector(`[data-v="${p}"]`);if(b)b.textContent=(+v).toFixed(2).replace(/\.?0+$/,'');
    const hx=root.querySelector(`[data-hex="${p}"]`);if(hx)hx.value=v;
@@ -3905,7 +4552,7 @@ function bindFields(root,opt={}){
   el.addEventListener(isR||el.type==='color'||el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!isC&&el.type!=='number')?'input':'change',h);
   if(el.type==='number')el.addEventListener('change',()=>{el.value=getPath(p);});
  });
- root.querySelectorAll('[data-hex]').forEach(el=>el.addEventListener('change',()=>{const p=el.dataset.hex,c=normHex(el.value);if(!c){el.value=getPath(p)||'';stToast('Mã HEX không hợp lệ');return;}edit(()=>setPath(p,c),null);const ci=root.querySelector(`input[type=color][data-p="${p}"]`);if(ci)ci.value=c;if(opt.onChange)opt.onChange(p,c);}));
+ root.querySelectorAll('[data-hex]').forEach(el=>el.addEventListener('change',()=>{if(!el.isConnected||!ST||ST._mute)return;const p=el.dataset.hex,c=normHex(el.value);if(c&&c===getPath(p))return;if(!c){el.value=getPath(p)||'';stToast('Mã HEX không hợp lệ');return;}edit(()=>setPath(p,c),null);const ci=root.querySelector(`input[type=color][data-p="${p}"]`);if(ci)ci.value=c;if(opt.onChange)opt.onChange(p,c);}));
  root.querySelectorAll('[data-clr]').forEach(b=>b.onclick=()=>{edit(()=>setPath(b.dataset.clr,''),null,{panel:true});});
  root.querySelectorAll('[data-setp]').forEach(b=>b.onclick=()=>{const p=b.dataset.setp;edit(()=>setPath(p,b.dataset.val),null,{panel:true});});
  root.querySelectorAll('[data-expr]').forEach(b=>b.onclick=()=>{const k=b.dataset.expr,e=EXPR[k];edit(()=>{const H=ST.D.bodyParts.head;H.expression=k;H.mouth=e.mouth;H.brow.shape=e.brow;H.blush=e.blush;H.eyeL.style=e.eyeL;H.eyeR.style=e.eyeR;},null,{panel:true});});
@@ -4263,7 +4910,8 @@ async function testBattle(kind){
  const comp=await renderComposite(D,pm,curCos(),512);
  const fp={};for(const f of allFrames(D)){const c=getPaint(f.id);if(!isEmptyCanvas(c))fp[f.id]=c.toDataURL();}
  const c=charFromDoc(D,TMP_ID);c.tmp=true;CM[TMP_ID]=c;
- CUSTOM[TMP_ID]={urls:{default:URL.createObjectURL(dataURLtoBlob(comp.toDataURL()))},anims:JSON.parse(JSON.stringify(D.animations)),paints:fp,N:D.canvasSize,costumes:[]};
+ const lp={};for(const l of D.layers){const c2=getPaint(l.id);if(!isEmptyCanvas(c2))lp[l.id]=c2.toDataURL();}
+ CUSTOM[TMP_ID]={urls:{default:URL.createObjectURL(dataURLtoBlob(comp.toDataURL()))},anims:JSON.parse(JSON.stringify(D.animations)),paints:fp,N:D.canvasSize,costumes:[],D:JSON.parse(JSON.stringify(D)),layerPaints:lp,ver:Math.random()};
  for(const k in SPR)if(k.startsWith(TMP_ID))delete SPR[k];
  S.chars[TMP_ID]=Object.assign(newChar(),{lv:30});
  const cleanup=()=>{delete S.chars[TMP_ID];delete CM[TMP_ID];const C=CUSTOM[TMP_ID];if(C)Object.values(C.urls).forEach(u=>URL.revokeObjectURL(u));delete CUSTOM[TMP_ID];for(const k in SPR)if(k.startsWith(TMP_ID))delete SPR[k];saveNow();
@@ -4299,7 +4947,8 @@ async function doPublish(own){
  const fp={};for(const f of allFrames(D)){if(ST.purl[f.id])fp[f.id]=ST.purl[f.id];}
  const pd=JSON.parse(JSON.stringify(D));pd.portrait=portrait;D.portrait=portrait;
  if(ST.rec.pub)await backupRec(ST.rec,'trước khi publish lại');
- ST.rec.pub={D:pd,paints:fp,sprites,portrait,at:Date.now()};ST.rec.publishedAt=Date.now();ST.rec.draft=JSON.parse(JSON.stringify(D));
+ const lp={};for(const l of D.layers){if(ST.purl[l.id])lp[l.id]=ST.purl[l.id];}
+ ST.rec.pub={D:pd,paints:fp,sprites,portrait,at:Date.now(),layerPaints:lp,rv:RENDER_VER};ST.rec.publishedAt=Date.now();ST.rec.draft=JSON.parse(JSON.stringify(D));
  await dbPut('chars',ST.rec);
  registerCustom(ST.rec.pub);
  if(own&&!S.chars[D.id]){S.chars[D.id]=newChar();}
@@ -4405,6 +5054,124 @@ async function backupMenu(){
  $$('#modal [data-rs]').forEach(b=>b.onclick=async()=>{const bk=all.find(x=>x.bid===+b.dataset.rs);if(!bk)return;const r=JSON.parse(JSON.stringify(bk.rec));const D=r.draft;
   const exists=await dbGet('chars',D.id);if(exists){D.id='cx_'+sid();D.name+=' (khôi phục)';}r.id=D.id;r.pub=exists?null:r.pub;r.updatedAt=Date.now();await dbPut('chars',r);if(r.pub)registerCustom(r.pub);closeModal();toast('Đã khôi phục “'+D.name+'”');refresh();});
 }
+
+
+"use strict";
+/* ================= STUDIO: TAB BODY & FACE ================= */
+TABS.splice(1,0,['bf','Body & Face']);
+PARTS.body=[
+ ['shape','Số đo & tỷ lệ',[F('note','Chọn preset và chỉnh chi tiết ở tab Body & Face.'),F('rng','Chiều cao','body.height',.92,1.08,.01),F('rng','Tỷ lệ đầu','body.headRatio',.85,1.1,.01),F('rng','Vai','body.shoulder',.85,1.15,.01),F('rng','Vòng 1 (ngực)','body.bust',.75,1.3,.01),F('rng','Vòng 2 (eo)','body.waist',.78,1.15,.01),F('rng','Vòng 3 (hông)','body.hips',.85,1.3,.01)]],
+ ['limbs','Tay & chân',[F('rng','Đùi','body.thigh',.85,1.2,.01),F('rng','Chân','body.legs',.9,1.1,.01),F('rng','Cánh tay','body.arms',.9,1.1,.01),F('rng','Bàn tay','body.hands',.8,1.3,.01),F('rng','Bàn chân','body.feet',.8,1.25,.01),F('rng','Cổ','body.neck',.85,1.2,.01)]],
+ ['pose','Tư thế',[F('sel','Tư thế','body.pose','pose')]]];
+PARTS.head[0]=['face','Hình dạng mặt',[F('sel','Hình dạng','head.shape','faceShape'),F('rng','Độ rộng mặt','head.faceW',.88,1.12,.01),F('rng','Độ dài mặt','head.faceL',.9,1.12,.01),F('rng','Cằm','head.chin',.7,1.3,.01),F('rng','Má','head.cheek',.88,1.12,.01),F('rng','Gò má','head.cheekbone',0,1,.02),F('rng','Kích thước đầu','head.size',.85,1.15,.01)]];
+const BF_SEC=[
+ ['Cơ thể',[['height','Chiều cao',.92,1.08],['headRatio','Tỷ lệ đầu',.85,1.1],['neck','Cổ',.85,1.2],['shoulder','Chiều rộng vai',.85,1.15],['bust','Vòng 1 (ngực)',.75,1.3],['waist','Vòng 2 (eo)',.78,1.15],['hips','Vòng 3 (hông)',.85,1.3],['thigh','Đùi',.85,1.2],['legs','Chiều dài chân',.9,1.1],['arms','Cánh tay',.9,1.1],['hands','Bàn tay',.8,1.3],['feet','Bàn chân',.8,1.25]].map(([k,l,a,b])=>F('rng',l,'body.'+k,a,b,.01))],
+ ['Khuôn mặt',[F('sel','Hình dạng','head.shape','faceShape'),F('rng','Độ rộng mặt','head.faceW',.88,1.12,.01),F('rng','Độ dài mặt','head.faceL',.9,1.12,.01),F('rng','Cằm','head.chin',.7,1.3,.01),F('rng','Má','head.cheek',.88,1.12,.01),F('rng','Gò má','head.cheekbone',0,1,.02),F('col','Màu da','head.skin'),F('sw','Gợi ý màu da','head.skin',['#fbe3d3','#f6d5bf','#eec2a2','#d9a27e','#b97a57','#8d5a3b','#f6e8f0']),F('rng','Má hồng (blush)','head.blush',0,.8,.02),F('rng','Đổ bóng mặt','head.shade',0,1,.02),F('rng','Highlight mặt','head.hlFace',0,1,.02)]],
+ ['Mắt (cả hai mắt)',[F('sel','Kiểu mắt','EYE.style','eyeStyle'),F('rng','Kích thước','EYE.size',.7,1.4,.02),F('rng','Khoảng cách','EYE.spacing',.85,1.15,.01),F('rng','Góc nghiêng','EYE.tilt',-15,15,.5),F('rng','Cao/thấp','EYE.y',-4,4,.25),F('col','Màu iris (trên)','EYE.color'),F('col','Màu iris (dưới – gradient)','EYE.color2'),F('sel','Đồng tử','EYE.pupil','pupil'),F('rng','Số điểm highlight','EYE.hl',0,3,1),F('rng','Độ dày mi (eyelashes)','EYE.lash',.4,1.8,.05),F('rng','Eyeliner','EYE.liner',0,1.5,.05),F('note','Muốn chỉnh riêng mắt trái/phải: tab Bộ phận → Đầu → Mắt trái/Mắt phải.')]],
+ ['Lông mày',[F('sel','Hình dáng','head.brow.shape','brow'),F('rng','Độ dày','head.brow.thick',.6,3,.1),F('rng','Độ cong','head.brow.curve',-3,3,.1),F('rng','Cao/thấp','head.brow.y',-3,3,.25),F('rng','Trong/ngoài','head.brow.x',-3,3,.25),F('col','Màu (trống = theo tóc)','head.brow.color')]],
+ ['Mũi',[F('sel','Kiểu mũi','head.nose','nose'),F('rng','Bóng mũi','head.noseShade',0,1,.02),F('rng','Highlight mũi','head.noseHl',0,1,.02)]],
+ ['Miệng & môi',[F('sel','Kiểu môi','head.mouth','mouth'),F('col','Màu môi','head.lip'),F('rng','Độ bóng môi','head.gloss',0,1,.02)]],
+];
+let BF_FACEZ=false;
+function bfApplyBody(v,pre){edit(()=>{Object.assign(ST.D.bodyParts.body,v);if(pre)ST.D.bodyParts.body.preset=pre;},null,{panel:true});}
+function panelBF(P){
+ const b=ST.D.bodyParts.body,cp=cfgGet().bfPresets||[];
+ P.innerHTML=`<div class="st-h">Preset cơ thể</div><div class="st-row wrap">${Object.entries(BODY_PRESETS).map(([k,v])=>`<button class="st-chip ${b.preset===k?'on':''}" data-bp="${k}">${v.n.split(' – ')[0]}</button>`).join('')}</div>
+ <p class="st-note">${(BODY_PRESETS[b.preset]||{n:'Tùy chỉnh'}).n}. Nhân vật luôn là người trưởng thành và luôn có lớp trang phục nền kín đáo.</p>
+ ${lockWrap(`<div class="st-row wrap" style="margin:6px 0"><button class="st-btn sm" id="bfRnd">Ngẫu nhiên</button><button class="st-btn sm" id="bfCopy">Sao chép từ nhân vật khác</button><button class="st-btn sm" id="bfSave">Lưu preset riêng</button><button class="st-btn sm red" id="bfReset">Reset mặc định</button></div>
+ <div class="st-row wrap"><button class="st-btn sm ${BF_FACEZ?'gold':''}" id="bfZoom">${BF_FACEZ?'Xem toàn thân':'Zoom khuôn mặt'}</button>${POSES.map(([k,n])=>`<button class="st-chip sm ${b.pose===k?'on':''}" data-pose="${k}">${n}</button>`).join('')}</div>
+ ${cp.length?`<div class="st-h">Preset riêng của bạn</div><div class="st-row wrap">${cp.map((p,i)=>`<span class="st-fav"><button class="st-chip sm" data-cp="${i}">${esc(p.name)}</button><button class="st-x" data-cpd="${i}" title="Xóa">×</button></span>`).join('')}</div>`:''}
+ <div class="st-h">Biểu cảm nhanh</div><div class="st-row wrap">${OPT.expression.map(([k,n])=>`<button class="st-chip sm ${ST.D.bodyParts.head.expression===k?'on':''}" data-expr="${k}">${n}</button>`).join('')}</div>
+ ${BF_SEC.map(([t,fs])=>`<div class="st-h">${t}</div>${fs.map(fieldHTML).join('')}`).join('')}`)}`;
+ P.querySelectorAll('[data-bp]').forEach(x=>x.onclick=()=>bfApplyBody(BODY_PRESETS[x.dataset.bp].v,x.dataset.bp));
+ P.querySelectorAll('[data-pose]').forEach(x=>x.onclick=()=>edit(()=>{ST.D.bodyParts.body.pose=x.dataset.pose;},null,{panel:true}));
+ bindFields(P,{onChange:p=>{if(p.startsWith('body.')&&p!=='body.pose'&&ST.D.bodyParts.body.preset!=='custom'){ST.D.bodyParts.body.preset='custom';}}});
+ const on=(id,f)=>{const e=P.querySelector(id);if(e)e.onclick=f;};
+ on('#bfZoom',()=>{BF_FACEZ=!BF_FACEZ;if(BF_FACEZ)faceView();else fitView();renderPanel();});
+ on('#bfReset',()=>stConfirm('Đặt lại toàn bộ cơ thể và khuôn mặt về mặc định? (Có thể hoàn tác)',()=>edit(()=>{const d=defaultParams();ST.D.bodyParts.body=d.body;const sk=ST.D.bodyParts.head.skin;ST.D.bodyParts.head=d.head;ST.D.bodyParts.head.skin=sk;},null,{panel:true}),'Reset',true));
+ on('#bfRnd',()=>edit(()=>bfRandom(ST.D),null,{panel:true}));
+ on('#bfSave',()=>stPrompt('Tên preset',`Preset ${cp.length+1}`,name=>{const list=cfgGet().bfPresets||[];list.push({name,body:JSON.parse(JSON.stringify(ST.D.bodyParts.body)),head:JSON.parse(JSON.stringify(ST.D.bodyParts.head))});cfgSet({bfPresets:list.slice(-30)});stToast('Đã lưu preset “'+name+'”');renderPanel();}));
+ P.querySelectorAll('[data-cp]').forEach(x=>x.onclick=()=>{const p=(cfgGet().bfPresets||[])[+x.dataset.cp];if(!p)return;edit(()=>{ST.D.bodyParts.body=JSON.parse(JSON.stringify(p.body));ST.D.bodyParts.head=deepMerge(defaultParams().head,JSON.parse(JSON.stringify(p.head)));},null,{panel:true});stToast('Đã áp dụng preset “'+p.name+'”');});
+ P.querySelectorAll('[data-cpd]').forEach(x=>x.onclick=()=>{const l=cfgGet().bfPresets||[];l.splice(+x.dataset.cpd,1);cfgSet({bfPresets:l});renderPanel();});
+ on('#bfCopy',bfCopyMenu);
+}
+function bfRandom(D){
+ const r=Math.random,pk=a=>a[Math.floor(r()*a.length)],rn=(a,b)=>+(a+r()*(b-a)).toFixed(2);
+ const pre=pk(Object.keys(BODY_PRESETS)),B=D.bodyParts.body;Object.assign(B,BODY_PRESETS[pre].v,{preset:pre});
+ ['bust','waist','hips','thigh'].forEach(k=>B[k]=clamp(+(B[k]+rn(-.05,.05)).toFixed(2),...BODY_LIM[k]));
+ const H=D.bodyParts.head;
+ Object.assign(H,{shape:pk(['oval','round','sharp','heart']),faceW:rn(.94,1.06),faceL:rn(.95,1.06),chin:rn(.8,1.2),cheek:rn(.95,1.05),cheekbone:rn(.1,.7),blush:rn(.15,.5),
+  nose:pk(['line','small','button','sharp']),mouth:pk(['softsmile','closed','smile','seductive','calm']),lip:pk(['#d9667a','#c94f6d','#e27d8f','#b8435f','#e86f86']),gloss:rn(.2,.8),
+  skin:pk(['#fbe3d3','#f6d5bf','#eec2a2','#d9a27e','#b97a57','#f6e8f0'])});
+ const ec=pk(['#c04bff','#4fa3e8','#ff4d6d','#2ad18a','#ffb02e','#7fd8ff','#ff8a3d','#e84a8a']);
+ const eye={style:pk(['soft','sharp','round','cat','droopy']),color:ec,color2:shade(ec,.6),size:rn(.95,1.15),tilt:rn(-4,8),spacing:rn(.96,1.04),pupil:pk(['round','round','slit','star']),hl:pk([2,3,3]),lash:rn(.9,1.4),liner:rn(0,1)};
+ Object.assign(H.eyeL,eye);Object.assign(H.eyeR,eye);
+ Object.assign(H.brow,{shape:pk(['soft','sharp','flat','arched']),thick:rn(1.1,2),curve:rn(-1,1.5)});
+ const hc=pk(['#1d1a2e','#3b2a6e','#c0262d','#f2c230','#f6efd8','#9ad7f5','#3f8a4a','#ff9ec7','#ff7a2e','#dfe9f2','#5a3a28']);
+ D.bodyParts.hair.color=hc;D.bodyParts.hair.hl=shade(hc,.4);D.bodyParts.hair.back.style=pk(['long','wavy','curly','bob','short']);D.bodyParts.hair.bangs.style=pk(['blunt','side','part']);
+}
+async function bfCopyMenu(){
+ let recs=[];try{recs=(await dbAll('chars')).filter(r=>r.id!==ST.D.id);}catch(e){}
+ stModal(`<h3>Sao chép ngoại hình</h3><p class="st-note">Sao chép cơ thể, khuôn mặt và tóc (không đổi trang phục, thông tin, kỹ năng).</p>
+ <div class="bf-pick">${BASE_CHARS.map(c=>`<button class="bf-it" data-b="${c.id}"><span>${wrapArt(c.id,charImageUrl(c.id),{crop:'face'},c.el)}</span><small>${esc(c.n)}</small></button>`).join('')}
+ ${recs.map(r=>`<button class="bf-it" data-r="${r.id}"><span>${r.thumb?`<img src="${r.thumb}" alt="">`:''}</span><small>${esc(r.draft.name)} (Studio)</small></button>`).join('')}</div>
+ <div class="st-row end" style="margin-top:10px"><button class="st-btn" id="bcX">Đóng</button></div>`,'wide');
+ $('#bcX').onclick=stClose;
+ const apply=(P,name)=>{edit(()=>{ST.D.bodyParts.body=JSON.parse(JSON.stringify(P.body));ST.D.bodyParts.head=JSON.parse(JSON.stringify(P.head));ST.D.bodyParts.hair=JSON.parse(JSON.stringify(P.hair));},null,{panel:true});stClose();stToast('Đã sao chép ngoại hình từ '+name);};
+ $$('#stModal [data-b]').forEach(b=>b.onclick=()=>{const id=b.dataset.b;apply(builtinParams(id,0),CM[id].n);});
+ $$('#stModal [data-r]').forEach(b=>b.onclick=()=>{const r=recs.find(x=>x.id===b.dataset.r);if(r){const D=normalizeDoc(r.draft);apply(paramsOf(D),D.name);}});
+}
+function faceView(){const r=ST.cv.parentElement.getBoundingClientRect(),N=ST.D.canvasSize,k=N/344,cx=(100+72)*k,cy=(65+24)*k;ST.z=Math.min(r.width,r.height)*.9/(80*k);ST.ox=r.width/2-cx*ST.z;ST.oy=r.height/2-cy*ST.z;drawStage();}
+/* đường dẫn ảo EYE.* = áp cho cả hai mắt */
+const _getPath=getPath,_setPath=setPath;
+getPath=function(p){if(!p)return undefined;if(p.startsWith('EYE.'))return _getPath('head.eyeR.'+p.slice(4));return _getPath(p);};
+setPath=function(p,v){if(p.startsWith('EYE.')){_setPath('head.eyeR.'+p.slice(4),v);_setPath('head.eyeL.'+p.slice(4),v);return;}_setPath(p,v);};
+const _renderPanel=renderPanel;
+renderPanel=function(){const ae=document.activeElement;if(ST&&ae&&ae.closest&&ae.closest('#stPanel')){ST._mute=true;try{ae.blur();}finally{ST._mute=false;}}if(ST&&ST.tab==='bf'){const P=$('#stPanel');if(!P)return;const st=P.scrollTop;panelBF(P);P.scrollTop=st;return;}_renderPanel();};
+
+/* ================= CHI TIẾT NHÂN VẬT: TRÌNH XEM LỚN ================= */
+const DV={mode:'full',pose:'stand',flip:false};
+const _scrChar=SCREENS.char;
+SCREENS.char=(sc,id)=>{
+ _scrChar(sc,id);
+ const box=sc.querySelector('.cd-art');if(!box||!CM[id])return;
+ const c=CM[id],d=S.chars[id];if(!d)return;
+ const meta=box.querySelector('.meta');
+ const crop={full:'full',bust:'portrait',face:'face'}[DV.mode];
+ const cosName=c.custom?((c.costumes||[]).find(x=>x.id===(S.costume[id]||'default'))||{name:'Mặc định'}).name:c.out;
+ box.classList.add('cdv','m-'+DV.mode);
+ box.innerHTML=`<div class="cdv-st ${DV.flip?'flip':''}">${charArt(id,{bg:true,crop,aw:d.awk,pose:DV.pose,blink:!S.set.classic})}</div>
+ <button class="icb" id="bkB" style="position:absolute;left:12px;top:8px;color:#fff;z-index:3">${ic('back')}</button>
+ <div class="cdv-ctl"><div class="cdv-modes">${[['full','Toàn thân'],['bust','Chân dung'],['face','Khuôn mặt']].map(([k,n])=>`<button class="${DV.mode===k?'on':''}" data-dm="${k}">${n}</button>`).join('')}</div>
+ <button class="cdv-flip" id="dvFlip" title="Xoay hướng nhìn">${ic('swap')}</button></div>
+ ${S.set.classic?'':`<div class="cdv-poses">${POSES.map(([k,n])=>`<button class="${DV.pose===k?'on':''}" data-dp="${k}">${n}</button>`).join('')}</div>`}
+ <div class="cdv-cos">Đang mặc: <b>${esc(cosName)}</b></div>`;
+ if(meta)box.appendChild(meta);
+ bindBack(sc);
+ box.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{DV.mode=b.dataset.dm;sfx('click');refresh();});
+ box.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>{DV.pose=b.dataset.dp;sfx('click');refresh();});
+ box.querySelector('#dvFlip').onclick=()=>{DV.flip=!DV.flip;box.querySelector('.cdv-st').classList.toggle('flip',DV.flip);sfx('click');};
+};
+/* ================= CÀI ĐẶT: ĐỒ HỌA ================= */
+const _scrSet=SCREENS.settings;
+SCREENS.settings=(sc)=>{
+ _scrSet(sc);
+ const panel=sc.querySelector('.panel.set');if(!panel)return;
+ panel.insertAdjacentHTML('beforeend',`<label>Đồ họa cổ điển (bản 2.1)<button class="tog ${S.set.classic?'on':''}" id="sCls" aria-label="Đồ họa cổ điển"></button></label>`);
+ sc.querySelector('#sCls').onclick=e=>{S.set.classic=!S.set.classic;e.target.classList.toggle('on',S.set.classic);for(const k in SPR)delete SPR[k];save();toast(S.set.classic?'Đã bật đồ họa cổ điển':'Đã bật hệ thống anatomy mới');};
+};
+
+"use strict";
+/* ===== 2.2.1 – thanh tiêu đề Studio: tách nút hoàn tác/khóa khỏi hàng thao tác ===== */
+const _renderHeader=renderHeader;
+renderHeader=function(){
+ _renderHeader();
+ const h=$('#stHd');if(!h)return;
+ const acts=h.querySelector('.st-acts');if(!acts)return;
+ const hist=document.createElement('div');hist.className='st-hist';
+ ['#stU','#stR','#stLk'].forEach(sel=>{const b=acts.querySelector(sel);if(b)hist.appendChild(b);});
+ h.insertBefore(hist,acts);
+};
 
 boot();
 </script>
