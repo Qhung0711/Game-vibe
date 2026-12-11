@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Đại Chiến Nữ Hiệp 2.2 – Anime Action RPG</title>
+<title>Đại Chiến Nữ Hiệp 2.3 – Anime Action RPG</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--gold:#f4c55b;--gold2:#b8832a;--pur:#7c3aed;--red:#e0344f;--cy:#36d1e0;--bg:#0b0716;--panel:rgba(28,18,52,.86);--line:rgba(244,197,91,.35);--txt:#f3eaff;--mut:#b7a6d8}
@@ -327,6 +327,7 @@ body.inb #app:before{display:none}
 body.inb #view,body.inb #nav,body.inb #top{visibility:hidden}
 
 
+
 /* ================= ADMIN CHARACTER STUDIO ================= */
 body.st-on{overflow:hidden}
 body.st-on #app{visibility:hidden}
@@ -466,6 +467,7 @@ body.st-on #app{visibility:hidden}
 @media (max-width:420px){.st-acts{max-width:56%}.st-hd{gap:5px;padding-left:6px;padding-right:6px}.st-ib{width:34px;height:34px}}
 
 
+
 /* ===== Trình xem chi tiết nhân vật ===== */
 .cd-art.cdv{height:min(62vh,540px);perspective:900px;background:#0b0716}
 .cdv-st{position:absolute;inset:0;transition:transform .6s cubic-bezier(.3,1.2,.4,1);transform-style:preserve-3d}
@@ -493,6 +495,7 @@ body.st-on #app{visibility:hidden}
 .bf-it span svg,.bf-it span img{width:100%;height:100%;object-fit:cover}
 .bf-it small{font-size:10px;text-align:center;line-height:1.15}
 
+
 /* ===== 2.2.1 – sửa giao diện Admin / Studio trên điện thoại ===== */
 #toast{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px)}
 #toast.show{transform:translateX(-50%)}
@@ -513,6 +516,25 @@ body.st-on #app{visibility:hidden}
  .st-tool{width:32px;height:32px}
 }
 @media (max-height:700px) and (max-width:900px){.st-right{height:38%}.st-hd .st-acts .st-btn{min-height:28px}}
+
+/* ===== 2.3 – Trình tạo nhân vật dễ dùng ===== */
+.st-tab.cr-adv{flex:0 0 auto;color:#ffd66b;font-size:12px;border-left:1px solid #ffffff14}
+.cr-warn{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:#ffd66b14;border:1px solid #ffd66b66;color:#ffe9a3;font-size:12px;line-height:1.45;margin-bottom:6px}
+.cr-warn .st-btn{align-self:flex-start}
+.cr-layers{display:flex;gap:5px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.cr-layers .st-chip{flex:none;white-space:nowrap}
+.cr-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cr-tool{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff1f!important;font-size:11px;font-weight:800;color:#d9ccff;min-height:58px}
+.cr-tool svg{width:24px!important;height:24px!important}
+.cr-tool.on{background:linear-gradient(#7c3aed,#4c1d95);color:#fff;border-color:#c4b5fd88!important;box-shadow:0 0 10px #7c3aed88}
+.cr-fav{outline:2px solid #ffd66b88;outline-offset:1px}
+.cr-qrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 8px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff10}
+.cr-qrow>span{font-size:13px;font-weight:700;color:#d9ccff}
+.cr-qrow input[type=color]{width:44px;height:32px;padding:0;border:1px solid #ffffff44;border-radius:8px;background:none}
+.cr-qrow .st-swatches{grid-column:1/-1}
+.cr-pick{flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:12px 14px}
+.cr-pick b{font-size:16px}.cr-pick small{font-weight:600;font-size:12px;opacity:.85;line-height:1.35}
+
 </style>
 </head>
 <body>
@@ -910,6 +932,7 @@ const STORY_BOSS_LINES={
  mauthu:['Đất mẹ đang khóc. Các ngươi có nghe thấy không?','Mầm xanh... đã nhú lại rồi...'],
  hoaphung:['Ta sẽ tái sinh từ tro tàn, bao nhiêu lần cũng được!','Ngọn lửa này... ta trao lại cho các ngươi.'],
 };
+
 
 
 "use strict";
@@ -1343,6 +1366,7 @@ const EQG={
 function eqIcon(slot,q){const c=QC[q],k='q'+(++_uid);return `<svg viewBox="0 0 48 48"><defs><linearGradient id="${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(c,.55)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.45)}"/></linearGradient></defs>${EQG[slot].replace(/url\(#q\)/g,'url(#'+k+')')}</svg>`;}
 
 
+
 "use strict";
 /* ================= BỘ DỰNG HÌNH THAM SỐ (Character Studio) =================
    Mỗi bộ phận được vẽ thành nhóm SVG riêng => có thể tách layer, bật/tắt, chỉnh độc lập.
@@ -1660,6 +1684,7 @@ function applyCostume(P,cos){
 }
 
 
+
 "use strict";
 /* =====================================================================
    ANATOMY & FACE SYSTEM v2 – dựng nhân vật nữ trưởng thành theo tham số.
@@ -1671,14 +1696,14 @@ function applyCostume(P,cos){
 ===================================================================== */
 const RENDER_VER=2;
 const BODY_PRESETS={
- slim:{n:'Slim – Thanh mảnh',v:{height:1,headRatio:1,neck:1.02,shoulder:.95,bust:.86,waist:.9,hips:.92,thigh:.9,legs:1.03,arms:.98}},
- elegant:{n:'Elegant – Thanh lịch',v:{height:1.02,headRatio:.98,neck:1.06,shoulder:.97,bust:1,waist:.87,hips:1,thigh:.95,legs:1.05,arms:1}},
- athletic:{n:'Athletic – Khỏe khoắn',v:{height:1.01,headRatio:1,neck:1,shoulder:1.07,bust:.96,waist:.95,hips:.98,thigh:1.06,legs:1.01,arms:1.03}},
- curvy:{n:'Curvy – Đường cong nổi bật',v:{height:1,headRatio:1,neck:1,shoulder:1,bust:1.22,waist:.84,hips:1.16,thigh:1.08,legs:1,arms:1}},
- mature:{n:'Mature – Trưởng thành, đầy đặn',v:{height:1.01,headRatio:.98,neck:1.02,shoulder:1.02,bust:1.18,waist:.92,hips:1.12,thigh:1.06,legs:1.01,arms:1}},
- goddess:{n:'Goddess – Tỷ lệ fantasy',v:{height:1.05,headRatio:.95,neck:1.07,shoulder:1,bust:1.16,waist:.82,hips:1.1,thigh:1,legs:1.08,arms:1.02}},
+ slim:{n:'Slim – Thanh mảnh',v:{heads:7.5,height:1,headRatio:1,neck:1.02,shoulder:.95,bust:.86,waist:.9,hips:.92,thigh:.9,legs:1.03,arms:.98}},
+ elegant:{n:'Elegant – Thanh lịch',v:{heads:7.5,height:1.02,headRatio:.98,neck:1.06,shoulder:.97,bust:1,waist:.87,hips:1,thigh:.95,legs:1.05,arms:1}},
+ athletic:{n:'Athletic – Khỏe khoắn',v:{heads:7.3,height:1.01,headRatio:1,neck:1,shoulder:1.07,bust:.96,waist:.95,hips:.98,thigh:1.06,legs:1.01,arms:1.03}},
+ curvy:{n:'Curvy – Đường cong nổi bật',v:{heads:7.2,height:1,headRatio:1,neck:1,shoulder:1,bust:1.22,waist:.84,hips:1.16,thigh:1.08,legs:1,arms:1}},
+ mature:{n:'Mature – Trưởng thành, đầy đặn',v:{heads:7.2,height:1.01,headRatio:.98,neck:1.02,shoulder:1.02,bust:1.18,waist:.92,hips:1.12,thigh:1.06,legs:1.01,arms:1}},
+ goddess:{n:'Goddess – Tỷ lệ fantasy',v:{heads:8,height:1.05,headRatio:.95,neck:1.07,shoulder:1,bust:1.16,waist:.82,hips:1.1,thigh:1,legs:1.08,arms:1.02}},
 };
-const BODY_LIM={height:[.92,1.08],headRatio:[.85,1.1],neck:[.85,1.2],shoulder:[.85,1.15],bust:[.75,1.3],waist:[.78,1.15],hips:[.85,1.3],thigh:[.85,1.2],legs:[.9,1.1],arms:[.9,1.1],hands:[.8,1.3],feet:[.8,1.25]};
+const BODY_LIM={heads:[6.5,8],height:[.92,1.08],headRatio:[.85,1.1],neck:[.85,1.2],shoulder:[.85,1.15],bust:[.75,1.3],waist:[.78,1.15],hips:[.85,1.3],thigh:[.85,1.2],legs:[.9,1.1],arms:[.9,1.1],hands:[.8,1.3],feet:[.8,1.25]};
 const FACE_LIM={faceW:[.88,1.12],faceL:[.9,1.12],chin:[.7,1.3],cheek:[.88,1.12],cheekbone:[0,1],shade:[0,1],hlFace:[0,1],blush:[0,.8]};
 const POSES=[['stand','Đứng'],['battle','Chiến đấu'],['victory','Chiến thắng'],['elegant','Thanh lịch']];
 Object.assign(OPT,{
@@ -1779,20 +1804,22 @@ const rad=d=>d*Math.PI/180;
 /* ---------- MÔ HÌNH CƠ THỂ ---------- */
 function bodyModel(B){
  const g=k=>clamp(+B[k]||1,...BODY_LIM[k]);
- const h=g('height'),bu=g('bust'),wa=g('waist'),hi=g('hips'),th=g('thigh'),sh=g('shoulder'),nk=g('neck');
- let lg=g('legs');
- const Y=y=>104+(y-104)*h;
- const M={h,bu,wa,hi,th,lg,
-  nw:6.6*(2-nk)*.92+0.6,neckTop:94,neckY:Y(105),
-  sw:29*sh,shY:Y(112),
-  bw:22.5+4.2*bu,bY:Y(133),br:7.2+3.4*bu,
-  uw:19.5+1.6*bu,uY:Y(145),
-  ww:15.4*wa,wY:Y(160),
-  hw:24.5*hi+1.5,hY:Y(186),
-  crY:Y(200)};
- let leg=44*h*lg;const foot=M.crY+leg*2+9;if(foot>318){leg*=(318-M.crY-9)/(leg*2);M.lg=lg=leg/(44*h);}
- M.kY=M.crY+leg;M.aY=M.kY+leg;M.calfY=M.kY+leg*.38;M.footY=M.aY+8;
- M.kx=100-M.hw*.44-1;M.ax=M.kx+1.5;
+ const h=g('height'),bu=g('bust'),wa=g('waist'),hi=g('hips'),th=g('thigh'),sh=g('shoulder'),nk=g('neck'),lg=g('legs');
+ const heads=clamp(+B.heads||7.5,...BODY_LIM.heads);
+ /* Khung hướng dẫn: chia chiều cao theo "đầu" – cằm 1, ngực 2, eo ~2.75, đáy hông 3.75 (giữa người), gối ~5.5, cổ chân ~7.1 (với 7,5 đầu) */
+ const foot=316,total=Math.min(326,304*h),y0=foot-total,u=total/heads,chinY=y0+u,q=u/43;
+ const f=(foot-chinY)/6.5,Y=v=>chinY+v*f;
+ const M={h,bu,wa,hi,th,lg,heads,u,q,y0,chinY,foot,
+  nw:(0.14*(2-nk)+0.02)*u,neckTop:chinY-0.1*u,neckY:Y(.34),
+  sw:0.62*u*sh,shY:Y(.44),
+  bw:(0.47+0.09*bu)*u,bY:Y(1.0),br:(0.15+0.075*bu)*u,
+  uw:(0.43+0.035*bu)*u,uY:Y(1.24),
+  ww:0.34*u*wa,wY:Y(1.74),
+  hw:(0.56*hi+0.03)*u,hY:Y(2.3),
+  crY:Y(2.75-(lg-1)*2.2)};
+ M.aY=Y(6.08);M.footY=foot-1;
+ M.kY=M.crY+(M.aY-M.crY)*0.53;M.calfY=M.kY+(M.aY-M.kY)*.36;
+ M.kx=100-M.hw*.44-.6*q;M.ax=M.kx+1.2*q;
  M.neckH=M.neckY-M.neckTop;
  return M;
 }
@@ -1805,6 +1832,7 @@ function legPts(M,side){
  const kx=M.kx,ax=M.ax,t=M.th;
  const pts=[[100-M.hw+1,M.hY+2],[100-M.hw*.97,M.hY+18],[kx-8.6*t,M.kY-10],[kx-7.4*t,M.kY+1],[kx-8.2*t,M.calfY],[ax-4.2,M.aY-6],[ax-4.4,M.aY+2],[ax-4.8,M.footY],
   [ax+4.6,M.footY],[ax+3.6,M.aY],[ax+3.8,M.aY-8],[kx+5.4*t,M.calfY-6],[kx+5,M.kY+2],[kx+5.6*t,M.kY-12],[100-2.2*t,M.hY+24],[100-.4,M.crY+1],[100-.4,M.hY]];
+ if(M.q!==1){const q=M.q;for(const p of pts){if(p[0]!==100-.4)p[0]=100+(p[0]-100)*(.55+.45*q);}}
  return side==='l'?pts:mirPts(pts);
 }
 const legPath=(M,s)=>crPath(legPts(M,s),true,.5);
@@ -1813,17 +1841,17 @@ const POSE_DEF={stand:{l:[13,-7],r:[13,-7]},battle:{l:[38,-95],r:[-28,-35]},vict
 function armModel(M,B,side,pose){
  const s=side==='l'?-1:1,ar=clamp(+B.arms||1,...BODY_LIM.arms);
  const pd=(POSE_DEF[pose]||POSE_DEF.stand)[side];
- const Sx=100+s*(M.sw-4.5),Sy=M.shY+3,lu=43*M.h*ar,lf=39*M.h*ar;
+ const q=M.q||1,Sx=100+s*(M.sw-4.5*q),Sy=M.shY+3*q,lu=1.28*(M.u||43)*ar,lf=1.05*(M.u||43)*ar;
  const a1=rad(pd[0]),a2=rad(pd[0]+pd[1]);
  const Ex=Sx+s*Math.sin(a1)*lu,Ey=Sy+Math.cos(a1)*lu,Hx=Ex+s*Math.sin(a2)*lf,Hy=Ey+Math.cos(a2)*lf;
- return{S:[Sx,Sy],E:[Ex,Ey],H:[Hx,Hy],fa:pd[0]+pd[1],ua:pd[0],s};
+ return{S:[Sx,Sy],E:[Ex,Ey],H:[Hx,Hy],fa:pd[0]+pd[1],ua:pd[0],s,q};
 }
 function capsule(a,b,wa,wb){
  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
  return [[a[0]+nx*wa,a[1]+ny*wa],[b[0]+nx*wb,b[1]+ny*wb],[b[0]+dx/L*wb*.6,b[1]+dy/L*wb*.6],[b[0]-nx*wb,b[1]-ny*wb],[a[0]-nx*wa,a[1]-ny*wa],[a[0]-dx/L*wa*.5,a[1]-dy/L*wa*.5]];
 }
 function armPath(A,ext=0,toElbow){
- const up=capsule(A.S,A.E,6.4+ext,4.6+ext),fo=capsule(A.E,A.H,4.6+ext,3.5+ext);
+ const q=A.q||1,up=capsule(A.S,A.E,5.8*q+ext,4.2*q+ext),fo=capsule(A.E,A.H,4.2*q+ext,3.2*q+ext);
  return crPath(up,true,.35)+(toElbow?'':' '+crPath(fo,true,.35));
 }
 function handSVG(A,col,sc,u){
@@ -2015,7 +2043,7 @@ function outfitAdv(P,M,u,el,arms){
    body+=`<path d="M92,${f1(M.bY+12)} L100,${f1(M.bY+17)} L108,${f1(M.bY+12)}" stroke="${E.c}" stroke-width="1.6" fill="none"/>`;
    over+=`<path d="M${f1(100-M.sw-6)},${f1(M.shY+6)} C${f1(100-M.sw-6)},${f1(M.shY-8)} ${f1(100-M.sw+14)},${f1(M.shY-8)} ${f1(100-M.sw+12)},${f1(M.shY+4)} C${f1(100-M.sw+6)},${f1(M.shY+12)} ${f1(100-M.sw-2)},${f1(M.shY+12)} ${f1(100-M.sw-6)},${f1(M.shY+6)}Z" fill="${pl}" stroke="${gd}" stroke-width="1.2"/>`;
    over+=`<path d="${mir(`M${f1(100-M.sw-6)},${f1(M.shY+6)} C${f1(100-M.sw-6)},${f1(M.shY-8)} ${f1(100-M.sw+14)},${f1(M.shY-8)} ${f1(100-M.sw+12)},${f1(M.shY+4)} C${f1(100-M.sw+6)},${f1(M.shY+12)} ${f1(100-M.sw-2)},${f1(M.shY+12)} ${f1(100-M.sw-6)},${f1(M.shY+6)}Z`)}" fill="${pl}" stroke="${gd}" stroke-width="1.2"/>`;
-   ['l','r'].forEach(k=>{const A=arms[k];sl[k]+=`<path d="${crPath(capsule(A.E,A.H,5.4,4.4),true,.35)}" fill="${pl}" stroke="${gd}" stroke-width=".8"/>`;});
+   ['l','r'].forEach(k=>{const A=arms[k];sl[k]+=`<path d="${crPath(capsule(A.E,A.H,5*M.q,4*M.q),true,.35)}" fill="${pl}" stroke="${gd}" stroke-width=".8"/>`;});
    break;
   case'robe':
    body+=band(M,u,M.neckY-2,M.crY+4,G1,'',`tc`,neckLine(M.neckY,8));
@@ -2075,7 +2103,9 @@ function artParts(P,el,opt={}){
  const arms={l:armModel(M,B,'l',keepL),r:armModel(M,B,'r',pose)};
  const L={sk:H.skin,h:HR.color,e:H.eyeR.color,es:H.eyeR.style,c1:C.top.c1,c2:C.top.c2,o:C.top.on?C.top.style:'none',acc:[],w:A.weapon.style,wg:A.wings.style};
  const hr=clamp(+B.headRatio||1,...BODY_LIM.headRatio);
- const headT=tf(H.x,H.y,(+H.size||1)*hr,100,98);
+ const hs=(+H.size||1)*hr*M.u/65;
+ const headT=`translate(${f1(+H.x||0)},${f1(+H.y||0)}) translate(100,${f1(M.chinY)}) scale(${f1(hs*1000)/1000}) translate(-100,-95.5)`;
+ LAST_META={chinY:M.chinY,u:M.u,y0:M.y0};
  const parts={},sk=H.skin,skd=shade(sk,-.14),wpT=weaponT(arms.r,A.weapon);
  // ===== SHADOW / AURA
  let s=`<ellipse cx="100" cy="${f1(M.footY+1)}" rx="54" ry="8" fill="#000" opacity=".35"/>`;
@@ -2084,7 +2114,7 @@ function artParts(P,el,opt={}){
  parts.shadow=s;
  // ===== ACC BACK
  s='';
- if(A.wings.style!=='none')s+=`<g transform="${tf(0,(A.wings.y||0)+(M.shY-112),A.wings.s||1,100,120)}">${wingSVG(A.wings.style,L,u,el)}</g>`;
+ if(A.wings.style!=='none')s+=`<g transform="${tf(0,(A.wings.y||0)+(M.shY-112),(A.wings.s||1)*.86,100,120)}">${wingSVG(A.wings.style,L,u,el)}</g>`;
  if(A.tail.style!=='none'){const tc=A.tail.color||HR.color,ty=M.hY-186+4;
   s+=({fox:`<path d="M112,${176+ty} C150,${170+ty} 178,${200+ty} 170,${250+ty} C160,${236+ty} 150,${226+ty} 132,${222+ty} C150,${210+ty} 136,${190+ty} 112,${190+ty}Z" fill="${tc}"/><path d="M170,${250+ty} C164,${240+ty} 158,${236+ty} 150,${234+ty} C160,${226+ty} 168,${236+ty} 170,${250+ty}Z" fill="#fff"/>`,
    cat:`<path d="M110,${184+ty} C150,${190+ty} 150,${240+ty} 168,${236+ty}" stroke="${tc}" stroke-width="7" fill="none" stroke-linecap="round"/>`,
@@ -2109,7 +2139,7 @@ function artParts(P,el,opt={}){
   if(pn.style==='twin'){const t='M78,38 C50,46 38,100 46,150 C50,182 42,204 50,222 C60,204 68,190 66,158 C64,118 72,78 86,50 Z';s+=g0+`<g transform="translate(100,40) scale(${pn.s||1},${pn.len||1}) translate(-100,-40)"><path d="${t}" fill="url(#${u}hr)"/><path d="${mir(t)}" fill="url(#${u}hr)"/></g></g>`;}}
  s+='</g>';parts.hairBack=s;
  // ===== BODY (giải phẫu)
- const aR=k=>`<path d="${armPath(arms[k])}" fill="url(#${u}skn)"/>`+handSVG(arms[k],C.gloves.on?C.gloves.color:sk,clamp(+B.hands||1,.8,1.3),u);
+ const aR=k=>`<path d="${armPath(arms[k])}" fill="url(#${u}skn)"/>`+handSVG(arms[k],C.gloves.on?C.gloves.color:sk,clamp(+B.hands||1,.8,1.3)*M.q,u);
  s=`<path d="${legPath(M,'l')}" fill="url(#${u}skn)"/><path d="${legPath(M,'r')}" fill="url(#${u}skn)"/>`;
  s+=`<g clip-path="url(#${u}lc)"><path d="M${f1(M.kx-3)},${f1(M.kY-2)} q3,3 6,0 M${f1(200-M.kx-3)},${f1(M.kY-2)} q3,3 6,0" stroke="${skd}" stroke-width=".8" fill="none"/><rect x="0" y="${f1(M.hY)}" width="200" height="${f1(M.footY-M.hY)}" fill="url(#${u}side)" opacity=".8"/></g>`;
  s+=`<path d="M${f1(100-M.nw)},${f1(M.neckTop)} L${f1(100-M.nw-.4)},${f1(M.neckY+2)} L${f1(100+M.nw+.4)},${f1(M.neckY+2)} L${f1(100+M.nw)},${f1(M.neckTop)}Z" fill="${sk}"/><path d="M${f1(100-M.nw)},${f1(M.neckTop+2)} Q100,${f1(M.neckTop+10)} ${f1(100+M.nw)},${f1(M.neckTop+2)} L${f1(100+M.nw)},${f1(M.neckTop+6)} Q100,${f1(M.neckTop+13)} ${f1(100-M.nw)},${f1(M.neckTop+6)}Z" fill="${skd}" opacity=".8"/>`;
@@ -2144,7 +2174,7 @@ function artParts(P,el,opt={}){
  if(C.top.on){let tb=fit.body;
   if(P._pattern&&P._pattern!=='none')tb+=`<g clip-path="url(#${u}tc)"><rect x="40" y="${f1(M.neckY)}" width="120" height="${f1(M.crY-M.neckY)}" fill="url(#${u}pt)" opacity=".5"/></g>`;
   s+=`<g transform="${tf(C.top.x,C.top.y,C.top.s||1,100,140)}">${tb}${formShade(M,u,.75)}<g clip-path="url(#${u}tc)"><path d="${torsoPath(M)}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1.6"/></g>${fit.over}</g>`;}
- const GL=C.gloves,glove=k=>GL.on?(GL.style==='long'?`<path d="${crPath(capsule(arms[k].E,arms[k].H,4.9,3.8),true,.35)}" fill="${GL.color}"/>`:`<path d="${crPath(capsule([arms[k].E[0]*.3+arms[k].H[0]*.7,arms[k].E[1]*.3+arms[k].H[1]*.7],arms[k].H,4.2,3.8),true,.35)}" fill="${GL.color}"/>`):'';
+ const GL=C.gloves,gq=M.q,glove=k=>GL.on?(GL.style==='long'?`<path d="${crPath(capsule(arms[k].E,arms[k].H,4.5*gq,3.5*gq),true,.35)}" fill="${GL.color}"/>`:`<path d="${crPath(capsule([arms[k].E[0]*.3+arms[k].H[0]*.7,arms[k].E[1]*.3+arms[k].H[1]*.7],arms[k].H,3.9*gq,3.5*gq),true,.35)}" fill="${GL.color}"/>`):'';
  const armL=fit.sl.l+glove('l'),armR=fit.sl.r+glove('r');
  if(C.outer.on){const oc=`url(#${u}oo)`;
   if(C.outer.style==='scarf')s+=`<g transform="${tf(C.outer.x,C.outer.y,C.outer.s||1,100,104)}"><path d="M${f1(100-M.nw-6)},${f1(M.neckY-6)} Q100,${f1(M.neckY+6)} ${f1(100+M.nw+6)},${f1(M.neckY-6)} L${f1(100+M.nw+8)},${f1(M.neckY+2)} Q100,${f1(M.neckY+14)} ${f1(100-M.nw-8)},${f1(M.neckY+2)}Z" fill="${oc}"/><path d="M110,${f1(M.neckY+4)} L118,${f1(M.bY+16)} L108,${f1(M.bY+18)} L104,${f1(M.neckY+6)}Z" fill="${oc}"/></g>`;
@@ -2204,10 +2234,19 @@ function weaponT(A,W){
  return `translate(${f1(A.H[0]-145+(W.x||0))},${f1(A.H[1]-196+(W.y||0))}) rotate(${f1(rot)} 145 196) translate(145,196) scale(${W.s||1}) translate(-145,-196)`;
 }
 /* ---------- ẢNH NHÂN VẬT (blob SVG, có cache) ---------- */
-const IMG_CACHE=new Map();
+const IMG_CACHE=new Map(),IMG_META=new Map();let LAST_META=null;
 function svgUrl(key,build){
  let u=IMG_CACHE.get(key);if(u)return u;
- u=URL.createObjectURL(new Blob([build()],{type:'image/svg+xml'}));IMG_CACHE.set(key,u);return u;
+ LAST_META=null;const svg=build();
+ u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));IMG_CACHE.set(key,u);if(LAST_META)IMG_META.set(u,LAST_META);return u;
+}
+/* khung cắt theo vị trí đầu thật (tỷ lệ 7,5 đầu) */
+function cropBox(crop,m){
+ if(!m)m={chinY:47,u:41};const c=m.chinY,u=m.u,r=n=>Math.round(n*10)/10;
+ if(crop==='face')return `${r(100-.66*u)} ${r(c-1.18*u)} ${r(1.32*u)} ${r(1.32*u)}`;
+ if(crop==='bust')return `${r(100-1.2*u)} ${r(c-1.28*u)} ${r(2.4*u)} ${r(3.2*u)}`;
+ if(crop==='portrait')return `${r(100-1.6*u)} ${r(c-1.35*u)} ${r(3.2*u)} ${r(3.8*u)}`;
+ return null;
 }
 function paramsSVG(P,el,opt={},layers,paints){
  const res=artParts(P,el,{u:'z_',blink:opt.blink,pose:opt.pose});
@@ -2215,7 +2254,7 @@ function paramsSVG(P,el,opt={},layers,paints){
  let body='';
  for(const l of order){if(l.visible===false)continue;const op=l.opacity===undefined?1:l.opacity;let g='';
   if(l.part&&res.parts[l.part])g+=res.parts[l.part];
-  const pu=paints&&l.id&&paints[l.id];if(pu)g+=`<image href="${pu}" x="-72" y="-24" width="344" height="344" preserveAspectRatio="none" style="image-rendering:pixelated"/>`;
+  const pu=paints&&l.id&&paints[l.id];if(pu){const im=`<image href="${pu}" x="-72" y="-24" width="344" height="344" preserveAspectRatio="none"${opt.pix?' style="image-rendering:pixelated"':''}/>`;g+=l.blend&&l.blend!=='normal'?`<g style="mix-blend-mode:${l.blend}">${im}</g>`:im;}
   if(g)body+=op<1?`<g opacity="${op}">${g}</g>`:g;}
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${SQ_VB}" width="688" height="688">${res.defs}${body}</svg>`;
 }
@@ -2230,18 +2269,19 @@ function charImageUrl(id,o={}){
  if(typeof CUSTOM!=='undefined'&&CUSTOM[id]){const C=CUSTOM[id];if(!C.D)return C.urls&&C.urls.default||'';
   const cosId=o.cos||(typeof S!=='undefined'&&S&&S.costume&&S.costume[id])||'default';
   const cos=(C.D.costumes||[]).find(c=>c.id===cosId&&(o.cos||cosId==='default'||costumeUnlocked(id,c)))||C.D.costumes[0];
-  return svgUrl(`C|${id}|${C.ver}|${cos.id}|${pose}|${blink}|${aw}`,()=>{const P=applyCostume(paramsOf(C.D),cos);if(aw>=3&&P.fx.aura==='none')P.fx.aura='soft';return paramsSVG(P,C.D.element,{pose,blink},C.D.layers,C.layerPaints);});}
+  return svgUrl(`C|${id}|${C.ver}|${cos.id}|${pose}|${blink}|${aw}`,()=>{const P=applyCostume(paramsOf(C.D),cos);if(aw>=3&&P.fx.aura==='none')P.fx.aura='soft';return paramsSVG(P,C.D.element,{pose,blink,pix:(C.D.canvasSize||64)<128},C.D.layers,C.layerPaints);});}
  return svgUrl(`B|${id}|${RENDER_VER}|${aw}|${pose}|${blink}`,()=>paramsSVG(builtinParams(id,aw),(CM[id]||BM[id]).el,{pose,blink}));
 }
 function wrapArt(id,url,o,el){
  const u='w'+(++_uid)+'_',E=EL[el];
- const vb=o.crop==='bust'?'28 6 144 192':o.crop==='face'?'66 26 68 68':o.crop==='wide'?'-20 -20 240 340':o.crop==='portrait'?'36 4 128 152':'0 -24 200 344';
+ const vb=cropBox(o.crop,IMG_META.get(url))||(o.crop==='wide'?'-20 -20 240 340':'0 -24 200 344');
  const wh=o.w?` width="${o.w}" height="${o.h}"`:'';
  let s='';if(o.bg)s+=bgSVG(el,id,u);
  s+=`<image href="${url}" x="-72" y="-24" width="344" height="344" preserveAspectRatio="none"/>`;
  if(o.blinkUrl)s+=`<image class="blink" href="${o.blinkUrl}" x="-72" y="-24" width="344" height="344" preserveAspectRatio="none"/>`;
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"${wh} preserveAspectRatio="xMidYMid ${['bust','face','portrait'].includes(o.crop)?'slice':'meet'}"><defs><radialGradient id="${u}bg" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="${shade(E.c,-.15)}"/><stop offset=".45" stop-color="${E.c2}"/><stop offset="1" stop-color="#06030e"/></radialGradient></defs>${s}</svg>`;
 }
+
 
 "use strict";
 /* ================= TIỆN ÍCH ================= */
@@ -2610,6 +2650,7 @@ const DUNGEONS=[
 function todayDungeons(){const w=new Date().getDay();if(w===0)return DUNGEONS.map((_,i)=>i);return[(w-1)%6];}
 const DUN_TIER=[{n:'Dễ',lv:8},{n:'Thường',lv:28},{n:'Khó',lv:55}];
 const RAID_TIER=[{n:'Thường',lv:22,m:1},{n:'Khó',lv:45,m:1.1},{n:'Ác Mộng',lv:75,m:1.25}];
+
 
 
 "use strict";
@@ -3434,6 +3475,7 @@ function endBattle(win,quit){
 }
 
 
+
 "use strict";
 /* ================= STUDIO: LƯU TRỮ (IndexedDB) ================= */
 const STUDIO_DB='dcnh_studio',CFG_KEY='dcnh_studio_cfg',ADMIN_SS='dcnh_admin';
@@ -3516,7 +3558,7 @@ function defaultAnims(N){
 }
 function defaultLayers(){return PART_LAYERS.map(([k,n],i)=>({id:'l'+sid(),name:String(i+1).padStart(2,'0')+' '+n,part:k,visible:true,locked:false,opacity:1}));}
 function newDoc(base){
- const P=base&&base.P||defaultParams(),now=Date.now(),N=64;
+ const P=base&&base.P||defaultParams(),now=Date.now(),N=256;
  const D={version:1,id:'cx_'+sid(),name:'Nữ Hiệp Mới',age:22,rarity:'SR',element:'dark',role:'mage',
   stats:{hp:1,atk:1,def:1,spd:1,crit:1},
   skills:{s1:{type:'bolt',name:'Tia Sáng Đầu Tiên'},s2:{type:'shield',name:'Lá Chắn Tinh Tú'}},ultimate:{type:'domain',name:'Lãnh Địa Khởi Nguyên'},
@@ -3533,12 +3575,12 @@ function newDoc(base){
 function normalizeDoc(D){
  const d=newDoc();d.id=D.id||d.id;
  const out=deepMerge(d,JSON.parse(JSON.stringify(D)));
- if(Array.isArray(D.layers)&&D.layers.length)out.layers=D.layers.map(l=>({id:l.id||'l'+sid(),name:String(l.name||'Layer'),part:PARTN[l.part]?l.part:null,visible:l.visible!==false,locked:!!l.locked,opacity:clamp(+l.opacity||1,0,1)}));
+ if(Array.isArray(D.layers)&&D.layers.length)out.layers=D.layers.map(l=>({id:l.id||'l'+sid(),name:String(l.name||'Layer'),part:PARTN[l.part]?l.part:null,visible:l.visible!==false,locked:!!l.locked,opacity:clamp(+l.opacity||1,0,1),blend:['multiply','color','overlay'].includes(l.blend)?l.blend:'normal'}));
  if(D.animations){for(const[k]of ANIMS){const a=D.animations[k];if(a&&Array.isArray(a.frames)&&a.frames.length)out.animations[k]={fps:clamp(+a.fps||8,1,30),loop:!!a.loop,frames:a.frames.map(f=>({id:f.id||'f'+sid(),dx:+f.dx||0,dy:+f.dy||0,rot:+f.rot||0,sx:+f.sx||1,sy:+f.sy||1}))};}}
  if(Array.isArray(D.costumes)&&D.costumes.length){out.costumes=D.costumes.map(c=>Object.assign({colors:{},pattern:'none',patColor:'#f4c55b',glow:'none',topStyle:'',outer:'',acc:{},unlock:{type:'free',n:0,code:''},rarity:'Normal'},c));if(!out.costumes.some(c=>c.id==='default'))out.costumes.unshift(newDoc().costumes[0]);}
  out.age=Math.max(18,Math.round(+out.age||18));
  if(!RAR[out.rarity])out.rarity='SR';if(!EL[out.element])out.element='dark';if(!ROLE[out.role])out.role='mage';
- if(![32,64,96,128,256].includes(+out.canvasSize))out.canvasSize=64;
+ if(![32,64,96,128,256,384,512].includes(+out.canvasSize))out.canvasSize=64;
  for(const k of ['hp','atk','def','spd','crit'])out.stats[k]=clamp(+out.stats[k]||1,.8,1.2);
  if(!SKT[out.skills.s1.type])out.skills.s1.type='bolt';if(!SKT[out.skills.s2.type])out.skills.s2.type='shield';if(!ULT[out.ultimate.type])out.ultimate.type='domain';
  return out;
@@ -3567,11 +3609,11 @@ async function renderComposite(D,paints,cos,size=512){
  const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
  for(const l of D.layers){if(!l.visible)continue;x.globalAlpha=l.opacity;
   if(l.part&&vec[l.part]){x.imageSmoothingEnabled=true;x.drawImage(vec[l.part],0,0,size,size);}
-  const p=paints[l.id];if(p){x.imageSmoothingEnabled=false;x.drawImage(p,0,0,size,size);}}
+  const p=paints[l.id];if(p){x.imageSmoothingEnabled=(p.width||0)>=128;if(l.blend&&l.blend!=='normal')x.globalCompositeOperation=l.blend;x.drawImage(p,0,0,size,size);x.globalCompositeOperation='source-over';}}
  x.globalAlpha=1;return c;
 }
 async function loadPaints(map){const o={};await Promise.all(Object.entries(map||{}).map(async([k,u])=>{const im=await urlImage(u);if(im)o[k]=im;}));return o;}
-function cropPortrait(comp){const s=comp.width/344,c=document.createElement('canvas');c.width=288;c.height=384;const x=c.getContext('2d');x.drawImage(comp,(28+72)*s,(6+24)*s,144*s,192*s,0,0,288,384);return c;}
+function cropPortrait(comp,D){D=D||(typeof ST!=='undefined'&&ST?ST.D:null);const m=D?bodyModel(D.bodyParts.body):{chinY:47,u:41},s=comp.width/344,c=document.createElement('canvas');c.width=288;c.height=384;const x=c.getContext('2d');const w=2.4*m.u,h=3.2*m.u;x.drawImage(comp,(100-1.2*m.u+72)*s,(m.chinY-1.28*m.u+24)*s,w*s,h*s,0,0,288,384);return c;}
 function dataURLtoBlob(u){const i=u.indexOf(','),m=(u.slice(0,i).match(/:(.*?);/)||[])[1]||'image/png',b=atob(u.slice(i+1)),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);return new Blob([a],{type:m});}
 function download(name,data){
  const blob=data instanceof Blob?data:typeof data==='string'&&data.startsWith('data:')?dataURLtoBlob(data):new Blob([data],{type:'application/json'});
@@ -3589,7 +3631,7 @@ function charFromDoc(D,id){
   custom:true,noGacha:!D.gacha,story:D.info.story||[],costumes:D.costumes.map(c=>({id:c.id,name:c.name,rarity:c.rarity,unlock:c.unlock}))};
 }
 function registerCustom(pub){
- const D=pub.D,c=charFromDoc(D);
+ const D=normalizeDoc(pub.D),c=charFromDoc(D);
  const old=CUSTOM[D.id];if(old)Object.values(old.urls).forEach(u=>{try{URL.revokeObjectURL(u);}catch(e){}});
  const urls={};for(const[cid,u]of Object.entries(pub.sprites||{}))urls[cid]=URL.createObjectURL(dataURLtoBlob(u));
  const prev=CUSTOM[D.id];
@@ -3668,6 +3710,7 @@ function customPose(u,isP,spr){
  const n=an.frames.length,i=p===null?(an.loop?Math.floor(BT.rt*an.fps)%n:Math.min(n-1,Math.floor(BT.rt*an.fps)%(n+6))):Math.min(n-1,Math.floor(p*n));
  return Object.assign({N:spr.N},an.frames[Math.min(i,n-1)]);
 }
+
 
 
 "use strict";
@@ -4308,6 +4351,7 @@ async function boot(){
 }
 
 
+
 "use strict";
 /* ================= ADMIN CHARACTER STUDIO – GIAO DIỆN ================= */
 const SI={
@@ -4446,7 +4490,7 @@ async function saveDraftOf(s,thumb){
  for(const uid of s.dirty){const c=s.paints.get(uid);s.purl[uid]=c&&!isEmptyCanvas(c)?c.toDataURL('image/png'):null;}s.dirty.clear();
  const used=[...s.D.layers.map(l=>l.id),...allFrames(s.D).map(f=>f.id)],paints={};for(const u of used)if(s.purl[u])paints[u]=s.purl[u];
  s.rec.draft=JSON.parse(JSON.stringify(s.D));s.rec.paints=paints;s.rec.id=s.D.id;s.rec.updatedAt=Date.now();
- if(thumb){const pm={};for(const l of s.D.layers)pm[l.id]=s.paints.get(l.id);const comp=await renderComposite(s.D,pm,s.D.costumes[0],344);const p=cropPortrait(comp);const t=document.createElement('canvas');t.width=120;t.height=160;t.getContext('2d').drawImage(p,0,0,120,160);s.rec.thumb=t.toDataURL('image/png');}
+ if(thumb){const pm={};for(const l of s.D.layers)pm[l.id]=s.paints.get(l.id);const comp=await renderComposite(s.D,pm,s.D.costumes[0],344);const p=cropPortrait(comp,s.D);const t=document.createElement('canvas');t.width=120;t.height=160;t.getContext('2d').drawImage(p,0,0,120,160);s.rec.thumb=t.toDataURL('image/png');}
  await dbPut('chars',s.rec);s.dirtyDoc=false;
 }
 async function saveDraft(thumb){if(!ST)return;clearTimeout(ST.saveT);ST.status='Đang lưu...';renderHeader();await saveDraftOf(ST,thumb);if(!ST)return;const t=new Date();ST.status='Đã lưu nháp '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0');renderHeader();}
@@ -4589,7 +4633,7 @@ function panelDraw(P){
  <div class="st-h">Vùng chọn & layer</div>
  <div class="st-row wrap"><button class="st-btn sm" id="dDel">Xóa vùng chọn</button><button class="st-btn sm" id="dDes">Bỏ chọn</button><button class="st-btn sm" id="dAll">Chọn tất cả</button><button class="st-btn sm" id="dFH">${sic('flipH')} Lật ngang</button><button class="st-btn sm" id="dFV">${sic('flipV')} Lật dọc</button><button class="st-btn sm red" id="dClr">Xóa nét vẽ layer</button></div>
  <div class="st-h">Canvas</div>
- <label class="st-f"><span>Kích thước canvas pixel</span><select class="st-in" id="dSize">${[32,64,96,128,256].map(s=>`<option value="${s}" ${N===s?'selected':''}>${s} × ${s}</option>`).join('')}</select></label>
+ <label class="st-f"><span>Kích thước canvas pixel</span><select class="st-in" id="dSize">${[32,64,96,128,256,384,512].map(s=>`<option value="${s}" ${N===s?'selected':''}>${s} × ${s}</option>`).join('')}</select></label>
  <div class="st-row wrap"><label class="st-f row" style="flex:1"><span>Pixel Grid</span><input type="checkbox" class="st-chk" id="dGrid" ${ST.grid?'checked':''}></label><label class="st-f row" style="flex:1"><span>Onion Skin</span><input type="checkbox" class="st-chk" id="dOn" ${ST.onion?'checked':''}></label></div>
  <p class="st-note">Đang vẽ lên: <b>${ST.drawFrame?'Frame '+(ST.frame+1)+' của animation '+ANIMS.find(a=>a[0]===ST.anim)[1]:esc(curLayer().name)}</b>. Điện thoại: 1 ngón vẽ, 2 ngón kéo & phóng to. PC: cuộn chuột để phóng to, giữ Space hoặc chuột giữa để kéo.</p>`;
  P.querySelectorAll('[data-col]').forEach(x=>x.onclick=()=>setColor(x.dataset.col));
@@ -4772,7 +4816,10 @@ function drawScene(x,M,frame,o){
  x.save();x.setTransform(x.getTransform().multiply(M));if(frame)x.setTransform(x.getTransform().multiply(frameMatrix(frame)));
  L.forEach((l,i)=>{if(!l.visible)return;let a=l.opacity*(o.alpha||1);if(o.onion){if(i>ai)return;if(i<ai)a*=.35;}if(a<=0)return;x.globalAlpha=a;
   if(l.part&&ST.vec[l.part]){x.imageSmoothingEnabled=true;x.drawImage(ST.vec[l.part],0,0,N,N);}
-  x.imageSmoothingEnabled=false;if(ST.float&&ST.float.uid===l.id&&!o.noFloat){x.drawImage(getPaint(l.id),0,0);x.drawImage(ST.float.c,ST.float.x,ST.float.y);}else x.drawImage(getPaint(l.id),0,0);});
+  x.imageSmoothingEnabled=N>=128;if(l.blend&&l.blend!=='normal')x.globalCompositeOperation=l.blend;
+  if(ST.float&&ST.float.uid===l.id&&!o.noFloat){x.drawImage(getPaint(l.id),0,0);x.drawImage(ST.float.c,ST.float.x,ST.float.y);}else x.drawImage(getPaint(l.id),0,0);
+  if(ST.liveUid===l.id&&ST.live)x.drawImage(ST.live,0,0);
+  x.globalCompositeOperation='source-over';});
  if(frame){x.globalAlpha=o.alpha||1;x.imageSmoothingEnabled=false;x.drawImage(getPaint(frame.id),0,0);if(ST.float&&ST.float.uid===frame.id)x.drawImage(ST.float.c,ST.float.x,ST.float.y);}
  x.restore();
 }
@@ -4786,16 +4833,17 @@ function drawStage(){
  else drawScene(x,base,null,{onion:ST.onion});
  const M=viewMatrix();
  x.save();x.setTransform(new DOMMatrix([dpr,0,0,dpr,0,0]).multiply(M));
- if(ST.shape){x.imageSmoothingEnabled=false;x.drawImage(ST.shape,0,0);}
+ if(ST.shape){x.imageSmoothingEnabled=N>=128;x.drawImage(ST.shape,0,0);}
  if(ST.grid&&ST.z>=5){x.strokeStyle='rgba(255,255,255,.09)';x.lineWidth=1/ST.z;x.beginPath();for(let i=0;i<=N;i++){x.moveTo(i,0);x.lineTo(i,N);x.moveTo(0,i);x.lineTo(N,i);}x.stroke();}
  x.strokeStyle='rgba(244,197,91,.6)';x.lineWidth=1.5/ST.z;x.strokeRect(0,0,N,N);
  const sel=ST.float&&ST.float.sel?{x:ST.float.x,y:ST.float.y,w:ST.float.c.width,h:ST.float.c.height}:ST.sel;
  if(sel){x.setLineDash([4/ST.z,3/ST.z]);x.strokeStyle='#36d1e0';x.lineWidth=1.5/ST.z;x.strokeRect(sel.x,sel.y,sel.w,sel.h);x.setLineDash([]);}
- if(ST.hover&&['pencil','eraser'].includes(ST.tool)){const b=ST.brush,o=Math.floor(b/2);x.strokeStyle='#fff';x.lineWidth=1/ST.z;x.strokeRect(ST.hover[0]-o,ST.hover[1]-o,b,b);}
+ if(ST.hover&&['pencil','eraser'].includes(ST.tool)){const b=ST.brush;x.strokeStyle='#fff';x.lineWidth=1.2/ST.z;if(ST.brushShape==='square'){const o=Math.floor(b/2);x.strokeRect(Math.floor(ST.hover[0])-o,Math.floor(ST.hover[1])-o,b,b);}else{x.beginPath();x.arc(ST.hover[0],ST.hover[1],Math.max(.5,b/2),0,Math.PI*2);x.stroke();}}
  x.restore();
  const zi=$('#stZ');if(zi)zi.textContent=Math.round(ST.z*100/ (Math.min(r.width,r.height)*.94/N))+'%';
- const inf=$('#stInfo');if(inf)inf.textContent=`${N}×${N} · ${ST.drawFrame?'Frame '+(ST.frame+1):esc(curLayer().name)}${ST.hover?' · '+ST.hover[0]+','+ST.hover[1]:''}`;
+ const inf=$('#stInfo');if(inf)inf.textContent=`${N}×${N} · ${ST.drawFrame?'Frame '+(ST.frame+1):esc(curLayer().name)}${ST.hover?' · '+Math.floor(ST.hover[0])+','+Math.floor(ST.hover[1]):''}`;
 }
+function toPxF(e){const r=ST.cv.getBoundingClientRect(),p=viewMatrix().inverse().transformPoint({x:e.clientX-r.left,y:e.clientY-r.top});return[p.x,p.y];}
 function toPx(e){const r=ST.cv.getBoundingClientRect(),p=viewMatrix().inverse().transformPoint({x:e.clientX-r.left,y:e.clientY-r.top});return[Math.floor(p.x),Math.floor(p.y)];}
 function bindStage(){
  const cv=ST.cv;let stroke=null,pinch=null,panS=null;
@@ -4813,10 +4861,10 @@ function bindStage(){
   if(pinch&&ST.ptrs.size===2){const p=[...ST.ptrs.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),cx=(p[0].x+p[1].x)/2,cy=(p[0].y+p[1].y)/2,r=cv.getBoundingClientRect();
    ST.ox+=cx-pinch.cx;ST.oy+=cy-pinch.cy;zoomAt(cx-r.left,cy-r.top,d/pinch.d);pinch={d,cx,cy};return;}
   if(panS){ST.ox=panS.ox+e.clientX-panS.x;ST.oy=panS.oy+e.clientY-panS.y;drawStage();return;}
-  const px=toPx(e);ST.hover=px;
-  if(stroke)stroke.move(px);else drawStage();
+  const px=toPx(e);ST.hover=ST.brushShape==='square'?px:toPxF(e);
+  if(stroke)stroke.move(px,e);else drawStage();
  });
- const up=e=>{if(!ST)return;ST.ptrs.delete(e.pointerId);if(ST.ptrs.size<2)pinch=null;if(panS&&ST.ptrs.size===0)panS=null;if(stroke&&ST.ptrs.size===0){stroke.up(toPx(e));stroke=null;}};
+ const up=e=>{if(!ST)return;ST.ptrs.delete(e.pointerId);if(ST.ptrs.size<2)pinch=null;if(panS&&ST.ptrs.size===0)panS=null;if(stroke&&ST.ptrs.size===0){stroke.up(toPx(e),e);stroke=null;}};
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  cv.addEventListener('pointerleave',()=>{if(ST){ST.hover=null;drawStage();}});
  cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,e.deltaY<0?1.15:1/1.15);},{passive:false});
@@ -5030,7 +5078,7 @@ SCREENS.admin=(sc)=>{
  dbAll('chars').then(recs=>{const L=sc.querySelector('#adList');if(!L)return;recs.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
   if(!recs.length){L.innerHTML='<div class="empty">Chưa có nhân vật nào. Bấm “Tạo nhân vật mới”.</div>';return;}
   L.innerHTML=recs.map(r=>{const D=r.draft,pub=r.pub,chg=pub&&pub.D.updatedAt<D.updatedAt,own=!!S.chars[r.id];
-   return `<div class="li" style="align-items:flex-start"><div class="ic" style="width:60px;height:80px;background:#120a22">${r.thumb||pub?`<img src="${r.thumb||pub.portrait}" style="width:100%;height:100%;object-fit:cover" alt="">`:''}</div>
+   return `<div class="li" style="align-items:flex-start"><div class="ic" style="width:60px;height:80px;background:#120a22">${r.thumb||(pub&&pub.portrait)?`<img src="${r.thumb||pub.portrait}" style="width:100%;height:100%;object-fit:cover" alt="">`:''}</div>
    <div class="tx"><b>${esc(D.name)}</b><p>${D.rarity} · ${EL[D.element].n} · ${ROLE[D.role].n} · ${D.costumes.length} trang phục</p>
    <p style="color:${pub?(chg?'#ffd66b':'#86efac'):'#b7a6d8'}">${pub?(chg?'Đã publish · có thay đổi chưa publish':'Đã publish'):'Bản nháp'}${pub?(own?' · Người chơi đã sở hữu':' · Người chơi chưa sở hữu'):''}</p>
    <div class="row wrap" style="gap:5px;margin-top:6px"><button class="btn sm" data-op="${r.id}">Mở Studio</button><button class="btn sm gr" data-dup="${r.id}">Nhân bản</button><button class="btn sm gr" data-ex="${r.id}">Export</button>
@@ -5054,6 +5102,7 @@ async function backupMenu(){
  $$('#modal [data-rs]').forEach(b=>b.onclick=async()=>{const bk=all.find(x=>x.bid===+b.dataset.rs);if(!bk)return;const r=JSON.parse(JSON.stringify(bk.rec));const D=r.draft;
   const exists=await dbGet('chars',D.id);if(exists){D.id='cx_'+sid();D.name+=' (khôi phục)';}r.id=D.id;r.pub=exists?null:r.pub;r.updatedAt=Date.now();await dbPut('chars',r);if(r.pub)registerCustom(r.pub);closeModal();toast('Đã khôi phục “'+D.name+'”');refresh();});
 }
+
 
 
 "use strict";
@@ -5161,6 +5210,7 @@ SCREENS.settings=(sc)=>{
  sc.querySelector('#sCls').onclick=e=>{S.set.classic=!S.set.classic;e.target.classList.toggle('on',S.set.classic);for(const k in SPR)delete SPR[k];save();toast(S.set.classic?'Đã bật đồ họa cổ điển':'Đã bật hệ thống anatomy mới');};
 };
 
+
 "use strict";
 /* ===== 2.2.1 – thanh tiêu đề Studio: tách nút hoàn tác/khóa khỏi hàng thao tác ===== */
 const _renderHeader=renderHeader;
@@ -5172,6 +5222,282 @@ renderHeader=function(){
  ['#stU','#stR','#stLk'].forEach(sel=>{const b=acts.querySelector(sel);if(b)hist.appendChild(b);});
  h.insertBefore(hist,acts);
 };
+
+
+"use strict";
+/* =====================================================================
+   2.3 – TRÌNH TẠO NHÂN VẬT DỄ DÙNG
+   • Chế độ Đơn giản (mặc định): Vẽ · Dáng & Mặt · Màu nhanh · Lớp · Thông tin
+   • Bút tròn mịn, canvas 256×256 mặc định, "Giữ nét trong viền" (tô tràn ra
+     ngoài vẫn gọn theo đường viền nhân vật), Tô vùng theo dải màu/bộ phận.
+   • Khung hướng dẫn tỷ lệ 7,5 đầu & khung trống (mannequin) để tự vẽ.
+===================================================================== */
+Object.assign(SI,{
+ clip:'<path d="M12 2 C7 2 5 6 5 9 C5 13 8 14 8 18 H16 C16 14 19 13 19 9 C19 6 17 2 12 2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><circle cx="12" cy="10" r="3.2" fill="currentColor"/>',
+ guide:'<circle cx="12" cy="4.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2 V22 M5 7 H19 M5 12 H19 M5 17 H19" stroke="currentColor" stroke-width="1.4"/>',
+ brushR:'<circle cx="12" cy="12" r="7" fill="currentColor"/>',brushS:'<rect x="5" y="5" width="14" height="14" fill="currentColor"/>',
+});
+const FULL_TABS=TABS.slice();
+const SIMPLE_TABS=[['draw','Vẽ'],['bf','Dáng & Mặt'],['color','Màu nhanh'],['layers','Lớp'],['info','Thông tin']];
+const isAdv=()=>!!cfgGet().adv;
+const SIMPLE_TOOLS=[['pencil','Bút'],['eraser','Tẩy'],['fill','Tô vùng'],['eyedrop','Hút màu'],['pan','Kéo khung']];
+const BRUSHES=[1,2,3,4,6,8,12,16,24,36,48];
+let NEXT_GUIDE=false;
+BF_SEC[0][1].unshift(F('rng','Số đầu (khung tỷ lệ – mặc định 7,5)','body.heads',6.5,8,.1));
+PARTS.body[0][2].splice(1,0,F('rng','Số đầu (khung tỷ lệ)','body.heads',6.5,8,.1));
+
+/* ---------- khởi tạo trạng thái vẽ ---------- */
+const _buildStudio=buildStudio;
+buildStudio=function(){
+ if(ST&&!ST._cr){ST._cr=1;const N=ST.D.canvasSize;
+  Object.assign(ST,{brushShape:N>=128?'round':'square',brush:N>=128?8:1,clip:true,clipMode:'all',fillBy:'region',guide:NEXT_GUIDE,drawAdv:false});NEXT_GUIDE=false;
+  if(!isAdv()){ST.tab='draw';const cl=ST.D.layers.find(l=>l.part==='clothing');if(cl)ST.layerId=cl.id;}}
+ _buildStudio();
+};
+function muteBlur(){const ae=document.activeElement;if(ST&&ae&&ae.closest&&ae.closest('#stPanel')){ST._mute=true;try{ae.blur();}finally{ST._mute=false;}}}
+
+/* ---------- tab ---------- */
+renderTabs=function(){
+ const t=$('#stTabs');if(!t||!ST)return;const list=isAdv()?FULL_TABS:SIMPLE_TABS;
+ if(!list.some(x=>x[0]===ST.tab))ST.tab=list[0][0];
+ t.innerHTML=list.map(([k,n])=>`<button class="st-tab ${ST.tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('')+`<button class="st-tab cr-adv" id="stAdv" title="Đổi chế độ giao diện">${isAdv()?'◂ Đơn giản':'Nâng cao ▸'}</button>`;
+ t.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab;if(ST.tab!=='anim'){ST.playing=false;ST.drawFrame=false;}renderTabs();renderPanel();renderTL();drawStage();});
+ t.querySelector('#stAdv').onclick=()=>{cfgSet({adv:!isAdv()});ST.drawAdv=false;renderTabs();renderTools();renderPanel();renderTL();drawStage();stToast(isAdv()?'Chế độ Nâng cao: hiện đủ mọi tùy chọn':'Chế độ Đơn giản: tập trung vào tự vẽ');};
+};
+
+/* ---------- thanh công cụ ---------- */
+const _renderTools=renderTools;
+renderTools=function(){
+ const t=$('#stTools');if(!t||!ST)return;
+ if(isAdv())_renderTools();
+ else{
+  t.innerHTML=SIMPLE_TOOLS.map(([k,n])=>`<button class="st-tool ${ST.tool===k?'on':''}" data-tool="${k}" title="${n}" aria-label="${n}">${sic(k)}</button>`).join('')+
+  `<span class="st-sep"></span><label class="st-sw" title="Màu hiện tại" style="--c:${ST.color}"><input type="color" id="stCol" value="${ST.color}" aria-label="Màu hiện tại"></label>
+  <select class="st-in sm" id="stBr" title="Cỡ bút" aria-label="Cỡ bút">${BRUSHES.map(b=>`<option value="${b}" ${ST.brush===b?'selected':''}>${b}px</option>`).join('')}</select>`;
+  t.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{if(ST.float)dropFloat();ST.tool=b.dataset.tool;renderTools();if(ST.tab==='draw')renderPanel();drawStage();});
+  $('#stCol').oninput=e=>setColor(e.target.value);
+  $('#stBr').onchange=e=>{ST.brush=+e.target.value;if(ST.tab==='draw')renderPanel();};
+ }
+ t.insertAdjacentHTML('beforeend',`<button class="st-tool ${ST.clip?'on':''}" id="stClip" title="Giữ nét trong viền nhân vật" aria-label="Giữ nét trong viền">${sic('clip')}</button><button class="st-tool ${ST.guide?'on':''}" id="stGuide" title="Khung hướng dẫn tỷ lệ" aria-label="Khung hướng dẫn">${sic('guide')}</button>`);
+ $('#stClip').onclick=()=>{ST.clip=!ST.clip;renderTools();if(ST.tab==='draw')renderPanel();stToast(ST.clip?'Bật: nét vẽ luôn gọn trong viền nhân vật':'Tắt giữ nét trong viền');};
+ $('#stGuide').onclick=()=>{ST.guide=!ST.guide;renderTools();if(ST.tab==='draw')renderPanel();drawStage();};
+};
+
+/* ---------- panel ---------- */
+const _renderPanel2=renderPanel;
+renderPanel=function(){
+ if(!ST)return;const P=$('#stPanel');if(!P)return;
+ if(ST.tab==='color'){muteBlur();const st=P.scrollTop;panelColor(P);P.scrollTop=st;return;}
+ if(ST.tab==='draw'&&!ST.drawAdv){muteBlur();const st=P.scrollTop;panelDrawSimple(P);P.scrollTop=st;return;}
+ _renderPanel2();
+ if(ST.tab==='draw'&&ST.drawAdv){P.insertAdjacentHTML('afterbegin','<button class="st-btn sm" id="crBack" style="margin-bottom:6px">◂ Bảng vẽ đơn giản</button>');P.querySelector('#crBack').onclick=()=>{ST.drawAdv=false;renderPanel();};}
+ if(ST.tab==='layers')layerBlendUI(P);
+};
+const BLENDS=[['normal','Phủ kín'],['multiply','Giữ bóng đổ (Nhân)'],['color','Đổi màu, giữ chi tiết'],['overlay','Phủ sáng (Overlay)']];
+function layerBlendUI(P){
+ const l=curLayer();
+ P.insertAdjacentHTML('beforeend',`<label class="st-f"><span>Cách hòa màu của lớp “${esc(l.name)}”</span><select class="st-in" id="lBl" ${cfgGet().lock?'disabled':''}>${BLENDS.map(([k,n])=>`<option value="${k}" ${(l.blend||'normal')===k?'selected':''}>${n}</option>`).join('')}</select></label>`);
+ P.querySelector('#lBl').onchange=e=>{const v=e.target.value;edit(()=>{curLayer().blend=v;},null,{vec:false});};
+}
+function panelDrawSimple(P){
+ const N=ST.D.canvasSize,c=cfgGet(),L=ST.D.layers,cur=curLayer(),lk=c.lock;
+ const chip=(on,attr,txt,extra='')=>`<button class="st-chip sm ${on?'on':''}" ${attr} ${extra}>${txt}</button>`;
+ P.innerHTML=`${N<128?`<div class="cr-warn"><b>Canvas ${N}×${N} khá thô</b> – mỗi ô vẽ rất to nên khó tô góc cạnh.<button class="st-btn sm gold" id="qUp" ${lk?'disabled':''}>Nâng lên 256×256 (tô mịn)</button></div>`:''}
+ <div class="st-h">Đang vẽ lên lớp</div>
+ <div class="cr-layers">${[...L].reverse().map(l=>chip(l.id===ST.layerId&&!ST.drawFrame,`data-ql="${l.id}"`,(l.locked?'🔒 ':'')+esc(l.name.replace(/^\d+\s/,'')))).join('')}${chip(false,'id="qNewL"','+ Lớp mới','')}</div>
+ <div class="st-h">Công cụ</div>
+ <div class="cr-tools">${SIMPLE_TOOLS.map(([k,n])=>`<button class="cr-tool ${ST.tool===k?'on':''}" data-qt="${k}">${sic(k)}<span>${n}</span></button>`).join('')}</div>
+ <label class="st-f"><span>Cỡ bút <b id="qBV">${ST.brush}px</b></span><input type="range" id="qB" min="1" max="48" step="1" value="${ST.brush}"></label>
+ <div class="st-row wrap">${chip(ST.brushShape!=='square','data-qs="round"','Bút tròn mềm')}${chip(ST.brushShape==='square','data-qs="square"','Ô vuông (pixel)')}</div>
+ <div class="st-h">Màu</div>
+ <div class="st-row"><div class="st-cur" id="dCur" style="background:${ST.color}"></div><input type="color" id="dCol" value="${ST.color}" aria-label="Chọn màu"><input class="st-in hex" id="dHex" value="${ST.color}" maxlength="7" aria-label="Mã HEX"><button class="st-btn xs" id="dFav">+ Lưu</button></div>
+ <div class="st-pal" style="margin-top:6px">${DEF_PAL.map(x=>`<button class="st-swb" style="background:${x}" data-col="${x}" title="${x}"></button>`).join('')}</div>
+ ${c.favs.length?`<div class="st-pal" style="margin-top:6px">${c.favs.map(x=>`<button class="st-swb cr-fav" style="background:${x}" data-col="${x}" title="${x}"></button>`).join('')}</div>`:''}
+ <div class="st-h">Tô gọn gàng</div>
+ <label class="st-f row"><span><b>Giữ nét trong viền nhân vật</b><br><small class="st-note">Tô tràn ra ngoài cũng không sao – màu tự cắt theo đường viền, kể cả góc nhọn.</small></span><input type="checkbox" class="st-chk" id="qClip" ${ST.clip?'checked':''}></label>
+ ${ST.clip?`<div class="st-row wrap">${chip(ST.clipMode==='all','data-qcm="all"','Toàn nhân vật')}${chip(ST.clipMode==='part','data-qcm="part"','Chỉ bộ phận của lớp này')}</div>`:''}
+ <div class="st-f"><span>Công cụ Tô vùng sẽ tô</span><div class="st-row wrap">${chip(ST.fillBy==='region','data-qf="region"','Vùng cùng màu')}${chip(ST.fillBy==='part','data-qf="part"','Cả bộ phận (áo, tóc, da…)')}</div></div>
+ <div class="st-f"><span>Cách hòa màu của lớp này</span><div class="st-row wrap">${BLENDS.slice(0,3).map(([k,n])=>chip((cur.blend||'normal')===k,`data-qb="${k}"`,n,lk?'disabled':'')).join('')}</div>
+ <small class="st-note">Mẹo: chọn “Đổi màu, giữ chi tiết” rồi dùng Tô vùng → “Cả bộ phận” để đổi màu áo mà vẫn giữ nếp vải và bóng đổ.</small></div>
+ <label class="st-f row"><span>Hiện khung hướng dẫn tỷ lệ (7,5 đầu)</span><input type="checkbox" class="st-chk" id="qGuide" ${ST.guide?'checked':''}></label>
+ <div class="st-row wrap" style="margin-top:8px"><button class="st-btn sm red" id="qClr" ${lk?'disabled':''}>Xóa nét vẽ lớp này</button><button class="st-btn sm" id="qAdv">Công cụ nâng cao…</button></div>
+ <p class="st-note">Điện thoại: 1 ngón để vẽ, 2 ngón để kéo & phóng to. Có thể vẽ ở mức phóng to cao để tô chi tiết mắt, viền áo.</p>`;
+ P.querySelectorAll('[data-ql]').forEach(b=>b.onclick=()=>{ST.layerId=b.dataset.ql;ST.drawFrame=false;renderPanel();renderLeft();drawStage();});
+ P.querySelector('#qNewL').onclick=()=>{edit(()=>{const i=L.indexOf(cur),l={id:'l'+sid(),name:'Nét vẽ '+(L.filter(x=>!x.part).length+1),part:null,visible:true,locked:false,opacity:1,blend:'normal'};L.splice(i+1,0,l);getPaint(l.id);ST.layerId=l.id;},null,{panel:true,left:true,vec:false});};
+ P.querySelectorAll('[data-qt]').forEach(b=>b.onclick=()=>{if(ST.float)dropFloat();ST.tool=b.dataset.qt;renderTools();renderPanel();drawStage();});
+ const bs=P.querySelector('#qB');bs.oninput=()=>{ST.brush=+bs.value;P.querySelector('#qBV').textContent=bs.value+'px';const sel=$('#stBr');if(sel&&[...sel.options].some(o=>+o.value===ST.brush))sel.value=ST.brush;drawStage();};
+ P.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{ST.brushShape=b.dataset.qs;renderPanel();drawStage();});
+ P.querySelectorAll('[data-col]').forEach(x=>x.onclick=()=>setColor(x.dataset.col));
+ P.querySelector('#dCol').oninput=e=>setColor(e.target.value);
+ P.querySelector('#dHex').onchange=e=>{const h=normHex(e.target.value);if(h)setColor(h);else{stToast('Mã HEX không hợp lệ');e.target.value=ST.color;}};
+ P.querySelector('#dFav').onclick=()=>{const f=cfgGet().favs;if(!f.includes(ST.color)){f.push(ST.color);if(f.length>24)f.shift();cfgSet({favs:f});}renderPanel();};
+ P.querySelector('#qClip').onchange=e=>{ST.clip=e.target.checked;renderTools();renderPanel();};
+ P.querySelectorAll('[data-qcm]').forEach(b=>b.onclick=()=>{ST.clipMode=b.dataset.qcm;renderPanel();});
+ P.querySelectorAll('[data-qf]').forEach(b=>b.onclick=()=>{ST.fillBy=b.dataset.qf;ST.tool='fill';renderTools();renderPanel();});
+ P.querySelectorAll('[data-qb]').forEach(b=>b.onclick=()=>{const v=b.dataset.qb;edit(()=>{curLayer().blend=v;},null,{vec:false,panel:true});});
+ P.querySelector('#qGuide').onchange=e=>{ST.guide=e.target.checked;renderTools();drawStage();};
+ P.querySelector('#qClr').onclick=()=>stConfirm('Xóa toàn bộ nét vẽ trên lớp “'+esc(cur.name)+'”? (Có thể hoàn tác)',()=>paintOp(cx=>{cx.clearRect(0,0,ST.D.canvasSize,ST.D.canvasSize);}),'Xóa',true);
+ P.querySelector('#qAdv').onclick=()=>{ST.drawAdv=true;renderPanel();};
+ const up=P.querySelector('#qUp');if(up)up.onclick=()=>stConfirm(`Nâng canvas từ ${N}×${N} lên 256×256? Nét vẽ cũ được phóng theo từng ô (giữ nguyên hình), lịch sử hoàn tác sẽ được làm mới.`,()=>{resizeCanvas(256);ST.brushShape='round';ST.brush=8;renderTools();renderPanel();},'Nâng cấp');
+}
+/* ---------- Màu nhanh ---------- */
+const QSW={skin:['#fbe3d3','#f6d5bf','#eec2a2','#d9a27e','#b97a57','#8d5a3b','#f6e8f0'],hair:['#1d1a2e','#3b2a6e','#5b4636','#c0262d','#f2c230','#f6efd8','#9ad7f5','#3f8a4a','#ff9ec7','#ff7a2e','#dfe9f2'],
+ eye:['#c04bff','#4fa3e8','#ff4d6d','#2ad18a','#ffb02e','#7fd8ff','#8a5a3b','#e84a8a'],cloth:['#ffffff','#1a1026','#5b21b6','#b3202c','#1e3a8a','#16a34a','#f4c55b','#ff8fc0','#36d1e0','#8a90a8']};
+const QROWS=[['Màu da','head.skin','skin'],['Màu tóc','hair.color','hair'],['Màu mắt','EYE.color','eye'],['Áo – màu chính','cloth.top.c1','cloth'],['Áo – màu phụ / viền','cloth.top.c2','cloth'],['Quần / váy','cloth.bottom.c1','cloth'],['Giày','cloth.shoes.color','cloth'],['Lớp nền (đồ bơi một mảnh)','cloth.under.color','cloth']];
+function qSet(p,v){setPath(p,v);if(p==='hair.color')ST.D.bodyParts.hair.hl=shade(v,.4);if(p==='EYE.color'){ST.D.bodyParts.head.eyeL.color2=ST.D.bodyParts.head.eyeR.color2=shade(v,.55);}if(p==='cloth.under.color')ST.D.clothing.under.on=true;}
+const QSTYLE=[
+ ['Áo',()=>ST.D.clothing.top.on?ST.D.clothing.top.style:'none',v=>{const t=ST.D.clothing.top;t.on=v!=='none';if(v!=='none')t.style=v;},[['none','Không (tự vẽ)'],['dress','Đầm'],['blouse','Sơ mi'],['armor','Giáp'],['ninja','Ninja'],['aodai','Áo dài'],['robe','Pháp bào'],['priestess','Tư tế'],['coat','Áo khoác']]],
+ ['Quần / váy',()=>ST.D.clothing.bottom.on?ST.D.clothing.bottom.style:'none',v=>{const t=ST.D.clothing.bottom;t.on=v!=='none';if(v!=='none')t.style=v;},[['none','Không'],['skirt','Váy ngắn'],['longskirt','Váy dài'],['pants','Quần dài'],['shorts','Quần sooc'],['hakama','Hakama']]],
+ ['Áo choàng',()=>ST.D.clothing.outer.on?ST.D.clothing.outer.style:'none',v=>{const t=ST.D.clothing.outer;t.on=v!=='none';if(v!=='none')t.style=v;},[['none','Không'],['cape','Áo choàng'],['longcoat','Măng tô'],['scarf','Khăn quàng']]],
+ ['Giày',()=>ST.D.clothing.shoes.on?ST.D.clothing.shoes.style:'none',v=>{const t=ST.D.clothing.shoes;t.on=v!=='none';if(v!=='none')t.style=v;},[['none','Chân trần'],['boots','Bốt'],['heels','Cao gót'],['sandals','Xăng-đan'],['greaves','Giáp chân']]],
+ ['Tóc sau',()=>ST.D.bodyParts.hair.back.style,v=>{ST.D.bodyParts.hair.back.style=v;},OPT.hairBack],
+ ['Tóc mái',()=>ST.D.bodyParts.hair.bangs.style,v=>{ST.D.bodyParts.hair.bangs.style=v;},OPT.bangs],
+ ['Buộc tóc',()=>ST.D.bodyParts.hair.pony.style,v=>{ST.D.bodyParts.hair.pony.style=v;},OPT.pony],
+ ['Vũ khí',()=>ST.D.accessories.weapon.style,v=>{ST.D.accessories.weapon.style=v;},[['none','Không'],['sword','Kiếm'],['katana','Katana'],['staff','Trượng'],['spear','Thương'],['bow','Cung'],['fan','Quạt'],['book','Sách phép']]],
+];
+function panelColor(P){
+ P.innerHTML=lockWrap(`<p class="st-note">Đổi màu nhanh cho từng phần. Muốn tự vẽ trang phục, chọn “Không (tự vẽ)” rồi qua tab Vẽ.</p>
+ ${QROWS.map(([l,p,sw])=>{const v=normHex(getPath(p))||'#000000';return `<div class="cr-qrow"><span>${l}</span><input type="color" data-qp="${p}" value="${v}" aria-label="${l}"><div class="st-swatches">${QSW[sw].map(c=>`<button class="st-swb" style="background:${c}" data-qp2="${p}" data-qv="${c}" title="${c}"></button>`).join('')}</div></div>`;}).join('')}
+ <div class="st-h">Kiểu có sẵn (tùy chọn)</div>
+ ${QSTYLE.map(([l,g],i)=>{const cur=g();return `<div class="st-f"><span>${l}</span><div class="st-row wrap">${QSTYLE[i][3].map(([k,n])=>`<button class="st-chip sm ${cur===k?'on':''}" data-qs2="${i}" data-qv="${k}">${n}</button>`).join('')}</div></div>`;}).join('')}`);
+ P.querySelectorAll('[data-qp]').forEach(el=>el.addEventListener('input',()=>{if(ST._mute)return;const p=el.dataset.qp,v=el.value;edit(()=>qSet(p,v),'qc:'+p,{tl:false});}));
+ P.querySelectorAll('[data-qp2]').forEach(b=>b.onclick=()=>{const p=b.dataset.qp2,v=b.dataset.qv;edit(()=>qSet(p,v),null,{panel:true});});
+ P.querySelectorAll('[data-qs2]').forEach(b=>b.onclick=()=>{const s=QSTYLE[+b.dataset.qs2],v=b.dataset.qv;edit(()=>s[2](v),null,{panel:true});});
+}
+
+/* ---------- mặt nạ viền nhân vật ---------- */
+function silMask(){
+ const N=ST.D.canvasSize,l=curLayer();
+ const parts=ST.clipMode==='part'&&!ST.drawFrame&&l.part&&!['shadow','fx'].includes(l.part)?[l.part]:['accBack','hairBack','body','clothing','face','hairFront','acc'];
+ const key=ST.vecTok+'|'+N+'|'+parts.join(',');if(ST._mask&&ST._maskKey===key)return ST._mask;
+ if(!parts.some(p=>ST.vec[p]))return null;
+ const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.imageSmoothingEnabled=true;
+ parts.forEach(p=>{if(ST.vec[p])x.drawImage(ST.vec[p],0,0,N,N);});
+ ST._mask=c;ST._maskKey=key;return c;
+}
+function clipInto(src,dst){
+ const N=src.width;dst.width!==N&&(dst.width=dst.height=N);const x=dst.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,N,N);x.drawImage(src,0,0);
+ if(ST.clip){const m=silMask();if(m){x.globalCompositeOperation='destination-in';x.drawImage(m,0,0);}}
+ if(ST.sel){x.globalCompositeOperation='destination-in';x.fillStyle='#000';x.fillRect(ST.sel.x,ST.sel.y,ST.sel.w,ST.sel.h);}
+ x.globalCompositeOperation='source-over';return dst;
+}
+function stamp(ctx,x,y,size,erase,color){
+ ctx.save();if(erase)ctx.globalCompositeOperation='destination-out';ctx.fillStyle=erase?'#000':color;
+ if(ST.brushShape==='square'){const o=Math.floor(size/2);ctx.fillRect(Math.floor(x)-o,Math.floor(y)-o,size,size);}
+ else{ctx.beginPath();ctx.arc(x,y,Math.max(.5,size/2),0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+}
+function strokeSeg(ctx,a,b,size,erase,color){const d=Math.hypot(b[0]-a[0],b[1]-a[1]),st=ST.brushShape==='square'?1:Math.max(.35,size/5),n=Math.max(1,Math.ceil(d/st));for(let i=1;i<=n;i++){const t=i/n;stamp(ctx,a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,size,erase,color);}}
+/* ---------- bút / tẩy / tô vùng mới ---------- */
+const _toolDown=toolDown;
+toolDown=function(e){
+ const t=ST.tool;
+ if(t==='pencil'||t==='eraser')return brushStroke(e,t==='eraser');
+ if(t==='fill')return fillTap(e);
+ return _toolDown(e);
+};
+function brushStroke(e,erase){
+ if(!canEdit())return null;const tg=paintTarget();if(!tg)return null;
+ const N=ST.D.canvasSize,ctx=tg.c.getContext('2d'),before=ctx.getImageData(0,0,N,N),size=ST.brush,col=ST.color;
+ const pos=ev=>ST.brushShape==='square'?toPx(ev):toPxF(ev);
+ let lp=pos(e);
+ if(erase){
+  if(ST.sel){ctx.save();ctx.beginPath();ctx.rect(ST.sel.x,ST.sel.y,ST.sel.w,ST.sel.h);ctx.clip();}
+  stamp(ctx,lp[0],lp[1],size,true);if(ST.sel)ctx.restore();drawStage();
+  return{move:(p,ev)=>{const q=ev?pos(ev):p;if(ST.sel){ctx.save();ctx.beginPath();ctx.rect(ST.sel.x,ST.sel.y,ST.sel.w,ST.sel.h);ctx.clip();}strokeSeg(ctx,lp,q,size,true);if(ST.sel)ctx.restore();lp=q;drawStage();},
+   up:()=>{pushPaint(tg.uid,before,ctx.getImageData(0,0,N,N));renderTL();if(ST.tab==='layers')renderPanel();drawStage();},
+   abort:()=>{ctx.putImageData(before,0,0);drawStage();}};
+ }
+ const tmp=document.createElement('canvas');tmp.width=tmp.height=N;const tx=tmp.getContext('2d');
+ const live=ST._liveC||(ST._liveC=document.createElement('canvas'));
+ const frameMode=ST.drawFrame;
+ const show=()=>{clipInto(tmp,live);if(frameMode){ST.shape=live;}else{ST.live=live;ST.liveUid=tg.uid;}drawStage();};
+ stamp(tx,lp[0],lp[1],size,false,col);show();
+ const end=()=>{ST.live=null;ST.liveUid=null;ST.shape=null;};
+ return{move:(p,ev)=>{const q=ev?pos(ev):p;strokeSeg(tx,lp,q,size,false,col);lp=q;show();},
+  up:()=>{clipInto(tmp,live);ctx.drawImage(live,0,0);end();pushPaint(tg.uid,before,ctx.getImageData(0,0,N,N));renderTL();if(ST.tab==='layers')renderPanel();drawStage();},
+  abort:()=>{end();drawStage();}};
+}
+function fillTap(e){
+ const N=ST.D.canvasSize,[px,py]=toPx(e);if(px<0||py<0||px>=N||py>=N)return null;
+ if(!canEdit())return null;const tg=paintTarget();if(!tg)return null;
+ const ctx=tg.c.getContext('2d'),before=ctx.getImageData(0,0,N,N);
+ if(smartFill(ctx,px,py)===false)return null;
+ pushPaint(tg.uid,before,ctx.getImageData(0,0,N,N));renderTL();if(ST.tab==='layers')renderPanel();drawStage();return null;
+}
+function smartFill(ctx,sx,sy){
+ const N=ST.D.canvasSize,NN=N*N,region=new Uint8Array(NN);let alpha=null;
+ const flood=(ok)=>{const st=[sy*N+sx];region[sy*N+sx]=1;while(st.length){const k=st.pop(),x=k%N,y=(k-x)/N;
+   if(x>0)tryP(k,k-1);if(x<N-1)tryP(k,k+1);if(y>0)tryP(k,k-N);if(y<N-1)tryP(k,k+N);}
+  function tryP(a,b){if(region[b])return;if(ok(a,b)){region[b]=1;st.push(b);}}};
+ if(ST.fillBy==='part'){
+  const order=['acc','hairFront','face','clothing','body','hairBack','accBack'];let pd=null,name='';
+  const c=document.createElement('canvas');c.width=c.height=N;const cx=c.getContext('2d');
+  for(const p of order){const im=ST.vec[p];if(!im)continue;cx.clearRect(0,0,N,N);cx.drawImage(im,0,0,N,N);const d=cx.getImageData(0,0,N,N).data;if(d[(sy*N+sx)*4+3]>60){pd=d;name=p;break;}}
+  if(!pd){stToast('Chạm vào bên trong nhân vật để tô cả bộ phận');return false;}
+  flood((a,b)=>pd[b*4+3]>12);
+  alpha=new Uint8ClampedArray(NN);for(let k=0;k<NN;k++)if(region[k])alpha[k]=pd[k*4+3];
+  stToast('Đã tô cả bộ phận: '+(PARTN[name]||name));
+ }else{
+  const R=(ST.fillMode==='layer'?ctx:compositeN().getContext('2d')).getImageData(0,0,N,N).data,s0=(sy*N+sx)*4;
+  const diff=(i,j)=>Math.abs(R[i]-R[j])+Math.abs(R[i+1]-R[j+1])+Math.abs(R[i+2]-R[j+2])+Math.abs(R[i+3]-R[j+3])*1.5;
+  flood((a,b)=>diff(a*4,b*4)<=34&&diff(s0,b*4)<=190);
+  const r=N>=192?2:1;
+  for(let pass=0;pass<r;pass++){const add=[];for(let k=0;k<NN;k++){if(region[k])continue;const x=k%N;if((x>0&&region[k-1]===1)||(x<N-1&&region[k+1]===1)||(k>=N&&region[k-N]===1)||(k<NN-N&&region[k+N]===1))add.push(k);}add.forEach(k=>region[k]=2);for(const k of add)region[k]=1;}
+ }
+ const mask=ST.clip?silMask():null,M=mask?mask.getContext('2d').getImageData(0,0,N,N).data:null;
+ const [cr,cg,cb]=hex2rgb(ST.color),img=new ImageData(N,N),d=img.data;let n=0;
+ for(let k=0;k<NN;k++){if(!region[k])continue;if(ST.sel){const x=k%N,y=(k-x)/N;if(x<ST.sel.x||y<ST.sel.y||x>=ST.sel.x+ST.sel.w||y>=ST.sel.y+ST.sel.h)continue;}
+  let a=alpha?alpha[k]:255;if(M)a=a*M[k*4+3]/255;if(a<2)continue;const i=k*4;d[i]=cr;d[i+1]=cg;d[i+2]=cb;d[i+3]=a;n++;}
+ if(!n){stToast('Không có vùng nào để tô ở đây');return false;}
+ const t=document.createElement('canvas');t.width=t.height=N;t.getContext('2d').putImageData(img,0,0);ctx.drawImage(t,0,0);return true;
+}
+
+/* ---------- khung hướng dẫn tỷ lệ trên canvas ---------- */
+const _drawStage=drawStage;
+drawStage=function(){
+ _drawStage();
+ if(!ST||!ST.guide||!ST.cv||!ST.cx)return;
+ const x=ST.cx,dpr=Math.min(2,window.devicePixelRatio||1),N=ST.D.canvasSize,k=N/344,M=bodyModel(ST.D.bodyParts.body),sc=ST.z*k;
+ x.save();x.setTransform(new DOMMatrix([dpr,0,0,dpr,0,0]).multiply(viewMatrix()).scale(k).translate(72,24));
+ const lw=1/sc;x.lineWidth=lw;x.font=`700 ${11/sc}px sans-serif`;x.textBaseline='middle';
+ x.strokeStyle='rgba(255,70,100,.9)';x.beginPath();x.moveTo(100,M.y0-6);x.lineTo(100,M.foot+4);x.stroke();
+ for(let i=0;i<=M.heads+1e-6;i+=0.5){const y=M.y0+i*M.u,full=Math.abs(i-Math.round(i))<1e-6;
+  x.strokeStyle=full?'rgba(120,200,255,.75)':'rgba(120,200,255,.3)';x.setLineDash(full?[]:[3/sc,3/sc]);
+  x.beginPath();x.moveTo(52,y);x.lineTo(148,y);x.stroke();
+  if(full&&i>0){x.fillStyle='rgba(160,220,255,.95)';x.textAlign='right';x.fillText(String(i),50,y-M.u/2);}}
+ x.setLineDash([]);
+ const marks=[[M.shY,'Vai'],[M.bY,'Ngực'],[M.wY,'Eo'],[M.hY,'Hông'],[M.crY,'Giữa thân'],[M.kY,'Gối'],[M.aY,'Cổ chân']];
+ x.fillStyle='rgba(255,214,107,.95)';x.textAlign='left';marks.forEach(([y,t])=>{x.beginPath();x.arc(150,y,1.6/sc*2,0,Math.PI*2);x.fill();x.fillText(t,154,y);});
+ x.restore();
+};
+/* ---------- zoom khuôn mặt theo khung mới ---------- */
+faceView=function(){const r=ST.cv.parentElement.getBoundingClientRect(),N=ST.D.canvasSize,k=N/344,M=bodyModel(ST.D.bodyParts.body),cx=(100+72)*k,cy=(M.chinY-.5*M.u+24)*k;ST.z=Math.min(r.width,r.height)*.9/(1.5*M.u*k);ST.ox=r.width/2-cx*ST.z;ST.oy=r.height/2-cy*ST.z;drawStage();};
+
+/* ---------- khung trống (mannequin) & chọn cách tạo ---------- */
+function mannequinParams(){
+ const P=defaultParams(),C=P.cloth;
+ C.top.on=false;C.bottom.on=false;C.outer.on=false;C.gloves.on=false;C.shoes.on=false;C.under.on=true;C.under.color='#d9d6e6';
+ P.hair.color='#5b4636';P.hair.hl=shade('#5b4636',.4);P.hair.back.style='bob';P.hair.bangs.style='blunt';P.hair.sides.style='short';P.hair.pony.style='none';P.hair.bun.style='none';
+ for(const k in P.acc)if(P.acc[k].style!==undefined)P.acc[k].style='none';
+ P.fx.aura='none';P.fx.sparkle=false;P.head.expression='neutral';P.head.mouth='closed';
+ return P;
+}
+function newCharChooser(){
+ modal(`<h3 class="ttl gold-t">Tạo nhân vật mới</h3>
+ <div class="col">
+ <button class="btn wide cr-pick" id="ncBlank"><b>Khung trống để tự vẽ</b><small>Dáng chuẩn 7,5 đầu theo khung hướng dẫn, chỉ có lớp nền một mảnh. Tự vẽ tóc, trang phục, phụ kiện.</small></button>
+ <button class="btn pu wide cr-pick" id="ncFull"><b>Mẫu có sẵn trang phục</b><small>Bắt đầu từ nhân vật mặc định rồi đổi màu, vẽ thêm.</small></button>
+ <button class="btn gr wide" id="ncX">Hủy</button></div>`);
+ $('#ncX').onclick=closeModal;
+ $('#ncBlank').onclick=()=>{closeModal();NEXT_GUIDE=true;studioOpen(null,{base:{P:mannequinParams(),info:{name:'Nữ Hiệp Tự Vẽ'}}});};
+ $('#ncFull').onclick=()=>{closeModal();studioOpen(null);};
+}
+const _scrAdmin=SCREENS.admin;
+SCREENS.admin=(sc,a)=>{_scrAdmin(sc,a);const b=sc.querySelector('#adNew');if(b)b.onclick=newCharChooser;};
+/* đồng bộ ô màu an toàn cho cả bảng vẽ đơn giản & nâng cao */
+syncColorFields=function(){const P=$('#stPanel');if(!P)return;const set=(s,f)=>{const e=P.querySelector(s);if(e)f(e);};const[r,g,b]=hex2rgb(ST.color);
+ set('#dHex',e=>e.value=ST.color);set('#dR',e=>e.value=r);set('#dG',e=>e.value=g);set('#dB',e=>e.value=b);set('#dCol',e=>e.value=ST.color);set('#dCur',e=>e.style.background=ST.color);};
 
 boot();
 </script>
