@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Đại Chiến Nữ Hiệp 2.3 – Anime Action RPG</title>
+<title>Đại Chiến Nữ Hiệp 2.5 – Anime Action RPG</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--gold:#f4c55b;--gold2:#b8832a;--pur:#7c3aed;--red:#e0344f;--cy:#36d1e0;--bg:#0b0716;--panel:rgba(28,18,52,.86);--line:rgba(244,197,91,.35);--txt:#f3eaff;--mut:#b7a6d8}
@@ -550,7 +550,7 @@ body.st-on #app{visibility:hidden}
 <script>
 "use strict";
 /* ================= HẰNG SỐ & DỮ LIỆU ================= */
-const SAVE_KEY='dcnh_save',OLD_KEY='daichien_nuhiep_v1',BACKUP_KEY='dcnh_backup',SAVE_VERSION=2,GAME_VER='2.2.0';
+const SAVE_KEY='dcnh_save',OLD_KEY='daichien_nuhiep_v1',BACKUP_KEY='dcnh_backup',SAVE_VERSION=2,GAME_VER='2.5.0';
 const EL={
  fire:{n:'Hỏa',c:'#ff6a3d',c2:'#7a1020',g:'#ffb36b',st:'burn'},
  ice:{n:'Băng',c:'#7fd8ff',c2:'#123a7a',g:'#e0f7ff',st:'chill'},
@@ -5528,6 +5528,47 @@ SCREENS.admin=(sc,a)=>{_scrAdmin(sc,a);const b=sc.querySelector('#adNew');if(b)b
 syncColorFields=function(){const P=$('#stPanel');if(!P)return;const set=(s,f)=>{const e=P.querySelector(s);if(e)f(e);};const[r,g,b]=hex2rgb(ST.color);
  set('#dHex',e=>e.value=ST.color);set('#dR',e=>e.value=r);set('#dG',e=>e.value=g);set('#dB',e=>e.value=b);set('#dCol',e=>e.value=ST.color);set('#dCur',e=>e.style.background=ST.color);};
 
+/* ===== 2.5 – Admin: chỉnh Vàng & Ngọc ===== */
+(function(){
+ const MAXV=999999999;
+ const ECO=[['gold','Vàng','coin',[1000,10000,100000]],['gems','Ngọc','gem',[100,1000,10000]]];
+ const _scr=SCREENS.admin;
+ SCREENS.admin=(sc,a)=>{
+  _scr(sc,a);
+  if(!isAdmin())return;
+  const host=sc.querySelector('.panel');if(!host)return;
+  const lock=cfgGet().lock,dis=lock?'disabled':'';
+  host.insertAdjacentHTML('afterend',`<div class="panel" id="ecoBox" style="margin-top:10px;border-color:#f4c55b88">
+   <b class="ttl gold-t" style="font-size:18px">Chỉnh Vàng & Ngọc</b>
+   <p class="sm mut" style="margin:4px 0 8px">Thay đổi được lưu ngay vào dữ liệu người chơi.${lock?' <b style="color:#ffd66b">Đang khóa chỉnh sửa.</b>':''}</p>
+   ${ECO.map(([k,n,i,q])=>`<div style="padding:8px 0;border-top:1px solid #ffffff14">
+    <div class="row sb"><span class="row" style="gap:6px">${ic(i).replace('<svg','<svg style="width:22px;height:22px"')}<b>${n}</b></span><b id="eco_v_${k}" style="color:#ffd66b">${fmt(S[k]||0)}</b></div>
+    <input type="number" id="eco_i_${k}" min="0" max="${MAXV}" step="1" inputmode="numeric" placeholder="Nhập số ${n.toLowerCase()}" aria-label="Số ${n}" ${dis}
+     style="width:100%;margin-top:6px;padding:9px;border-radius:10px;border:1px solid var(--line);background:#0008;color:#fff">
+    <div class="g3" style="margin-top:6px"><button class="btn sm" data-eco="${k}|add" ${dis}>+ Cộng</button><button class="btn sm rd" data-eco="${k}|sub" ${dis}>− Trừ</button><button class="btn sm pu" data-eco="${k}|set" ${dis}>= Đặt</button></div>
+    <div class="row wrap" style="gap:5px;margin-top:6px">${q.map(v=>`<button class="btn sm gr" data-ecoq="${k}|${v}" ${dis}>+${fmt(v)}</button>`).join('')}<button class="btn sm gr" data-ecoq="${k}|0" ${dis}>Về 0</button></div>
+   </div>`).join('')}
+   <p class="sm mut" id="ecoLog" aria-live="polite" style="margin-top:6px"></p></div>`);
+  const box=sc.querySelector('#ecoBox');
+  const apply=(k,mode,v)=>{
+   if(cfgGet().lock){toast('Đang khóa chỉnh sửa');return;}
+   v=Math.floor(Number(v));
+   if(!Number.isFinite(v)||v<0){toast('Hãy nhập số nguyên từ 0 trở lên');return;}
+   const n=ECO.find(e=>e[0]===k)[1],old=Math.max(0,Math.floor(+S[k]||0));
+   const nv=clamp(mode==='add'?old+v:mode==='sub'?old-v:v,0,MAXV);
+   const go=()=>{S[k]=nv;saveNow();topBar();
+    box.querySelector('#eco_v_'+k).textContent=fmt(nv);
+    const msg=`${n}: ${fmt(old)} → ${fmt(nv)}`;box.querySelector('#ecoLog').textContent=msg;toast(msg);sfx('coin');};
+   if(mode==='set')confirmBox(`Đặt ${n} từ <b>${fmt(old)}</b> thành <b>${fmt(nv)}</b>?`,go,'Đặt');else go();
+  };
+  box.querySelectorAll('[data-eco]').forEach(b=>b.onclick=()=>{
+   const[k,m]=b.dataset.eco.split('|'),inp=box.querySelector('#eco_i_'+k);
+   if(inp.value.trim()===''){toast('Nhập số lượng trước');inp.focus();return;}
+   apply(k,m,inp.value);});
+  box.querySelectorAll('[data-ecoq]').forEach(b=>b.onclick=()=>{
+   const[k,v]=b.dataset.ecoq.split('|');apply(k,+v===0?'set':'add',+v);});
+ };
+})();
 boot();
 </script>
 </body>
