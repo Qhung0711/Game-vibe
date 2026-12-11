@@ -1694,16 +1694,17 @@ function applyCostume(P,cos){
    nền kín đáo (underlayer) – không có nội dung khỏa thân.
    Hệ tọa độ giữ nguyên: khung 200x344 (x 0..200, y -24..320).
 ===================================================================== */
-const RENDER_VER=2;
+const RENDER_VER=3;
 const BODY_PRESETS={
- slim:{n:'Slim – Thanh mảnh',v:{heads:7.5,height:1,headRatio:1,neck:1.02,shoulder:.95,bust:.86,waist:.9,hips:.92,thigh:.9,legs:1.03,arms:.98}},
- elegant:{n:'Elegant – Thanh lịch',v:{heads:7.5,height:1.02,headRatio:.98,neck:1.06,shoulder:.97,bust:1,waist:.87,hips:1,thigh:.95,legs:1.05,arms:1}},
- athletic:{n:'Athletic – Khỏe khoắn',v:{heads:7.3,height:1.01,headRatio:1,neck:1,shoulder:1.07,bust:.96,waist:.95,hips:.98,thigh:1.06,legs:1.01,arms:1.03}},
- curvy:{n:'Curvy – Đường cong nổi bật',v:{heads:7.2,height:1,headRatio:1,neck:1,shoulder:1,bust:1.22,waist:.84,hips:1.16,thigh:1.08,legs:1,arms:1}},
- mature:{n:'Mature – Trưởng thành, đầy đặn',v:{heads:7.2,height:1.01,headRatio:.98,neck:1.02,shoulder:1.02,bust:1.18,waist:.92,hips:1.12,thigh:1.06,legs:1.01,arms:1}},
- goddess:{n:'Goddess – Tỷ lệ fantasy',v:{heads:8,height:1.05,headRatio:.95,neck:1.07,shoulder:1,bust:1.16,waist:.82,hips:1.1,thigh:1,legs:1.08,arms:1.02}},
+ reference:{n:'Chuẩn khung – đúng hình hướng dẫn',v:{heads:6.7,height:1,headRatio:1,neck:1,shoulder:1,bust:1,waist:1,hips:1,thigh:1,legs:1,arms:1}},
+ slim:{n:'Slim – Thanh mảnh',v:{heads:6.8,height:1,headRatio:1,neck:1.02,shoulder:.96,bust:.9,waist:.95,hips:.93,thigh:.93,legs:1.01,arms:.98}},
+ elegant:{n:'Elegant – Thanh lịch',v:{heads:7,height:1.02,headRatio:.98,neck:1.05,shoulder:.98,bust:1.05,waist:.93,hips:1.02,thigh:.97,legs:1.03,arms:1}},
+ athletic:{n:'Athletic – Khỏe khoắn',v:{heads:6.8,height:1.01,headRatio:1,neck:1,shoulder:1.07,bust:1,waist:1.02,hips:1,thigh:1.07,legs:1,arms:1.02}},
+ curvy:{n:'Curvy – Đường cong nổi bật',v:{heads:6.7,height:1,headRatio:1,neck:1,shoulder:1,bust:1.25,waist:.9,hips:1.12,thigh:1.06,legs:1,arms:1}},
+ mature:{n:'Mature – Trưởng thành, đầy đặn',v:{heads:6.9,height:1.01,headRatio:.98,neck:1.02,shoulder:1.02,bust:1.2,waist:.96,hips:1.1,thigh:1.05,legs:1.01,arms:1}},
+ goddess:{n:'Goddess – Tỷ lệ fantasy',v:{heads:7.4,height:1.04,headRatio:.96,neck:1.06,shoulder:1,bust:1.15,waist:.88,hips:1.08,thigh:1,legs:1.06,arms:1.02}},
 };
-const BODY_LIM={heads:[6.5,8],height:[.92,1.08],headRatio:[.85,1.1],neck:[.85,1.2],shoulder:[.85,1.15],bust:[.75,1.3],waist:[.78,1.15],hips:[.85,1.3],thigh:[.85,1.2],legs:[.9,1.1],arms:[.9,1.1],hands:[.8,1.3],feet:[.8,1.25]};
+const BODY_LIM={heads:[6.2,8],height:[.92,1.08],headRatio:[.85,1.1],neck:[.85,1.2],shoulder:[.85,1.15],bust:[.75,1.3],waist:[.78,1.15],hips:[.85,1.3],thigh:[.85,1.2],legs:[.9,1.1],arms:[.9,1.1],hands:[.8,1.3],feet:[.8,1.25]};
 const FACE_LIM={faceW:[.88,1.12],faceL:[.9,1.12],chin:[.7,1.3],cheek:[.88,1.12],cheekbone:[0,1],shade:[0,1],hlFace:[0,1],blush:[0,.8]};
 const POSES=[['stand','Đứng'],['battle','Chiến đấu'],['victory','Chiến thắng'],['elegant','Thanh lịch']];
 Object.assign(OPT,{
@@ -1737,7 +1738,7 @@ function defaultParams(){
   hair:{color:'#3b2a6e',hl:'#a58ce0',
    back:{style:'long',len:1,w:1,x:0,y:0},bangs:{style:'side',s:1,x:0,y:0},sides:{style:'long',len:1},
    pony:{style:'none',len:1,s:1,x:0,y:0},bun:{style:'none',s:1,x:0,y:0}},
-  body:Object.assign({preset:'elegant',build:'normal',torso:1,hands:1,feet:1,pose:'stand'},BODY_PRESETS.elegant.v),
+  body:Object.assign({preset:'reference',build:'normal',torso:1,hands:1,feet:1,pose:'stand'},BODY_PRESETS.reference.v),
   cloth:{under:{on:true,color:'#2a2440'},
    top:{on:true,style:'dress',c1:'#5b21b6',c2:'#f4c55b',s:1,x:0,y:0},
    bottom:{on:false,style:'skirt',c1:'#3b1a6e',c2:'#f4c55b',len:1,x:0,y:0},
@@ -1750,10 +1751,10 @@ function defaultParams(){
   fx:{aura:'soft',sparkle:true},
  };
 }
-const ROLE_PRESET={tank:'athletic',warrior:'athletic',assassin:'slim',mage:'elegant',support:'mature',controller:'curvy'};
+const ROLE_PRESET={tank:'athletic',warrior:'reference',assassin:'slim',mage:'reference',support:'elegant',controller:'reference'};
 function presetFor(c){
- if(!c)return 'elegant';if(BM[c.id])return 'goddess';if(c.r==='UR')return 'goddess';
- const alt={warrior:'elegant',assassin:'curvy',mage:'curvy',support:'elegant',controller:'mature',tank:'mature'};
+ if(!c)return 'reference';if(BM[c.id])return 'elegant';if(c.r==='UR')return 'elegant';
+ const alt={warrior:'elegant',assassin:'reference',mage:'elegant',support:'mature',controller:'curvy',tank:'reference'};
  const r=seeded('pre'+c.id)();return r<.6?ROLE_PRESET[c.role]:alt[c.role];
 }
 function lkToParams(L,el,c){
@@ -1802,56 +1803,83 @@ function crPath(pts,closed,t=.5){
 const mirPts=pts=>pts.map(([x,y])=>[200-x,y]);
 const rad=d=>d*Math.PI/180;
 /* ---------- MÔ HÌNH CƠ THỂ ---------- */
+/* =====================================================================
+   KHUNG CHUẨN 2.4 – đo trực tiếp từ hình hướng dẫn (6,7 đầu, dáng thon tự nhiên).
+   Tọa độ dọc: tỉ lệ f tính từ cằm (0) tới lòng bàn chân (1).
+   Bề ngang: đơn vị ub = (chiều dài thân dưới cằm)/5,71 (≈ 1 "đầu" của khung).
+===================================================================== */
+const REF_TORSO=[ // [f, nửa bề ngang (ub)] – nửa trái thân, từ cổ xuống hông
+ [.008,null],[.03,.30],[.048,.50],[.067,'sw'],[.09,'sw2'],[.149,'ap'],[.167,'bw'],[.193,'uw'],[.219,'ww'],
+ [.25,'h1'],[.28,'h2'],[.31,'h3'],[.34,'h4'],[.37,'h5'],[.393,'hw']];
+const REF_LEG=[ // [f, mép ngoài, mép trong] (ub, tính từ trục giữa)
+ [.448,'hw',.03],[.511,.58,.06],[.588,.50,.08],[.655,.39,.06],[.736,.44,.06],[.814,.38,.08],[.879,.30,.11],[.93,.33,.05],[.975,.36,.02],[1,.34,.02]];
 function bodyModel(B){
  const g=k=>clamp(+B[k]||1,...BODY_LIM[k]);
  const h=g('height'),bu=g('bust'),wa=g('waist'),hi=g('hips'),th=g('thigh'),sh=g('shoulder'),nk=g('neck'),lg=g('legs');
- const heads=clamp(+B.heads||7.5,...BODY_LIM.heads);
- /* Khung hướng dẫn: chia chiều cao theo "đầu" – cằm 1, ngực 2, eo ~2.75, đáy hông 3.75 (giữa người), gối ~5.5, cổ chân ~7.1 (với 7,5 đầu) */
- const foot=316,total=Math.min(326,304*h),y0=foot-total,u=total/heads,chinY=y0+u,q=u/43;
- const f=(foot-chinY)/6.5,Y=v=>chinY+v*f;
- const M={h,bu,wa,hi,th,lg,heads,u,q,y0,chinY,foot,
-  nw:(0.14*(2-nk)+0.02)*u,neckTop:chinY-0.1*u,neckY:Y(.34),
-  sw:0.62*u*sh,shY:Y(.44),
-  bw:(0.47+0.09*bu)*u,bY:Y(1.0),br:(0.15+0.075*bu)*u,
-  uw:(0.43+0.035*bu)*u,uY:Y(1.24),
-  ww:0.34*u*wa,wY:Y(1.74),
-  hw:(0.56*hi+0.03)*u,hY:Y(2.3),
-  crY:Y(2.75-(lg-1)*2.2)};
- M.aY=Y(6.08);M.footY=foot-1;
- M.kY=M.crY+(M.aY-M.crY)*0.53;M.calfY=M.kY+(M.aY-M.kY)*.36;
- M.kx=100-M.hw*.44-.6*q;M.ax=M.kx+1.2*q;
+ const heads=clamp(+B.heads||6.7,...BODY_LIM.heads);
+ const foot=316,total=Math.min(326,304*h),y0=foot-total,u=total/heads,chinY=y0+u,Lb=foot-chinY,ub=Lb/5.71,q=ub/31;
+ const crF=clamp(.412-(lg-1)*.9,.3,.5);
+ const F=f=>f<=.412?f*crF/.412:crF+(f-.412)*(1-crF)/.588;
+ const Y=f=>chinY+F(f)*Lb;
+ const M={h,bu,wa,hi,th,lg,heads,u,ub,q,y0,chinY,foot,Lb,F,Y,
+  nw:.16*ub*(2-nk),neckTop:chinY-.12*u,neckY:Y(.035),
+  sw:.62*ub*sh,shY:Y(.067),
+  bw:(.42+(bu-1)*.28)*ub,bY:Y(.17),br:(.15+(bu-1)*.22)*ub,
+  uw:(.40+(bu-1)*.06)*ub,uY:Y(.196),
+  ww:.38*ub*wa,wY:Y(.219),
+  hw:.62*ub*hi,hY:Y(.393),
+  crY:Y(.412),kY:Y(.655),calfY:Y(.736),aY:Y(.879),footY:foot-1};
+ M.kx=100-.225*ub;M.ax=100-.205*ub;
  M.neckH=M.neckY-M.neckTop;
  return M;
 }
-function torsoPts(M){
- return [[100-M.nw,M.neckTop+4],[100-M.nw-.4,M.neckY-2],[100-M.sw*.62,M.shY-4],[100-M.sw,M.shY+1.5],[100-M.sw+1.2,M.shY+10],
-  [100-M.bw,M.bY-2],[100-M.bw+.6,M.bY+4],[100-M.uw,M.uY],[100-M.ww-.6,M.wY-4],[100-M.ww,M.wY+2],[100-M.hw*.88,M.wY+15],[100-M.hw,M.hY],[100-M.hw+1.4,M.hY+9],[100-M.hw*.55,M.crY-1],[100,M.crY+2.5]];
+function torsoW(M,key){
+ const ub=M.ub,w=M.ww,hw=M.hw,c={h1:.125,h2:.375,h3:.625,h4:.83,h5:.96};
+ if(key==='sw')return M.sw;if(key==='sw2')return M.sw*.985;if(key==='ap')return Math.max(M.bw*.98,.45*ub*(M.sw/(.62*ub)));
+ if(key==='bw')return M.bw;if(key==='uw')return M.uw;if(key==='ww')return w;if(key==='hw')return hw;
+ if(c[key]!==undefined)return w+(hw-w)*c[key];return key*ub;
 }
-function torsoPath(M){const L=torsoPts(M);return crPath([...L,...mirPts(L).reverse().slice(1,-1)],true,.55);}
+function torsoPts(M){
+ const pts=[[100-M.nw,M.neckTop+.06*M.ub]];
+ for(const[f,k]of REF_TORSO){if(k===null){pts.push([100-M.nw*1.02,M.Y(f)]);continue;}pts.push([100-torsoW(M,k),M.Y(f)]);}
+ pts.push([100-M.hw*.96,M.Y(.405)],[100-M.hw*.62,M.crY-.02*M.ub],[100,M.crY+.05*M.ub]);
+ return pts;
+}
+function torsoPath(M){const L=torsoPts(M);return crPath([...L,...mirPts(L).reverse().slice(1,-1)],true,.5);}
 function legPts(M,side){
- const kx=M.kx,ax=M.ax,t=M.th;
- const pts=[[100-M.hw+1,M.hY+2],[100-M.hw*.97,M.hY+18],[kx-8.6*t,M.kY-10],[kx-7.4*t,M.kY+1],[kx-8.2*t,M.calfY],[ax-4.2,M.aY-6],[ax-4.4,M.aY+2],[ax-4.8,M.footY],
-  [ax+4.6,M.footY],[ax+3.6,M.aY],[ax+3.8,M.aY-8],[kx+5.4*t,M.calfY-6],[kx+5,M.kY+2],[kx+5.6*t,M.kY-12],[100-2.2*t,M.hY+24],[100-.4,M.crY+1],[100-.4,M.hY]];
- if(M.q!==1){const q=M.q;for(const p of pts){if(p[0]!==100-.4)p[0]=100+(p[0]-100)*(.55+.45*q);}}
+ const ub=M.ub,t=M.th,out=[],inn=[];
+ const dh=M.hw-.62*ub;
+ for(const[f,o,i]of REF_LEG){let ow=o==='hw'?M.hw:o*ub+dh*Math.max(0,1-(f-.448)/.14);
+  if(f<.63)ow=i*ub+(ow-i*ub)*t;
+  out.push([100-ow,M.Y(f)]);inn.push([100-i*ub,M.Y(f)]);}
+ const last=out.length-1;
+ const pts=[[100-M.hw*.99,M.Y(.40)],...out.slice(0,last),[100-.34*ub,M.footY],[100-.02*ub,M.footY],...inn.slice(1,last).reverse(),[100-.04*ub,M.crY+.04*ub],[100-.4*ub,M.hY]];
  return side==='l'?pts:mirPts(pts);
 }
-const legPath=(M,s)=>crPath(legPts(M,s),true,.5);
-/* ---------- tư thế & cánh tay ---------- */
-const POSE_DEF={stand:{l:[13,-7],r:[13,-7]},battle:{l:[38,-95],r:[-28,-35]},victory:{l:[40,-118],r:[165,-12]},elegant:{l:[10,-58],r:[10,-6]}};
+const legPath=(M,s)=>crPath(legPts(M,s),true,.45);
+/* đồ bơi một mảnh (lớp nền) như hình hướng dẫn: cổ khoét tròn, 2 quai vai, đáy chữ V theo đường chân */
+function leotardPath(M){
+ const ub=M.ub,top=M.neckY-.02*ub,ap=M.Y(.15);
+ const L=[[100-.22*ub,top],[100-.42*ub,top+.03*ub],[100-.5*ub,M.Y(.1)],[100-.55*ub,ap]];
+ const R=mirPts(L);
+ return `M${f1(L[0][0])},${f1(L[0][1])} L${f1(L[1][0])},${f1(L[1][1])} Q${f1(L[2][0])},${f1(L[2][1])} ${f1(L[3][0])},${f1(L[3][1])} L20,${f1(ap)} L20,${f1(M.crY+30)} L180,${f1(M.crY+30)} L180,${f1(ap)} L${f1(R[3][0])},${f1(R[3][1])} Q${f1(R[2][0])},${f1(R[2][1])} ${f1(R[1][0])},${f1(R[1][1])} L${f1(R[0][0])},${f1(R[0][1])} Q100,${f1(M.Y(.12))} ${f1(L[0][0])},${f1(L[0][1])}Z`;
+}
+/* ---------- tư thế & cánh tay (khung chuẩn: tay buông, cẳng tay hơi mở) ---------- */
+const POSE_DEF={stand:{l:[12,5],r:[12,5]},battle:{l:[38,-95],r:[-28,-35]},victory:{l:[40,-118],r:[165,-12]},elegant:{l:[9,-55],r:[10,4]}};
 function armModel(M,B,side,pose){
- const s=side==='l'?-1:1,ar=clamp(+B.arms||1,...BODY_LIM.arms);
+ const s=side==='l'?-1:1,ar=clamp(+B.arms||1,...BODY_LIM.arms),ub=M.ub;
  const pd=(POSE_DEF[pose]||POSE_DEF.stand)[side];
- const q=M.q||1,Sx=100+s*(M.sw-4.5*q),Sy=M.shY+3*q,lu=1.28*(M.u||43)*ar,lf=1.05*(M.u||43)*ar;
+ const Sx=100+s*(M.sw-.09*ub),Sy=M.Y(.087),lu=.915*ub*ar,lf=.85*ub*ar;
  const a1=rad(pd[0]),a2=rad(pd[0]+pd[1]);
  const Ex=Sx+s*Math.sin(a1)*lu,Ey=Sy+Math.cos(a1)*lu,Hx=Ex+s*Math.sin(a2)*lf,Hy=Ey+Math.cos(a2)*lf;
- return{S:[Sx,Sy],E:[Ex,Ey],H:[Hx,Hy],fa:pd[0]+pd[1],ua:pd[0],s,q};
+ return{S:[Sx,Sy],E:[Ex,Ey],H:[Hx,Hy],fa:pd[0]+pd[1],ua:pd[0],s,q:M.q,ub};
 }
 function capsule(a,b,wa,wb){
  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
  return [[a[0]+nx*wa,a[1]+ny*wa],[b[0]+nx*wb,b[1]+ny*wb],[b[0]+dx/L*wb*.6,b[1]+dy/L*wb*.6],[b[0]-nx*wb,b[1]-ny*wb],[a[0]-nx*wa,a[1]-ny*wa],[a[0]-dx/L*wa*.5,a[1]-dy/L*wa*.5]];
 }
 function armPath(A,ext=0,toElbow){
- const q=A.q||1,up=capsule(A.S,A.E,5.8*q+ext,4.2*q+ext),fo=capsule(A.E,A.H,4.2*q+ext,3.2*q+ext);
+ const ub=A.ub||36,up=capsule(A.S,A.E,.135*ub+ext,.1*ub+ext),fo=capsule(A.E,A.H,.1*ub+ext,.075*ub+ext);
  return crPath(up,true,.35)+(toElbow?'':' '+crPath(fo,true,.35));
 }
 function handSVG(A,col,sc,u){
@@ -2147,8 +2175,7 @@ function artParts(P,el,opt={}){
  s+=`<path d="M${f1(100-M.nw-1)},${f1(M.neckY+1)} Q${f1(100-M.sw*.45)},${f1(M.neckY+4)} ${f1(100-M.sw*.7)},${f1(M.neckY+1)} M${f1(100+M.nw+1)},${f1(M.neckY+1)} Q${f1(100+M.sw*.45)},${f1(M.neckY+4)} ${f1(100+M.sw*.7)},${f1(M.neckY+1)}" stroke="${skd}" stroke-width=".8" fill="none"/>`;
  // lớp nền kín đáo – luôn có
  const uc=C.under.on?C.under.color:'#4a4458',ucg=`url(#${u}ug)`;
- s+=band(M,u,M.neckY+5,M.crY+6,ucg,'','tc',`M20,${f1(M.neckY+7)} L${f1(100-M.nw-2)},${f1(M.neckY+6)} Q100,${f1(M.neckY+9)} ${f1(100+M.nw+2)},${f1(M.neckY+6)} L180,${f1(M.neckY+7)}`);
- s+=legsBand(M,u,M.hY-4,M.hY+20,uc,shade(uc,-.2));
+ s+=`<g clip-path="url(#${u}tc)"><path d="${leotardPath(M)}" fill="${ucg}"/><path d="${leotardPath(M)}" fill="none" stroke="${shade(uc,-.45)}" stroke-width="${f1(.025*M.ub)}" opacity=".7"/></g>`;
  s+=formShade(M,u,.9);
  s+=`<g clip-path="url(#${u}tc)"><path d="${torsoPath(M)}" fill="none" stroke="${shade(uc,-.5)}" stroke-width="1.6" opacity=".6"/></g>`;
  parts.body=`<g>${aR('l')}</g>`+s+`<g>${aR('r')}</g>`;
@@ -5243,8 +5270,8 @@ const isAdv=()=>!!cfgGet().adv;
 const SIMPLE_TOOLS=[['pencil','Bút'],['eraser','Tẩy'],['fill','Tô vùng'],['eyedrop','Hút màu'],['pan','Kéo khung']];
 const BRUSHES=[1,2,3,4,6,8,12,16,24,36,48];
 let NEXT_GUIDE=false;
-BF_SEC[0][1].unshift(F('rng','Số đầu (khung tỷ lệ – mặc định 7,5)','body.heads',6.5,8,.1));
-PARTS.body[0][2].splice(1,0,F('rng','Số đầu (khung tỷ lệ)','body.heads',6.5,8,.1));
+BF_SEC[0][1].unshift(F('rng','Số đầu (khung chuẩn = 6,7)','body.heads',6.2,8,.1));
+PARTS.body[0][2].splice(1,0,F('rng','Số đầu (khung chuẩn = 6,7)','body.heads',6.2,8,.1));
 
 /* ---------- khởi tạo trạng thái vẽ ---------- */
 const _buildStudio=buildStudio;
@@ -5302,7 +5329,8 @@ function layerBlendUI(P){
 function panelDrawSimple(P){
  const N=ST.D.canvasSize,c=cfgGet(),L=ST.D.layers,cur=curLayer(),lk=c.lock;
  const chip=(on,attr,txt,extra='')=>`<button class="st-chip sm ${on?'on':''}" ${attr} ${extra}>${txt}</button>`;
- P.innerHTML=`${N<128?`<div class="cr-warn"><b>Canvas ${N}×${N} khá thô</b> – mỗi ô vẽ rất to nên khó tô góc cạnh.<button class="st-btn sm gold" id="qUp" ${lk?'disabled':''}>Nâng lên 256×256 (tô mịn)</button></div>`:''}
+ const refB=ST.D.bodyParts.body.preset!=='reference'?`<div class="cr-warn">Dáng người hiện tại khác khung chuẩn.<button class="st-btn sm gold" id="qRef" ${lk?'disabled':''}>Áp dụng dáng chuẩn khung</button></div>`:'';
+ P.innerHTML=`${refB}${N<128?`<div class="cr-warn"><b>Canvas ${N}×${N} khá thô</b> – mỗi ô vẽ rất to nên khó tô góc cạnh.<button class="st-btn sm gold" id="qUp" ${lk?'disabled':''}>Nâng lên 256×256 (tô mịn)</button></div>`:''}
  <div class="st-h">Đang vẽ lên lớp</div>
  <div class="cr-layers">${[...L].reverse().map(l=>chip(l.id===ST.layerId&&!ST.drawFrame,`data-ql="${l.id}"`,(l.locked?'🔒 ':'')+esc(l.name.replace(/^\d+\s/,'')))).join('')}${chip(false,'id="qNewL"','+ Lớp mới','')}</div>
  <div class="st-h">Công cụ</div>
@@ -5319,7 +5347,7 @@ function panelDrawSimple(P){
  <div class="st-f"><span>Công cụ Tô vùng sẽ tô</span><div class="st-row wrap">${chip(ST.fillBy==='region','data-qf="region"','Vùng cùng màu')}${chip(ST.fillBy==='part','data-qf="part"','Cả bộ phận (áo, tóc, da…)')}</div></div>
  <div class="st-f"><span>Cách hòa màu của lớp này</span><div class="st-row wrap">${BLENDS.slice(0,3).map(([k,n])=>chip((cur.blend||'normal')===k,`data-qb="${k}"`,n,lk?'disabled':'')).join('')}</div>
  <small class="st-note">Mẹo: chọn “Đổi màu, giữ chi tiết” rồi dùng Tô vùng → “Cả bộ phận” để đổi màu áo mà vẫn giữ nếp vải và bóng đổ.</small></div>
- <label class="st-f row"><span>Hiện khung hướng dẫn tỷ lệ (7,5 đầu)</span><input type="checkbox" class="st-chk" id="qGuide" ${ST.guide?'checked':''}></label>
+ <label class="st-f row"><span>Hiện khung hướng dẫn tỷ lệ</span><input type="checkbox" class="st-chk" id="qGuide" ${ST.guide?'checked':''}></label>
  <div class="st-row wrap" style="margin-top:8px"><button class="st-btn sm red" id="qClr" ${lk?'disabled':''}>Xóa nét vẽ lớp này</button><button class="st-btn sm" id="qAdv">Công cụ nâng cao…</button></div>
  <p class="st-note">Điện thoại: 1 ngón để vẽ, 2 ngón để kéo & phóng to. Có thể vẽ ở mức phóng to cao để tô chi tiết mắt, viền áo.</p>`;
  P.querySelectorAll('[data-ql]').forEach(b=>b.onclick=()=>{ST.layerId=b.dataset.ql;ST.drawFrame=false;renderPanel();renderLeft();drawStage();});
@@ -5338,6 +5366,7 @@ function panelDrawSimple(P){
  P.querySelector('#qGuide').onchange=e=>{ST.guide=e.target.checked;renderTools();drawStage();};
  P.querySelector('#qClr').onclick=()=>stConfirm('Xóa toàn bộ nét vẽ trên lớp “'+esc(cur.name)+'”? (Có thể hoàn tác)',()=>paintOp(cx=>{cx.clearRect(0,0,ST.D.canvasSize,ST.D.canvasSize);}),'Xóa',true);
  P.querySelector('#qAdv').onclick=()=>{ST.drawAdv=true;renderPanel();};
+ const qr=P.querySelector('#qRef');if(qr)qr.onclick=()=>{edit(()=>{Object.assign(ST.D.bodyParts.body,BODY_PRESETS.reference.v,{preset:'reference'});},null,{panel:true});stToast('Đã áp dụng dáng chuẩn khung (có thể hoàn tác)');};
  const up=P.querySelector('#qUp');if(up)up.onclick=()=>stConfirm(`Nâng canvas từ ${N}×${N} lên 256×256? Nét vẽ cũ được phóng theo từng ô (giữ nguyên hình), lịch sử hoàn tác sẽ được làm mới.`,()=>{resizeCanvas(256);ST.brushShape='round';ST.brush=8;renderTools();renderPanel();},'Nâng cấp');
 }
 /* ---------- Màu nhanh ---------- */
@@ -5467,8 +5496,8 @@ drawStage=function(){
   x.beginPath();x.moveTo(52,y);x.lineTo(148,y);x.stroke();
   if(full&&i>0){x.fillStyle='rgba(160,220,255,.95)';x.textAlign='right';x.fillText(String(i),50,y-M.u/2);}}
  x.setLineDash([]);
- const marks=[[M.shY,'Vai'],[M.bY,'Ngực'],[M.wY,'Eo'],[M.hY,'Hông'],[M.crY,'Giữa thân'],[M.kY,'Gối'],[M.aY,'Cổ chân']];
- x.fillStyle='rgba(255,214,107,.95)';x.textAlign='left';marks.forEach(([y,t])=>{x.beginPath();x.arc(150,y,1.6/sc*2,0,Math.PI*2);x.fill();x.fillText(t,154,y);});
+ const marks=[[M.shY,'Vai'],[M.bY,'Ngực'],[M.wY,'Eo'],[M.hY,'Hông'],[M.crY,'Đáy chậu (giữa người)'],[M.kY,'Gối'],[M.aY,'Cổ chân']];
+ x.fillStyle='rgba(255,214,107,.95)';x.textAlign='left';let ly=-1e9;marks.forEach(([y,t])=>{x.beginPath();x.arc(150,y,1.6/sc*2,0,Math.PI*2);x.fill();const ty=Math.max(y,ly+12/sc);x.fillText(t,154,ty);ly=ty;});
  x.restore();
 };
 /* ---------- zoom khuôn mặt theo khung mới ---------- */
@@ -5486,7 +5515,7 @@ function mannequinParams(){
 function newCharChooser(){
  modal(`<h3 class="ttl gold-t">Tạo nhân vật mới</h3>
  <div class="col">
- <button class="btn wide cr-pick" id="ncBlank"><b>Khung trống để tự vẽ</b><small>Dáng chuẩn 7,5 đầu theo khung hướng dẫn, chỉ có lớp nền một mảnh. Tự vẽ tóc, trang phục, phụ kiện.</small></button>
+ <button class="btn wide cr-pick" id="ncBlank"><b>Khung trống để tự vẽ</b><small>Dáng chuẩn đúng hình hướng dẫn (6,7 đầu), chỉ có lớp nền một mảnh. Tự vẽ tóc, trang phục, phụ kiện.</small></button>
  <button class="btn pu wide cr-pick" id="ncFull"><b>Mẫu có sẵn trang phục</b><small>Bắt đầu từ nhân vật mặc định rồi đổi màu, vẽ thêm.</small></button>
  <button class="btn gr wide" id="ncX">Hủy</button></div>`);
  $('#ncX').onclick=closeModal;
