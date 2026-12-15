@@ -52,6 +52,10 @@ button.on{background:#ff7aa8;border-color:#ffb3cc;color:#1a0d16;font-weight:700}
 #mapCv{width:100%;border-radius:8px;cursor:crosshair;display:block}
 .qbtn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.qbtn button{font-size:12px;padding:5px 9px}
 .list div{padding:6px 8px;background:#1d2252;border-radius:6px;margin:4px 0;font-size:13px}
+.list .done{opacity:.75}
+.list .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:99px;background:#3b4285;margin-left:4px}
+.list .tag.ok{background:#1d6b4a}.list .tag.go{background:#8a5a00}
+.jtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.jtabs button{font-size:12px;padding:5px 10px}
 #title{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2b2470,#0b0c1d 70%);padding:16px;text-align:center;overflow:auto}
 #title h1{font:900 clamp(26px,7vw,46px)/1.1 "Courier New",monospace;margin:0 0 6px;color:#ffd54a;text-shadow:3px 3px 0 #6a2bd9}
 #title p{color:#c9cdf5;max-width:520px;margin:8px auto;line-height:1.5}
@@ -59,7 +63,7 @@ button.on{background:#ff7aa8;border-color:#ffb3cc;color:#1a0d16;font-weight:700}
 #title button{font-size:16px;padding:10px 18px}
 #stWarn{color:#ffcf7a;font-size:12px;margin-top:8px}
 @media (min-width:900px){#joy{opacity:.55}}
-@media (prefers-color-scheme: light){.panel,#dlg,.mbox{background:rgba(250,250,255,.95);color:#1a1d40}.sm{color:#4a4f80}#dText{color:#1a1d40}#chT{color:#a85a00}#dName{color:#a8005a}button{background:#e7e9ff;color:#1a1d40;border-color:#9aa0d8}#bT{background:#cfc4ff;color:#1a0d40}.list div{background:#e7e9ff}.toast{background:rgba(255,255,255,.97);color:#1a1d40}#title .sm{color:#c9cdf5}}
+@media (prefers-color-scheme: light){.panel,#dlg,.mbox{background:rgba(250,250,255,.95);color:#1a1d40}.sm{color:#4a4f80}#dText{color:#1a1d40}#chT{color:#a85a00}#dName{color:#a8005a}button{background:#e7e9ff;color:#1a1d40;border-color:#9aa0d8}#bT{background:#cfc4ff;color:#1a0d40}.list div{background:#e7e9ff}.list .tag{color:#fff}.toast{background:rgba(255,255,255,.97);color:#1a1d40}#title .sm{color:#c9cdf5}}
 </style>
 </head>
 <body>
@@ -86,7 +90,7 @@ button.on{background:#ff7aa8;border-color:#ffb3cc;color:#1a0d16;font-weight:700}
   <h1>KHOẢNH KHẮC<br>NGƯNG ĐỌNG</h1>
   <div class="sm">Một câu chuyện pixel về Đỗ Quốc Hưng – kỹ sư mạng YKK có thể dừng thời gian</div>
   <p>Đồng hồ khắp thành phố đang lệch từng giây. Ai đó đang đánh cắp thời gian – và chỉ bạn mới có thể bước đi trong thế giới ngừng trôi.</p>
-  <p class="sm">Di chuyển: WASD / phím mũi tên / cần điều khiển · Tương tác: E / Space · Dừng thời gian: T · Bản đồ: M · Nhật ký: J<br>Chạm vào màn hình hoặc bản đồ để nhân vật tự đi tới đó.</p>
+  <p class="sm">Di chuyển: WASD / phím mũi tên / cần điều khiển · Tương tác: E / Space · Dừng thời gian: T · Bản đồ: M · Nhật ký: J<br>Chạm vào màn hình hoặc bản đồ để nhân vật tự đi tới đó. Dấu <b style="color:#ffd54a">!</b> trên đầu nhân vật nghĩa là họ có chuyện muốn kể.</p>
   <div class="row"><button type="button" id="btnNew">Bắt đầu mới</button><button type="button" id="btnCont">Tiếp tục</button></div>
   <div id="stWarn"></div>
  </div></div>
@@ -98,6 +102,7 @@ const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const pad=n=>String(n).padStart(2,'0');
+const hm=s=>{const p=String(s).split(':');return (+p[0])*60+(+p[1]||0);};
 const TS=16,MW=72,MH=56,Q=2;
 function rng(s){s=(s>>>0)||1;return ()=>{s=(Math.imul(s,1103515245)+12345)>>>0;return (s>>>8)/16777216;};}
 function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const t=amt<0?0:255,p=Math.abs(amt);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return 'rgb('+r+','+g+','+b+')';}
@@ -152,7 +157,7 @@ function buildMap(){
  room(41,32,50,40,4);st(45,32,9);rect(45,30,45,31,20);put(42,39,11);put(43,39,11);put(47,34,22);put(48,34,22);put(49,38,24);
  room(54,32,64,39,5);st(59,32,9);rect(59,30,59,31,20);putR(55,34,57,34,25);putR(55,36,57,36,25);putR(61,35,63,35,17);
  room(50,44,66,53,4);st(51,44,9);rect(51,30,51,43,20);[53,55,57,59,61,63,65].forEach(x=>put(x,52,11));
- // Cột đèn ven đường (đặt trên bãi cỏ để không chặn vỉa hè)
+ // Cột đèn
  for(let x=2;x<MW;x+=7){[24,30].forEach(y=>{if(gt(x,y)===0&&gt(x,y-1)!==9){put(x,y,28);LAMPS.push({x,y});}});}
  for(let y=4;y<MH;y+=8){if(y>22&&y<32)continue;[32,38].forEach(x=>{if(gt(x,y)===0){put(x,y,28);LAMPS.push({x,y});}});}
  [[20,32],[29,32],[18,44],[30,44],[23,53]].forEach(p=>{if(gt(p[0],p[1])===0){put(p[0],p[1],28);LAMPS.push({x:p[0],y:p[1]});}});
@@ -162,6 +167,8 @@ function buildMap(){
   const park=x>=16&&x<=31&&y>=31&&y<=54;
   if(ok&&srnd()<(park?0.16:0.07)){put(x,y,7);TREES.push({x,y,v:Math.floor(srnd()*3)});}else if(srnd()<0.05)st(x,y,8);
  }
+ // giữ trống các vị trí sinh hoạt của NPC để lịch trình luôn hợp lệ
+ [[6,31],[27,37],[19,45],[22,38],[23,38],[23,37],[20,36],[27,36],[28,36],[21,42],[29,47]].forEach(p=>{if(gt(p[0],p[1])===7){st(p[0],p[1],0);const i=TREES.findIndex(t=>t.x===p[0]&&t.y===p[1]);if(i>=0)TREES.splice(i,1);}});
 }
 function nearestFree(x,y){for(let r=0;r<12;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;if(passable(x+dx,y+dy))return {x:x+dx,y:y+dy};}return null;}
 const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
@@ -175,7 +182,7 @@ function bfs(sx,sy,tx,ty){
   for(const d of DIRS){const nx=cx+d[0],ny=cy+d[1];if(nx<0||ny<0||nx>=MW||ny>=MH)continue;const ni=ny*MW+nx;if(prev[ni]!==-1||!passable(nx,ny))continue;prev[ni]=c;q[t++]=ni;}}
  if(prev[goal]===-1)return null;const path=[];let c=goal;while(c!==s){path.push({x:c%MW,y:(c/MW)|0});c=prev[c];}return path.reverse();
 }
-/* ================== VẼ Ô (độ phân giải gấp đôi, đơn vị logic 16px) ================== */
+/* ================== VẼ Ô ================== */
 function hash(x,y){let h=Math.imul(x,374761393)+Math.imul(y,668265263);h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0;}
 function paint(c,t,px,py,x,y){
  const h=hash(x,y),r=rng(h),H=0.5;
@@ -236,18 +243,14 @@ let mapC=null;
 function buildMapCache(){
  WINDOWS.length=0;mapC=document.createElement('canvas');mapC.width=MW*TS*Q;mapC.height=MH*TS*Q;const c=mapC.getContext('2d');c.scale(Q,Q);
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)paint(c,gt(x,y),x*TS,y*TS,x,y);
- // bóng đổ của tường và đồ vật lên sàn (ambient occlusion)
  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=gt(x,y);if(SOLID.has(t)&&t!==28)continue;
   if(gt(x,y-1)===3||gt(x,y-1)===13){const g=c.createLinearGradient(0,y*TS,0,y*TS+6);g.addColorStop(0,'rgba(0,0,0,.32)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x*TS,y*TS,TS,6);}
   if(gt(x-1,y)===3){const g=c.createLinearGradient(x*TS,0,x*TS+4,0);g.addColorStop(0,'rgba(0,0,0,.2)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x*TS,y*TS,4,TS);}
   if(gt(x+1,y)===3){const g=c.createLinearGradient(x*TS+TS,0,x*TS+TS-3,0);g.addColorStop(0,'rgba(0,0,0,.14)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x*TS+TS-3,y*TS,3,TS);}}
- // bóng cây
  for(const t of TREES){c.fillStyle='rgba(10,30,10,.28)';c.beginPath();c.ellipse(t.x*TS+11,t.y*TS+13,12,5,0,0,Math.PI*2);c.fill();}
- // hạt nhiễu tạo chất liệu
  const id=c.getImageData(0,0,mapC.width,mapC.height),d=id.data;let s=12345;
  for(let i=0;i<d.length;i+=4){s=(Math.imul(s,1103515245)+12345)>>>0;const n=((s>>>24)&15)-7;d[i]=clamp(d[i]+n,0,255);d[i+1]=clamp(d[i+1]+n,0,255);d[i+2]=clamp(d[i+2]+n,0,255);}
  c.putImageData(id,0,0);
- // nguồn sáng ban đêm
  LIGHTS.length=0;
  LAMPS.forEach(l=>LIGHTS.push({x:l.x*TS+12,y:l.y*TS+4,r:52,a:.85}));
  WINDOWS.forEach(w=>LIGHTS.push({x:w.x*TS+8,y:w.y*TS+20,r:20,a:.55}));
@@ -271,40 +274,35 @@ function makeTree(v){const c=document.createElement('canvas');c.width=40*Q;c.hei
  return c;}
 /* ================== NHÂN VẬT ================== */
 const LOOKS={
- hung:{n:'Đỗ Quốc Hưng',skin:'#f1c7a0',hair:'#2b1d16',shirt:'#3d6fd8',pants:'#2c2f45'},
- oanh:{n:'Oanh',skin:'#f6d0b1',hair:'#4a2a1a',shirt:'#e86a9a',pants:'#f3e1c8',long:true},
- khoa:{n:'Khoa',skin:'#e9bf98',hair:'#111111',shirt:'#4caf50',pants:'#333344'},
- nam:{n:'Nam',skin:'#e9bf98',hair:'#3b2a1a',shirt:'#ffb74d',pants:'#3e3e55'},
- funagai:{n:'Funagai-san',skin:'#f3d2b3',hair:'#666666',shirt:'#f5f5f5',pants:'#1f2a44',glasses:true},
- fukami:{n:'Fukami-san',skin:'#f3d2b3',hair:'#222222',shirt:'#90a4ae',pants:'#263238',glasses:true},
- bo:{n:'Bố',skin:'#e0b48f',hair:'#8a8a8a',shirt:'#8d6e63',pants:'#4e4e4e'},
- me:{n:'Mẹ',skin:'#f0c8a6',hair:'#333333',shirt:'#7e57c2',pants:'#4a3b6b',long:true},
- tuan:{n:'Tuấn',skin:'#e6b892',hair:'#5d3a1a',shirt:'#e53935',pants:'#2e3a59'},
- tam:{n:'Bác Tâm',skin:'#dcae88',hair:'#9e9e9e',shirt:'#1e3a8a',pants:'#1b2547',cap:'#14285e'},
- mai:{n:'Chị Mai',skin:'#f3cdb0',hair:'#6d4c41',shirt:'#ffffff',pants:'#a1887f',long:true},
- thoi:{n:'Ông Thời',skin:'#e8c8a8',hair:'#eeeeee',shirt:'#6a4c93',pants:'#4a3470',beard:true},
- shadow:{n:'Bóng Xám',skin:'#3a3a48',hair:'#1c1c26',shirt:'#2a2a36',pants:'#1c1c26',eyes:'#c77dff',cap:'#1c1c26'}
+ hung:{n:'Đỗ Quốc Hưng',age:30,job:'Kỹ sư mạng – Phòng IT, YKK',bio:'Cẩn thận, ít nói, hay ôm việc về mình. Từ khi có sức mạnh dừng thời gian, Hưng phải học cách không dùng nó để trốn tránh những người mình thương.',skin:'#f1c7a0',hair:'#2b1d16',shirt:'#3d6fd8',pants:'#2c2f45'},
+ oanh:{n:'Oanh',age:28,job:'Pha chế ở quán cà phê của Chị Mai',bio:'Vợ của Hưng. Dịu dàng, tinh ý, mơ ước có một tiệm bánh nhỏ. Là người đầu tiên nhận ra chồng mình có gì đó khác lạ.',skin:'#f6d0b1',hair:'#4a2a1a',shirt:'#e86a9a',pants:'#f3e1c8',long:true},
+ khoa:{n:'Khoa',age:26,job:'Kỹ thuật viên IT – YKK',bio:'Đàn em thân thiết của Hưng, chăm chỉ nhưng thiếu tự tin. Đang ôn thi lại CCNP, cuối tuần hay sang nhà Tuấn chơi game.',skin:'#e9bf98',hair:'#111111',shirt:'#4caf50',pants:'#333344'},
+ funagai:{n:'Funagai-san',age:52,job:'Quản lý người Nhật – YKK',bio:'Nghiêm khắc trong công việc nhưng rất quý nhân viên. Chiều nào cũng tự học tiếng Việt ở quán cà phê, quê ở Nagoya.',skin:'#f3d2b3',hair:'#666666',shirt:'#f5f5f5',pants:'#1f2a44',glasses:true},
+ fukami:{n:'Fukami-san',age:47,job:'Chuyên gia hạ tầng – YKK',bio:'Ít nói, tỉ mỉ. Con trai một thợ sửa đồng hồ ở Osaka, luôn mang theo chiếc đồng hồ bỏ túi đã ngừng chạy của cha.',skin:'#f3d2b3',hair:'#222222',shirt:'#90a4ae',pants:'#263238',glasses:true},
+ bo:{n:'Bố',age:62,job:'Thợ máy đã nghỉ hưu',bio:'Bố của Hưng. Từng làm việc quên ngày đêm khi Hưng còn nhỏ và vẫn tiếc điều đó. Mê làm vườn, tập dưỡng sinh và chơi cờ với Bác Tâm.',skin:'#e0b48f',hair:'#8a8a8a',shirt:'#8d6e63',pants:'#4e4e4e'},
+ me:{n:'Mẹ',age:58,job:'Nội trợ',bio:'Mẹ của Hưng, tay nấu ăn giỏi nhất xóm. Giữ công thức bánh bò thốt nốt của bà ngoại và rất thương con dâu.',skin:'#f0c8a6',hair:'#333333',shirt:'#7e57c2',pants:'#4a3b6b',long:true},
+ tuan:{n:'Tuấn',age:30,job:'Lập trình viên game tự do',bio:'Bạn thân từ thời đại học, cú đêm chính hiệu. Đang làm một game pixel về... một người có thể dừng thời gian.',skin:'#e6b892',hair:'#5d3a1a',shirt:'#e53935',pants:'#2e3a59'},
+ tam:{n:'Bác Tâm',age:64,job:'Bảo vệ cổng YKK',bio:'Gác cổng YKK hơn 20 năm, nhớ tên từng nhân viên. Có cháu nội đang du học ở Nhật. Chiều nào cũng chơi cờ với Bố của Hưng.',skin:'#dcae88',hair:'#9e9e9e',shirt:'#1e3a8a',pants:'#1b2547',cap:'#14285e'},
+ mai:{n:'Chị Mai',age:41,job:'Chủ quán cà phê',bio:'Chủ quán quen của cả khu phố, nhớ món của từng khách. Là người nhận Oanh vào làm và coi cô như em gái.',skin:'#f3cdb0',hair:'#6d4c41',shirt:'#ffffff',pants:'#a1887f',long:true},
+ thoi:{n:'Ông Thời',age:'?',job:'Người Giữ Đồng Hồ thứ bảy',bio:'Ông lão bí ẩn bên tháp đồng hồ công viên. Không ai nhớ ông xuất hiện từ khi nào, và ông dường như không bao giờ ngủ.',skin:'#e8c8a8',hair:'#eeeeee',shirt:'#6a4c93',pants:'#4a3470',beard:true},
+ shadow:{n:'Bóng Xám',age:'?',job:'Kẻ trộm thời gian',bio:'Chỉ hiện hình trong thế giới ngừng trôi. Thực chất là Hưng của mười năm sau.',skin:'#3a3a48',hair:'#1c1c26',shirt:'#2a2a36',pants:'#1c1c26',eyes:'#c77dff',cap:'#1c1c26'}
 };
 const SPR={};
 function sprite(id,dir,fr){const k=id+dir+fr;if(SPR[k])return SPR[k];const L=LOOKS[id];const c=document.createElement('canvas');c.width=32;c.height=44;const x=c.getContext('2d');
  const f=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h);};
  const sk=L.skin,skD=shade(sk,-0.16),skL=shade(sk,0.12),sh=L.shirt,shD=shade(sh,-0.24),shL=shade(sh,0.18),pa=L.pants,paD=shade(pa,-0.28),ha=L.hair,haL=shade(ha,0.3),haD=shade(ha,-0.25);
  const side=dir==='left'||dir==='right',R=dir==='right';
- // chân
  if(side){const s=fr===0?0:(fr===1?3:-3);f(paD,13-s,31,5,9);f(pa,14+s,31,5,9);f(shade(pa,0.12),14+s,31,1.5,9);f('#241c22',(R?13:12)-s,39,6,3);f('#241c22',(R?14:13)+s,39,6,3);f('#5a4a52',(R?16:13)+s,39,2,1);}
  else{const lu=fr===1?2:0,ru=fr===2?2:0;f(pa,11,31,5,9-lu);f(paD,15,31,1,9-lu);f(shade(pa,0.1),11,31,1,9-lu);f(pa,17,31,5,9-ru);f(paD,21,31,1,9-ru);
   f('#241c22',10.5,39-lu,6,3);f('#241c22',16.5,39-ru,6,3);f('#5a4a52',11,39-lu,2,1);f('#5a4a52',17,39-ru,2,1);}
- // thân
  const tb=L.long?37:32;
  f(sh,9,19,14,tb-19);f(shD,19,19,4,tb-19);f(shL,9,19,2,tb-19);f(shD,9,tb-2,14,2);
  if(!L.long){f(paD,9,31,14,1.5);f('#c9a227',15,31,2,1.5);}
  if(dir==='down'){f(skD,14,19,4,3);f(shD,13,19,1,3.5);f(shD,18,19,1,3.5);f(shD,15.5,23,1,1);f(shD,15.5,26,1,1);}
  if(dir==='up')f(shD,9,19,14,2);
- // tay
  const as=fr===1?-1.5:fr===2?1.5:0;
- if(side){const ax=R?14:14;f(shD,ax,20,4,8);f(sh,ax,20,2,8);f(sk,ax,28+as,4,3);}
+ if(side){f(shD,14,20,4,8);f(sh,14,20,2,8);f(sk,14,28+as,4,3);}
  else{f(sh,6,20+as,3,8);f(shL,6,20+as,1,8);f(sk,6,28+as,3,3);f(shD,23,20-as,3,8);f(skD,23,28-as,3,3);}
- // cổ + đầu
  f(skD,14,17,4,3);
  f(sk,8,4,16,14);f(skD,8,16,16,2);f(skD,22,4,2,14);f(skL,9,5,5,4);
  if(dir==='up'){f(ha,7,2,18,15);f(haD,7,13,18,4);f(haL,10,3,7,2);f(haL,18,5,3,1);if(L.long){f(ha,7,15,18,9);f(haD,7,21,18,3);}}
@@ -319,36 +317,98 @@ function sprite(id,dir,fr){const k=id+dir+fr;if(SPR[k])return SPR[k];const L=LOO
  if(L.glasses&&dir!=='up'){x.strokeStyle='#1d1d1d';x.lineWidth=1;if(dir==='down'){x.strokeRect(9.5,9.5,5,4);x.strokeRect(17.5,9.5,5,4);f('#1d1d1d',14.5,11,3,1);}else x.strokeRect(R?18.5:9.5,9.5,5,4);}
  if(L.beard&&dir!=='up'){f(L.hair,9,13,14,5);f(shade(L.hair,-0.1),11,17,10,2);f('#8a5a50',14,14.5,4,1);}
  if(L.cap){f(L.cap,7,1,18,5);f(shade(L.cap,0.25),9,1.5,10,1);if(dir==='down')f(shade(L.cap,-0.2),7,5.5,18,2);else if(dir==='left')f(shade(L.cap,-0.2),3,5,8,2);else if(dir==='right')f(shade(L.cap,-0.2),21,5,8,2);}
- // viền ngoài
  const img=x.getImageData(0,0,32,44),d=img.data,o=new Uint8ClampedArray(d);
  for(let yy=0;yy<44;yy++)for(let xx=0;xx<32;xx++){const i=(yy*32+xx)*4;if(d[i+3]>40)continue;let n=false;for(const q of DIRS){const X=xx+q[0],Y=yy+q[1];if(X<0||Y<0||X>=32||Y>=44)continue;if(d[(Y*32+X)*4+3]>120){n=true;break;}}if(n){o[i]=24;o[i+1]=16;o[i+2]=30;o[i+3]=215;}}
  img.data.set(o);x.putImageData(img,0,0);SPR[k]=c;return c;}
+
+/* ================== KHU VỰC ================== */
+const AREAS=[['it','Phòng IT – YKK',42,4,49,9],['server','Phòng server – YKK',53,4,57,9],['meeting','Phòng họp – YKK',61,4,67,9],['factory','Nhà xưởng – YKK',42,14,56,20],['canteen','Căng tin – YKK',60,14,67,20],['gate','Cổng YKK',50,21,58,24],['ykk','Khuôn viên YKK',39,1,70,24],
+ ['nhahung','Nhà của Hưng',2,3,15,13],['cafe','Quán cà phê',18,4,29,13],['parents','Nhà bố mẹ',3,30,14,43],['park','Công viên',16,30,31,55],['tuan','Nhà Tuấn',41,32,50,40],['store','Cửa hàng',54,32,64,39],['apt','Khu chung cư',50,44,66,53]];
+function areaRec(e){const t=tileOf(e);for(const a of AREAS)if(t.x>=a[2]&&t.x<=a[4]&&t.y>=a[3]&&t.y<=a[5])return a;return null;}
+const areaOf=e=>{const a=areaRec(e);return a?a[0]:'street';};
+const areaName=e=>{const a=areaRec(e);return a?a[1]:'Đường phố';};
+const isYKK=a=>['it','server','meeting','factory','canteen','gate','ykk'].includes(a);
+
+/* ================== LỊCH SINH HOẠT ==================
+   Mỗi mục: [từ, đến, x, y, hoạt động, {lines, if, wander}]. Mục đầu tiên khớp giờ (và điều kiện if) sẽ được dùng.
+   wd = ngày thường (Thứ Hai–Thứ Sáu), we = cuối tuần (Thứ Bảy, Chủ nhật). */
+const E=(f,t,x,y,act,o)=>Object.assign({f:hm(f),t:hm(t),x,y,act},o||{});
 const NPCDEF=[
- {id:'oanh',home:[5,5],sched:[[0,360,5,5],[360,430,6,10],[430,1020,22,5],[1020,1290,12,10],[1290,1440,5,5]]},
- {id:'khoa',home:[53,51],sched:[[0,400,53,51],[400,1020,44,6],[1020,1440,53,51]]},
- {id:'nam',home:[55,51],sched:[[0,400,55,51],[400,1020,48,6],[1020,1440,55,51]]},
- {id:'funagai',home:[61,51],sched:[[0,400,61,51],[400,1050,63,5],[1050,1440,61,51]]},
- {id:'fukami',home:[63,51],sched:[[0,400,63,51],[400,1050,55,7],[1050,1440,63,51]]},
- {id:'bo',home:[10,41],sched:[[0,330,10,41],[330,450,20,36],[450,1080,10,36],[1080,1440,10,41]]},
- {id:'me',home:[9,41],sched:[[0,330,9,41],[330,660,5,36],[660,900,27,36],[900,1380,11,37],[1380,1440,9,41]]},
- {id:'tuan',home:[44,38],sched:[[0,480,44,38],[480,720,26,10],[720,1440,46,36]]},
- {id:'tam',home:[53,22],still:true,sched:[[0,1440,53,22]]},
- {id:'mai',home:[20,5],still:true,sched:[[0,1440,20,5]]},
- {id:'thoi',home:[26,42],still:true,sched:[[0,1440,26,42]]}
+ {id:'oanh',home:[5,5],
+  wd:[E('00:00','05:45',5,5,'Ngủ'),E('05:45','07:00',6,10,'Nấu bữa sáng',{lines:['Anh ăn sáng rồi hãy đi nhé, em làm bánh mì ốp la đây.','Hôm nay anh có họp không? Em pha cà phê đậm hơn nhé.']}),
+   E('07:00','11:30',22,9,'Pha chế ở quán cà phê',{lines:['Sáng nay khách đông quá, em chưa kịp uống ngụm nước nào.','Chị Mai vừa dạy em pha bạc xỉu, anh thử không?']}),E('11:30','12:30',25,11,'Nghỉ trưa ở quán',{lines:['Em đang ăn trưa, anh ăn gì chưa?']}),
+   E('12:30','17:00',22,9,'Pha chế ở quán cà phê'),E('17:00','18:00',57,37,'Đi chợ ở cửa hàng',{lines:['Em mua ít rau với cá, tối nấu canh chua nhé.']}),
+   E('18:00','19:30',6,10,'Nấu bữa tối',{lines:['Anh rửa giùm em mớ rau được không?','Canh chua sắp xong rồi, anh dọn bát đi.']}),E('19:30','22:30',12,10,'Xem phim ở phòng khách',{lines:['Phim này hay lắm, anh ngồi xem với em đi.']}),E('22:30','24:00',5,5,'Ngủ')],
+  we:[E('00:00','07:30',5,5,'Ngủ'),E('07:30','09:00',22,9,'Làm bánh bò ở quán',{if:()=>arcDone('oanh'),lines:['Mẻ bánh bò đầu tiên bán hết rồi anh ơi!','Em để dành cho anh hai cái bánh nóng đấy.']}),
+   E('07:30','09:00',21,36,'Đi dạo công viên',{lines:['Cuối tuần thong thả thật, ước gì ngày nào cũng thế.']}),E('09:00','11:00',12,10,'Đón bố mẹ sang chơi',{lines:['Bố mẹ sang chơi, anh pha trà mời bố đi.']}),
+   E('11:00','14:00',6,36,'Nấu ăn cùng Mẹ ở nhà bố mẹ',{lines:['Mẹ đang dạy em kho cá kiểu quê mình.']}),E('14:00','17:00',12,10,'Nghỉ ngơi ở nhà'),E('17:00','19:00',6,10,'Nấu bữa tối'),E('19:00','22:30',12,10,'Xem phim ở phòng khách'),E('22:30','24:00',5,5,'Ngủ')]},
+ {id:'khoa',home:[53,51],
+  wd:[E('00:00','06:30',53,51,'Ngủ'),E('06:30','07:00',55,47,'Chuẩn bị đi làm'),E('07:00','11:45',44,6,'Làm việc ở Phòng IT',{lines:['Ticket hôm nay toàn reset mật khẩu, anh ạ.','Em đang cập nhật sơ đồ mạng tầng 2.']}),
+   E('11:45','13:00',63,16,'Ăn trưa ở căng tin',{lines:['Căng tin hôm nay có bún chả, ngon phết anh ơi.']}),E('13:00','17:00',44,6,'Làm việc ở Phòng IT'),
+   E('17:00','18:00',58,37,'Mua đồ ăn tối',{lines:['Mì gói với trứng – bữa tối của dân ôn thi đây anh.']}),E('18:00','23:30',55,47,'Ôn thi CCNP',{lines:['OSPF, BGP, EIGRP... đầu em sắp nổ tung rồi.']}),E('23:30','24:00',53,51,'Ngủ')],
+  we:[E('00:00','08:30',53,51,'Ngủ'),E('08:30','11:00',55,47,'Ôn thi CCNP'),E('11:00','14:00',26,9,'Ôn bài ở quán cà phê',{lines:['Ở quán cà phê học vào hơn anh ạ.']}),
+   E('14:00','17:30',46,36,'Chơi game với Tuấn',{lines:['Anh Tuấn gánh team mãi mà vẫn thua, haha.']}),E('17:30','23:30',55,47,'Ôn thi CCNP'),E('23:30','24:00',53,51,'Ngủ')]},
+ {id:'funagai',home:[61,51],
+  wd:[E('00:00','05:30',61,51,'Ngủ'),E('05:30','06:30',28,36,'Đi bộ buổi sáng',{lines:['Buổi sáng ở Việt Nam rất dễ chịu. Tôi thích nghe tiếng chim ở công viên.']}),E('06:30','07:00',61,47,'Chuẩn bị đi làm'),
+   E('07:00','11:45',63,5,'Họp và duyệt báo cáo',{lines:['Hưng-san, báo cáo tuần nhớ gửi trước thứ Sáu nhé.','Ổn định hệ thống là ưu tiên số một.']}),E('11:45','12:45',65,17,'Ăn trưa ở căng tin',{lines:['Món canh chua này... hơi chua nhưng rất ngon.']}),
+   E('12:45','17:30',63,5,'Họp và duyệt báo cáo'),E('17:30','19:00',27,11,'Học tiếng Việt ở quán cà phê',{lines:['Tôi đang học tiếng Việt. Dấu hỏi và dấu ngã... rất khó.']}),E('19:00','22:00',61,47,'Nghỉ ngơi ở chung cư'),E('22:00','24:00',61,51,'Ngủ')],
+  we:[E('00:00','07:00',61,51,'Ngủ'),E('07:00','12:00',21,42,'Ngắm hồ ở công viên',{lines:['Cuối tuần tôi thích ngắm hồ. Giống công viên ở Nagoya quê tôi.']}),E('12:00','22:00',61,47,'Nghỉ ngơi ở chung cư'),E('22:00','24:00',61,51,'Ngủ')]},
+ {id:'fukami',home:[63,51],
+  wd:[E('00:00','06:00',63,51,'Ngủ'),E('06:00','07:00',63,47,'Chuẩn bị đi làm'),E('07:00','12:00',55,7,'Giám sát phòng server',{lines:['Nhiệt độ phòng server ổn định 22 độ.','UPS vừa tự kiểm tra xong, mọi thứ bình thường.']}),
+   E('12:00','12:45',61,18,'Ăn trưa ở căng tin'),E('12:45','17:30',55,7,'Giám sát phòng server'),E('17:30','19:00',27,37,'Ngắm tháp đồng hồ',{lines:['Tháp đồng hồ này... làm tôi nhớ cửa hàng của cha tôi.']}),
+   E('19:00','23:00',63,47,'Đọc sách ở chung cư'),E('23:00','24:00',63,51,'Ngủ')],
+  we:[E('00:00','08:00',63,51,'Ngủ'),E('08:00','11:00',60,37,'Mua đồ ở cửa hàng'),E('11:00','16:00',27,37,'Ngắm tháp đồng hồ'),E('16:00','23:00',63,47,'Đọc sách ở chung cư'),E('23:00','24:00',63,51,'Ngủ')]},
+ {id:'bo',home:[11,41],
+  wd:[E('00:00','05:00',11,41,'Ngủ'),E('05:00','06:30',20,36,'Tập dưỡng sinh ở công viên',{lines:['Sáng nào bố cũng tập ở đây, người nhẹ hẳn con ạ.']}),E('06:30','07:30',6,36,'Ăn sáng'),
+   E('07:30','11:00',6,31,'Chăm vườn trước nhà',{lines:['Luống cải này tuần sau là ăn được rồi.','Cà chua năm nay sai quả lắm con ạ.']}),E('11:00','12:30',10,37,'Ăn trưa'),E('12:30','14:00',11,41,'Ngủ trưa'),
+   E('14:00','17:30',10,37,'Đọc báo',{lines:['Báo nói tháng này đồng hồ khắp thành phố bị lệch, lạ thật.']}),E('17:30','19:30',22,38,'Chơi cờ với Bác Tâm',{lines:['Suỵt, bố đang tính nước này... Lão Tâm gài bẫy bố rồi.']}),
+   E('19:30','21:30',10,37,'Xem thời sự'),E('21:30','24:00',11,41,'Ngủ')],
+  we:[E('00:00','05:00',11,41,'Ngủ'),E('05:00','06:30',20,36,'Tập dưỡng sinh ở công viên'),E('06:30','09:00',6,31,'Chăm vườn trước nhà'),
+   E('09:00','11:00',11,11,'Sang chơi nhà Hưng',{lines:['Bố mẹ sang thăm hai đứa, tiện mang ít rau nhà trồng.']}),E('11:00','14:00',10,37,'Ăn trưa cùng cả nhà'),E('14:00','15:00',11,41,'Ngủ trưa'),
+   E('15:00','17:30',19,45,'Câu cá ở hồ công viên',{if:()=>arcDone('bo'),lines:['Cá cắn câu rồi! À không... lại hụt.','Câu cá là để ngồi cạnh nhau thôi con ạ.']}),
+   E('15:00','17:30',10,37,'Đọc báo'),E('17:30','19:30',22,38,'Chơi cờ với Bác Tâm'),E('19:30','21:30',10,37,'Xem thời sự'),E('21:30','24:00',11,41,'Ngủ')]},
+ {id:'me',home:[13,41],
+  wd:[E('00:00','05:00',13,41,'Ngủ'),E('05:00','06:00',5,36,'Nấu bữa sáng'),E('06:00','07:30',58,37,'Đi chợ ở cửa hàng',{lines:['Hôm nay rau muống rẻ, mẹ mua nhiều, lát mang cho hai đứa.']}),
+   E('07:30','11:00',5,36,'Nấu nướng',{lines:['Con ngồi đi, mẹ nấu xong ngay.']}),E('11:00','13:00',10,37,'Ăn trưa'),E('13:00','15:00',27,36,'Đi bộ với hội chị em',{lines:['Mấy bà bạn của mẹ cứ khen con dâu nhà mình khéo.']}),
+   E('15:00','18:00',5,36,'Làm bánh',{lines:['Mẹ đang làm bánh bò, công thức của bà ngoại con đấy.']}),E('18:00','22:00',10,37,'Xem phim truyền hình'),E('22:00','24:00',13,41,'Ngủ')],
+  we:[E('00:00','05:00',13,41,'Ngủ'),E('05:00','09:00',5,36,'Nấu bữa sáng'),E('09:00','11:00',7,10,'Sang chơi nhà Hưng',{lines:['Mẹ dọn lại bếp giúp hai đứa nhé.']}),
+   E('11:00','14:00',5,36,'Nấu ăn cùng Oanh',{lines:['Con Oanh khéo tay lắm, học cái gì cũng nhanh.']}),E('14:00','22:00',10,37,'Nghỉ ngơi, xem phim'),E('22:00','24:00',13,41,'Ngủ')]},
+ {id:'tuan',home:[44,39],
+  wd:[E('00:00','02:00',48,38,'Cày game đêm',{lines:['Ông còn thức à? Vào làm ván không?']}),E('02:00','09:30',44,39,'Ngủ'),E('09:30','12:00',48,38,'Code dự án game',{lines:['Đang fix lỗi va chạm, nhân vật cứ kẹt vào góc tường.']}),
+   E('12:00','13:00',57,37,'Mua mì ở cửa hàng'),E('13:00','16:00',27,9,'Làm việc ở quán cà phê',{lines:['Wi-Fi quán này nhanh hơn nhà tôi. Ông kỹ sư mạng xem giúp nhà tôi cái.']}),
+   E('16:00','17:30',29,47,'Chạy bộ ở công viên',{lines:['Ngồi máy cả ngày, phải chạy vài vòng không lại đau lưng.']}),E('17:30','24:00',48,38,'Code và chơi game')],
+  we:[E('00:00','03:00',48,38,'Cày game đêm'),E('03:00','10:30',44,39,'Ngủ'),E('10:30','14:00',48,38,'Code dự án game'),
+   E('14:00','17:30',46,36,'Chơi game với Khoa',{lines:['Thằng Khoa học nhiều quá, phải kéo nó ra chơi chứ.']}),E('17:30','24:00',48,38,'Code và chơi game')]},
+ {id:'tam',home:[65,51],
+  wd:[E('00:00','05:00',65,51,'Ngủ'),E('05:00','05:45',60,37,'Uống trà ở cửa hàng'),E('05:45','17:30',53,22,'Trực cổng YKK',{wander:false,lines:['Hôm nay xe tải giao hàng vào ba chuyến rồi.','Đi làm đều đặn thế này, bác quý cháu lắm.']}),
+   E('17:30','19:30',23,38,'Chơi cờ với Bố của Hưng',{lines:['Bố cháu đi nước nào cũng nghĩ năm phút, sốt ruột lắm!']}),E('19:30','21:00',60,37,'Ăn tối ở cửa hàng'),E('21:00','24:00',65,51,'Ngủ')]},
+ {id:'mai',home:[59,51],
+  wd:[E('00:00','06:00',59,51,'Ngủ'),E('06:00','21:30',20,5,'Pha chế tại quầy',{wander:false,lines:['Như mọi khi nhé? Cà phê sữa đá ít đường.']}),E('21:30','22:15',26,9,'Dọn quán'),E('22:15','24:00',59,51,'Ngủ')]},
+ {id:'thoi',home:[26,42],wd:[E('00:00','24:00',26,42,'Lắng nghe tiếng tháp đồng hồ',{wander:false})]}
 ];
 let NPCS=[];
 const N=id=>NPCS.find(n=>n.id===id);
 const tileOf=e=>({x:Math.floor(e.x/TS),y:Math.floor(e.y/TS)});
 const TP=(x,y)=>({x:x*TS+8,y:y*TS+11});
-function initNPCs(){NPCS=NPCDEF.map(d=>{const h=nearestFree(d.home[0],d.home[1]);const sched=d.sched.map(e=>{const f=nearestFree(e[2],e[3]);return [e[0],e[1],f.x,f.y];});return {id:d.id,still:!!d.still,sched,home:h,x:h.x*TS+8,y:h.y*TS+11,dir:'down',anim:0,moving:false,path:null,tkey:'',wait:2,force:null,script:false};});}
+function prepEntries(list){return (list||[]).map(e=>{const f=nearestFree(e.x,e.y);return Object.assign({},e,{x:f.x,y:f.y});});}
+function initNPCs(){NPCS=NPCDEF.map(d=>{const h=nearestFree(d.home[0],d.home[1]);return {id:d.id,wd:prepEntries(d.wd),we:d.we?prepEntries(d.we):null,home:h,x:h.x*TS+8,y:h.y*TS+11,dir:'down',anim:0,moving:false,path:null,tkey:'',wait:2,force:null,script:false,entry:null,asleep:false,last:''};});
+ NPCS.forEach(n=>{const e=curEntry(n);if(e){n.x=e.x*TS+8;n.y=e.y*TS+11;n.tkey=e.x+','+e.y;n.entry=e;}});}
+const isWeekend=()=>dayNum()%7>=5;
+function curEntry(n){const list=(isWeekend()&&n.we)?n.we:n.wd;const m=minOfDay();for(const e of list)if(m>=e.f&&m<e.t&&(!e.if||e.if()))return e;return null;}
+const lf=t=>t?t.charAt(0).toLowerCase()+t.slice(1):t;
+const actOf=n=>n.force?'Đang chờ bạn':(n.entry?n.entry.act:'Đi dạo');
+
 /* ================== TRẠNG THÁI ================== */
 let S=null;
 const P={x:0,y:0,dir:'down',anim:0,moving:false,path:null,hitCd:0,autoTalk:null};
 let cars=[],laneT=[2,4],ripple=null,leafT=0;
-function newState(){return {min:360,speed:1,story:'c1_oanh',flags:{},ability:false,stopped:false,forced:false,chrono:0,maxChrono:100,leaves:null,clues:{},caught:0,shadow:null,rel:{},talked:{},ending:null,started:false};}
+function newState(){return {min:360,speed:1,story:'c1_oanh',flags:{},ability:false,stopped:false,forced:false,chrono:0,maxChrono:100,leaves:null,clues:{},caught:0,shadow:null,rel:{},talked:{},ending:null,started:false,arcs:{},seen:{}};}
 const minOfDay=()=>((Math.floor(S.min)%1440)+1440)%1440;
 const dayNum=()=>Math.floor(S.min/1440);
 const WD=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'];
+const inT=(a,b)=>{const m=minOfDay(),f=hm(a),t=hm(b);return f<=t?(m>=f&&m<t):(m>=f||m<t);};
+const relOf=id=>S.rel[id]||0;
+const addRel=(id,v)=>{S.rel[id]=(S.rel[id]||0)+v;};
 /* ================== HỘI THOẠI ================== */
 const DLG={active:false,q:[],cb:null,shownAt:0};
 function say(lines,cb){DLG.q=lines.slice();DLG.cb=cb||null;DLG.active=true;P.path=null;showLine();}
@@ -371,8 +431,8 @@ function resumeTime(){if(!S.stopped)return;S.stopped=false;S.forced=false;ripple
 function toggleTime(){if(!S.started||DLG.active||MODAL)return;if(S.stopped){if(S.forced){toast('Thời gian đang bị một sức mạnh khác giữ lại...');return;}resumeTime();}else stopTime(false);}
 function drainRate(){return STEP().id==='c5_chase'?6:10;}
 function snapNPCs(){NPCS.forEach(n=>{const t=targetOf(n);n.x=t.x*TS+8;n.y=t.y*TS+11;n.path=null;n.tkey=t.x+','+t.y;});cars=[];}
-/* ================== CỐT TRUYỆN ================== */
-const CH={1:'Chương 1 – Thức tỉnh',2:'Chương 2 – Người Giữ Đồng Hồ',3:'Chương 3 – Vết nứt thời gian',4:'Chương 4 – Một giây cho Oanh',5:'Chương 5 – Bóng Xám',6:'Hậu truyện'};
+/* ================== CỐT TRUYỆN CHÍNH ================== */
+const CH={1:'Chương 1 – Thức tỉnh',2:'Chương 2 – Người Giữ Đồng Hồ',3:'Chương 3 – Vết nứt thời gian',4:'Chương 4 – Một giây cho Oanh',5:'Chương 5 – Bóng Xám',6:'Hậu truyện – Thế giới mở'};
 const inRect=(x1,y1,x2,y2)=>{const t=tileOf(P);return t.x>=x1&&t.x<=x2&&t.y>=y1&&t.y<=y2;};
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const CLUES=[{id:'c1',x:46,y:17,t:'Trên máy dệt khóa kéo có một vết cháy hình kim đồng hồ. Ai đó đã chạm vào đây khi thời gian ngừng trôi.'},{id:'c2',x:41,y:22,t:'Những dấu giày in trên nền bê tông... nhưng chúng đi ngược chiều, như thể kẻ đó bước lùi trong thời gian.'},{id:'c3',x:63,y:18,t:'Một chiếc đồng hồ bỏ túi màu đen nằm dưới gầm bàn. Mặt sau khắc ba chữ: "Đ.Q.H".'}];
@@ -394,7 +454,7 @@ const STEPS=[
   enter(){if(!S.leaves){S.leaves=[];const spots=[[19,35],[29,40],[21,44],[28,50],[18,53],[30,33]];spots.sort(()=>Math.random()-.5);for(let i=0;i<3;i++){const f=nearestFree(spots[i][0],spots[i][1]);S.leaves.push({x:f.x*TS+8,y:f.y*TS+8,got:false,ph:Math.random()*24});}}},
   tick(){if(S.leaves&&S.leaves.every(l=>l.got)){if(S.stopped&&!S.forced)resumeTime();go('c2_back');}}},
  {id:'c2_back',ch:2,obj:()=>'Quay lại gặp Ông Thời.',tgt:()=>N('thoi'),
-  talk:{thoi(){say([{who:'thoi',t:'Tốt lắm. Cậu học nhanh hơn ta tưởng. Năng lượng thời gian của cậu đã mạnh hơn rồi.'},{who:'thoi',t:'Về nghỉ ngơi đi. Kẻ trộm thời gian sẽ sớm ra tay ở chính nơi cậu làm việc.'}],()=>{S.maxChrono=130;S.chrono=130;S.leaves=null;go('c3_call');});}}},
+  talk:{thoi(){say([{who:'thoi',t:'Tốt lắm. Cậu học nhanh hơn ta tưởng. Năng lượng thời gian của cậu đã mạnh hơn rồi.'},{who:'thoi',t:'Về nghỉ ngơi đi. Kẻ trộm thời gian sẽ sớm ra tay ở chính nơi cậu làm việc.'},{who:'thoi',t:'À, những người quanh cậu cũng có câu chuyện riêng. Ai có chuyện muốn kể sẽ có dấu "!" trên đầu.'}],()=>{S.maxChrono=130;S.chrono=130;S.leaves=null;go('c3_call');});}}},
  {id:'c3_call',ch:3,obj:()=>'Khoa gọi gấp: mạng nhà máy sập! Tới phòng server YKK.',tgt:()=>TP(55,9),enter(){placeNear('khoa',54,8);S.chrono=S.maxChrono;},
   tick(){if(inRect(53,5,57,9)){placeNear('khoa',54,8);
    say([{who:'khoa',t:'Anh Hưng! Toàn bộ mạng nhà máy vừa sập – switch lõi mất đồng bộ, log thì toàn ghi 00:00:00!'},{who:'hung',t:'Không phải lỗi thông thường... Có ai đó đang can thiệp vào thời gian.'},{who:'hung',t:'(Nếu mình dừng thời gian, có lẽ sẽ thấy được dấu vết của hắn.)'}],()=>{S.chrono=S.maxChrono;go('c3_clues');});}}},
@@ -406,7 +466,7 @@ const STEPS=[
   tick(){const o=N('oanh');if(dist(o,TP(23,20))<20&&dist(P,o)<80){say([{who:'oanh',t:'Anh! Em ở đây nè!'},{who:null,t:'Oanh vẫy tay rồi vội bước xuống lòng đường để chạy sang phía bạn...'}],startOanhScene);}}},
  {id:'c4_save',ch:4,obj:()=>S.flags.oanhSafe?'Oanh đã an toàn. Nhấn T để thời gian trôi tiếp.':(S.stopped?'Tới chỗ Oanh và nhấn E để đưa cô ấy lên vỉa hè.':'NGUY HIỂM! Dừng thời gian ngay (T)!'),tgt:()=>N('oanh'),
   tick(){const o=N('oanh');const rc=cars.find(c=>c.reckless);
-   if(S.flags.oanhSafe&&!S.stopped&&(!rc||rc.x>o.x+60)){$('#warn').style.display='none';say([{who:'oanh',t:'Ơ...? Em vừa ở giữa đường mà...? Chiếc xe kia...'},{who:'hung',t:'Em không sao là tốt rồi. Từ giờ qua đường phải đi đúng vạch nhé.'},{who:'oanh',t:'Anh cứ như có phép thuật ấy. Cảm ơn anh.'},{who:null,t:'Phía xa, trên nóc tháp đồng hồ, một bóng người xám lặng lẽ quan sát.'}],()=>{o.force=null;o.script=false;S.rel.oanh=(S.rel.oanh||0)+5;go('c5_tower');});return;}
+   if(S.flags.oanhSafe&&!S.stopped&&(!rc||rc.x>o.x+60)){$('#warn').style.display='none';say([{who:'oanh',t:'Ơ...? Em vừa ở giữa đường mà...? Chiếc xe kia...'},{who:'hung',t:'Em không sao là tốt rồi. Từ giờ qua đường phải đi đúng vạch nhé.'},{who:'oanh',t:'Anh cứ như có phép thuật ấy. Cảm ơn anh.'},{who:null,t:'Phía xa, trên nóc tháp đồng hồ, một bóng người xám lặng lẽ quan sát.'}],()=>{o.force=null;o.script=false;addRel('oanh',5);go('c5_tower');});return;}
    $('#warn').style.display=(!S.stopped&&!S.flags.oanhSafe)?'block':'none';
    if(!S.flags.oanhSafe&&rc&&rc.x+30>=o.x-4){$('#warn').style.display='none';say([{who:'thoi',t:'(Giọng Ông Thời vang lên trong đầu bạn) Chưa đâu, cậu Hưng! Ta sẽ tua lại vài giây – lần này hãy nhấn T thật nhanh.'}],startOanhScene);}}},
  {id:'c5_tower',ch:5,obj:()=>'Tới tháp đồng hồ gặp Ông Thời.',tgt:()=>N('thoi'),tick(){if(dist(P,TP(25,41))<60){const m=minOfDay();if(m>=360&&m<1260)S.min=dayNum()*1440+1260;
@@ -414,9 +474,11 @@ const STEPS=[
  {id:'c5_reveal',ch:5,obj:()=>'Dừng thời gian (T) để làm lộ diện Bóng Xám.',tgt:()=>TP(25,43),tick(){if(S.stopped){const t=tileOf(P);let f=null;for(let i=0;i<20&&!f;i++){const c=nearestFree(t.x+Math.round((Math.random()-.5)*8),t.y+Math.round((Math.random()-.5)*8));if(c&&Math.hypot(c.x-t.x,c.y-t.y)>=3)f=c;}f=f||nearestFree(t.x+3,t.y);S.shadow={x:f.x*TS+8,y:f.y*TS+11,dir:'down',anim:0,moving:false};S.caught=0;toast('<b>Bóng Xám</b> xuất hiện! Đuổi theo hắn!');go('c5_chase');}}},
  {id:'c5_chase',ch:5,obj:()=>'Đuổi bắt Bóng Xám ('+S.caught+'/3) trước khi năng lượng thời gian cạn!',tgt:()=>S.shadow,
   tick(){if(!S.stopped&&!(S.shadow&&S.shadow.caught)){S.shadow=null;S.chrono=S.maxChrono;toast('Bóng Xám tan biến vào dòng thời gian... Ông Thời truyền thêm năng lượng cho bạn. Hãy thử lại!',4500);go('c5_reveal');}}},
- {id:'free',ch:6,obj:()=>S.ending==='keeper'?'Hậu truyện: bạn là Người Giữ Thời Gian mới. Tự do khám phá thành phố.':'Hậu truyện: thời gian đã trở về với mọi người. Tự do khám phá thành phố.',tgt:()=>null}
+ {id:'free',ch:6,enter(){NPCS.forEach(n=>{n.force=null;n.script=false;});},obj:()=>{const a=ARCS.filter(x=>arcOpen(x)&&!arcDone(x.id)).length,d=ARCS.filter(x=>arcDone(x.id)).length;return (S.ending==='keeper'?'Bạn là Người Giữ Thời Gian mới. ':'Thời gian đã trở về với mọi người. ')+'Tuyến nhân vật: '+d+'/'+ARCS.length+' hoàn thành'+(a?', '+a+' đang mở – mở Nhật ký (J) xem gợi ý.':'.');},tgt:()=>null}
 ];
 const STEP=()=>STEPS.find(s=>s.id===S.story)||STEPS[0];
+const sIdx=id=>STEPS.findIndex(s=>s.id===id);
+const past=id=>sIdx(S.story)>sIdx(id);
 function go(id){const prev=STEP();S.story=id;const s=STEP();if(s.ch!==prev.ch)toast('<b>'+CH[s.ch]+'</b>',4000);if(s.enter)s.enter();updateObj();saveGame();}
 function updateObj(){const s=STEP();$('#chT').textContent=CH[s.ch];$('#objT').textContent=s.obj();}
 function startOanhScene(){const o=N('oanh');o.script=true;o.force={x:23,y:27};o.x=23*TS+8;o.y=27*TS+11;o.path=null;o.dir='up';o.tkey='23,27';S.flags.oanhSafe=false;
@@ -424,38 +486,194 @@ function startOanhScene(){const o=N('oanh');o.script=true;o.force={x:23,y:27};o.
  S.chrono=Math.max(S.chrono,70);if(S.stopped&&!S.forced)resumeTime();if(S.story!=='c4_save')go('c4_save');}
 function finale(){say([{who:'shadow',t:'...Đủ rồi. Cậu bắt được tôi rồi, Hưng.'},{who:null,t:'Chiếc mũ trùm rơi xuống. Gương mặt phía sau là chính bạn – nhưng già hơn và mệt mỏi hơn rất nhiều.'},{who:'shadow',t:'Tôi là cậu của mười năm sau. Tôi đã dừng thời gian hàng nghìn lần: để làm thêm, sửa thêm một sự cố, kịp thêm một deadline.'},{who:'shadow',t:'Đến khi nhận ra thì tôi đã bỏ lỡ mọi buổi tối đi dạo với Oanh. Nên tôi quay về, đánh cắp từng giây của thành phố để mua lại quá khứ.'},{who:'hung',t:'Lấy thời gian của người khác không thể bù được thời gian mình đã bỏ lỡ.'},{who:'shadow',t:'Vậy cậu sẽ làm gì với chiếc đồng hồ đen này?',ch:[{t:'Phá chiếc đồng hồ, trả lại thời gian cho thành phố',f:()=>ending('free')},{t:'Giữ chiếc đồng hồ, trở thành Người Giữ Thời Gian mới',f:()=>ending('keeper')}]}]);}
 function ending(k){S.shadow=null;S.ending=k;S.forced=false;resumeTime();
- if(k==='free'){S.maxChrono=150;say([{who:null,t:'Chiếc đồng hồ vỡ tan. Hàng nghìn giây bị đánh cắp bay ngược về khắp thành phố như những con đom đóm.'},{who:'shadow',t:'Cảm ơn cậu... Hãy dành thời gian cho những người cậu yêu thương.'},{who:'thoi',t:'Cậu đã chọn đúng. Sức mạnh vẫn ở lại với cậu – hãy dùng nó để bảo vệ, đừng dùng để trốn chạy.'},{who:null,t:'HẾT – Kết thúc "Thời gian cho người thương". Bạn có thể tiếp tục tự do khám phá.'}],()=>{S.chrono=S.maxChrono;go('free');});}
- else{S.maxChrono=250;say([{who:null,t:'Bạn nắm chặt chiếc đồng hồ đen. Bóng Xám mỉm cười rồi tan vào màn đêm.'},{who:'thoi',t:'Gánh nặng này giờ là của cậu. Mỗi giây cậu dừng lại là một giây cậu phải tự chịu trách nhiệm.'},{who:null,t:'HẾT – Kết thúc "Người Giữ Thời Gian". Năng lượng thời gian tối đa tăng lên 250.'}],()=>{S.chrono=S.maxChrono;go('free');});}}
-/* ================== TƯƠNG TÁC ================== */
+ if(k==='free'){S.maxChrono=Math.max(S.maxChrono,150);say([{who:null,t:'Chiếc đồng hồ vỡ tan. Hàng nghìn giây bị đánh cắp bay ngược về khắp thành phố như những con đom đóm.'},{who:'shadow',t:'Cảm ơn cậu... Hãy dành thời gian cho những người cậu yêu thương.'},{who:'thoi',t:'Cậu đã chọn đúng. Sức mạnh vẫn ở lại với cậu – hãy dùng nó để bảo vệ, đừng dùng để trốn chạy.'},{who:null,t:'HẾT – Kết thúc "Thời gian cho người thương". Thế giới mở đã sẵn sàng: hãy hoàn thành câu chuyện của từng người.'}],()=>{S.chrono=S.maxChrono;go('free');});}
+ else{S.maxChrono=Math.max(S.maxChrono,250);say([{who:null,t:'Bạn nắm chặt chiếc đồng hồ đen. Bóng Xám mỉm cười rồi tan vào màn đêm.'},{who:'thoi',t:'Gánh nặng này giờ là của cậu. Mỗi giây cậu dừng lại là một giây cậu phải tự chịu trách nhiệm.'},{who:null,t:'HẾT – Kết thúc "Người Giữ Thời Gian". Năng lượng tối đa tăng lên 250. Thế giới mở đã sẵn sàng.'}],()=>{S.chrono=S.maxChrono;go('free');});}}
+
+/* ================== LỜI THOẠI THEO NGỮ CẢNH ==================
+   Lời thoại được ghép từ: hoạt động hiện tại, buổi trong ngày, cuối tuần, mức thân thiết, tuyến nhân vật đã xong và kết thúc truyện. */
 const LINES={
- oanh:['Anh nhớ về sớm nhé, tối nay mình đi dạo.','Hôm nay quán đông khách lắm anh ạ.','Anh có thấy dạo này đồng hồ nhà mình hay chạy sai không?'],
- khoa:['Switch tầng 2 lại flapping, chắc phải thay cáp anh ạ.','Anh uống cà phê không, em mua giùm?','Hôm qua em đọc tài liệu về NTP, hay phết.'],
- nam:['Máy in phòng nhân sự lại kẹt giấy rồi anh ơi!','Trưa nay căng tin có bún chả đấy!'],
- funagai:['Hưng-san, báo cáo tuần này nhớ gửi trước thứ Sáu nhé.','Làm việc tốt nhưng cũng phải nghỉ ngơi đấy.'],
- fukami:['Cấu hình HA của WLC chạy ổn định rồi.','Phòng server phải giữ dưới 24 độ nhé.'],
- bo:['Con đi làm có mệt không? Cuối tuần về ăn cơm nhé.','Vườn rau nhà mình sắp thu hoạch rồi.'],
- me:['Nhớ ăn uống đầy đủ đấy con.','Oanh dạo này khỏe không con?'],
- tuan:['Tối nay làm vài ván game không ông?','Tôi vừa ráp xong con PC mới, qua xem đi!'],
- tam:['Chào cháu! Hôm nay đến sớm thế.','Cổng này bác trông hơn 20 năm rồi đấy.'],
- mai:['Như mọi khi nhé? Cà phê sữa đá ít đường.','Oanh làm việc chăm lắm đó cậu.'],
- thoi:['Thời gian là thứ duy nhất không ai mua lại được.','Đừng dừng thời gian để trốn tránh, hãy dùng nó để bảo vệ.']
+ oanh:{morning:['Sáng nay trời mát, anh mặc thêm áo khoác nhé.'],noon:['Trưa nay anh ăn gì? Đừng ăn mì gói nữa đấy.'],afternoon:['Chiều nay về sớm không anh?'],evening:['Hôm nay anh mệt không? Để em xoa vai cho.','Tối nay mình đi dạo công viên một vòng nhé?'],late:['Khuya rồi, anh đi ngủ đi, máy tính để mai.'],
+  we:['Cuối tuần mà anh còn mở laptop à? Gập lại đi!'],r1:['Dạo này anh hay nhìn đồng hồ lắm, có chuyện gì à?'],r2:['Có anh ở đây em thấy yên tâm lắm.','Mai mốt mình có con, anh muốn đặt tên gì?'],
+  told:['Hôm nay anh có dừng thời gian lần nào không? Nhớ là không được dùng để làm thêm giờ đâu đấy.','Bí mật của anh em giữ kỹ lắm, đến mẹ cũng không biết.'],done:['Chị Mai bảo bánh bò của em bán chạy nhất quán rồi!'],end:['Tối nay mình đi dạo nhé. Lần này anh không được lỡ hẹn đâu.']},
+ khoa:{morning:['Chào anh! Em vừa check xong backup đêm qua, ổn hết.'],noon:['Đi ăn trưa không anh? Căng tin hết bún chả là buồn lắm.'],afternoon:['Chiều rồi mà ticket vẫn chưa vơi, anh ơi.'],evening:['Em đang ôn bài, anh qua chơi thì gõ cửa nhé.'],late:['Khuya rồi mà em vẫn chưa thuộc bảng route...'],
+  we:['Cuối tuần em định ôn bài cả ngày... nhưng anh Tuấn rủ chơi game rồi.'],r1:['Anh Hưng dạy em nhiều thứ lắm, em ghi hết vào sổ đấy.'],r2:['Sau này em muốn giỏi như anh. Mà không, giỏi hơn anh cơ, haha.'],done:['Giờ em là kỹ sư CCNP rồi đấy nhé! Có gì khó cứ giao em.'],end:['Từ hôm qua đồng hồ hệ thống không lệch giây nào nữa. Kỳ lạ thật.']},
+ funagai:{morning:['Chào buổi sáng, Hưng-san. Hôm nay cũng cố gắng nhé.'],noon:['Cậu ăn trưa chưa? Ăn đúng giờ cũng là một phần của công việc.'],afternoon:['Chiều nay có cuộc gọi với Nhật, cậu chuẩn bị số liệu giúp tôi.'],evening:['Ở Nhật, giờ này tôi vẫn còn ở công ty. Ở đây tôi học được cách về nhà đúng giờ.'],late:['Muộn rồi. Về nghỉ đi, công việc để ngày mai.'],
+  we:['Cuối tuần không nói chuyện công việc nhé, Hưng-san.'],r1:['Cậu làm việc rất đáng tin cậy.'],r2:['Nếu sau này tôi về Nhật, tôi sẽ nhớ đội IT ở đây nhất.'],done:['Mọi người vẫn nhắc bài phát biểu của tôi. Tôi rất vui.'],end:['Báo cáo sự cố tháng này... không có sự cố nào. Lần đầu tiên đấy.']},
+ fukami:{morning:['Chào buổi sáng. Phòng server hôm nay rất yên tĩnh.'],noon:['Tôi ăn nhanh rồi quay lại phòng server.'],afternoon:['Cậu kiểm tra giúp tôi log cảnh báo nhiệt độ nhé.'],evening:['Buổi tối, tôi thích nghe tiếng tháp đồng hồ.'],late:['...'],
+  we:['Cuối tuần tôi đi mua sách cũ. Cậu thích đọc gì?'],r1:['Cậu rất bình tĩnh khi xử lý sự cố. Giống cha tôi khi sửa đồng hồ.'],r2:['Hưng-san, nếu có dịp sang Osaka, hãy ghé nhà tôi.'],done:['Mỗi sáng tôi lên dây cót đồng hồ của cha. Tiếng tích tắc làm tôi bình tâm.','"Đừng sống vội." Tôi đang tập làm theo lời cha.'],end:['Đồng hồ ở khắp nơi đều chạy đúng giờ. Cha tôi hẳn sẽ vui lắm.']},
+ bo:{morning:['Dậy sớm là khỏe con ạ. Bố dậy từ 5 giờ.'],noon:['Trưa rồi, con ăn cơm với bố mẹ không?'],afternoon:['Con đi làm có vất vả không?'],evening:['Tối rồi, về với vợ đi con, đừng để nó chờ cơm.'],late:['Khuya thế này còn đi đâu? Về ngủ đi con.'],
+  we:['Cuối tuần phải nghỉ ngơi, đừng ôm việc về nhà.'],r1:['Con lớn thật rồi. Bố tự hào về con.'],r2:['Có thời gian thì về ăn cơm với bố mẹ nhiều vào.'],done:['Chiều cuối tuần ra hồ câu với bố nhé. Bố để sẵn hai cái ghế rồi.'],end:['Lạ thật, dạo này bố thấy một ngày dài ra, sống được nhiều hơn.']},
+ me:{morning:['Con ăn sáng chưa? Mẹ có xôi đây.'],noon:['Mẹ nấu canh chua, con ở lại ăn với bố mẹ nhé.'],afternoon:['Mẹ đang làm bánh, lát mang về cho Oanh.'],evening:['Về sớm với vợ đi con. Đàn bà cần chồng ở bên hơn là cần tiền.'],late:['Muộn rồi con ạ, về nghỉ đi.'],
+  we:['Cuối tuần cả nhà mình ăn cơm chung là vui nhất.'],r1:['Con Oanh ngoan lắm, con phải thương vợ nhiều vào.'],r2:['Mẹ chỉ mong hai đứa khỏe mạnh, hạnh phúc là đủ.'],done:['Con Oanh làm bánh bò còn ngon hơn mẹ rồi đấy.'],end:['Mẹ nghe bảo đồng hồ khắp thành phố chạy đúng lại rồi. Thế là tốt.']},
+ tuan:{morning:['...Gì vậy? Mấy giờ rồi? Tôi vừa ngủ có 4 tiếng.'],noon:['Đang ăn mì, ông ăn không?'],afternoon:['Quán này yên tĩnh, code vào hẳn.'],evening:['Tối nay ra trận không? Team đang thiếu một người.'],late:['Giờ này mới là giờ vàng của dân code.'],
+  we:['Cuối tuần mà ông còn đi làm à? Bị vắt kiệt rồi.'],r1:['Hồi đại học ông còn chép bài của tôi đấy, nhớ không?'],r2:['Có ông là bạn thân là may mắn lớn nhất của tôi đấy, nói thật.'],done:['Bản demo game của tôi được một hội chợ indie mời trưng bày rồi!'],end:['Sao dạo này tôi code nhanh thế nhỉ? Cứ như có thêm thời gian ấy.']},
+ tam:{morning:['Chào cháu! Hôm nay đến sớm thế.'],noon:['Bác ăn cơm hộp ngay ở cổng, quen rồi.'],afternoon:['Chiều nay trời oi, uống nước nhiều vào cháu.'],evening:['Bố cháu sắp thua bác ván cờ thứ ba rồi, haha.'],late:['Khuya rồi, về ngủ đi cháu.'],
+  we:['Cuối tuần công ty vắng, bác trực một mình cũng buồn.'],r1:['Cháu là người duy nhất ngày nào cũng chào bác đấy.'],r2:['Bác coi cháu như cháu trong nhà rồi.'],done:['Tết này thằng cháu bác về, bác giới thiệu cho cháu nhé.'],end:['Mấy hôm nay camera không còn ghi lại bóng xám nào nữa. Yên tâm rồi.']},
+ mai:{morning:['Sáng sớm đã có khách quen rồi. Cậu uống gì?'],noon:['Trưa đông khách quá, Oanh với chị chạy không kịp.'],afternoon:['Chiều nay chị thử món mới: cà phê muối.'],evening:['Sắp đóng cửa rồi, cậu ngồi thêm chút cũng được.'],late:['Quán đóng cửa rồi cậu ơi.'],
+  we:['Cuối tuần quán đông nhất, cậu ngồi bàn góc nhé.'],r1:['Oanh hay kể về cậu lắm đấy.'],r2:['Cậu với Oanh là cặp đôi dễ thương nhất khu này.'],done:['Bàn góc giờ trống rồi. Vị khách kia không quay lại nữa.'],end:['Lạ nhỉ, đồng hồ treo tường của quán chạy đúng giờ trở lại rồi.']},
+ thoi:{morning:['Bình minh là lúc thời gian dịu dàng nhất.'],noon:['Mặt trời đứng bóng – kim đồng hồ chồng lên nhau, như hai người gặp lại.'],afternoon:['Cậu có nghe thấy không? Tiếng tích tắc của cả thành phố.'],evening:['Thời gian là thứ duy nhất không ai mua lại được.'],late:['Đêm khuya, đồng hồ kêu to hơn. Hay là lòng người yên hơn?'],
+  we:['Cuối tuần, người ta sống chậm lại. Đó mới là phép thuật thật sự.'],r1:['Đừng dừng thời gian để trốn tránh, hãy dùng nó để bảo vệ.'],r2:['Cậu làm ta nhớ đến người giữ đồng hồ đầu tiên.'],done:['Ta đã kể cho cậu tất cả. Phần còn lại cậu tự viết lấy.'],end:['Cậu đã chọn rồi. Giờ hãy sống với lựa chọn đó thật trọn vẹn.']}
 };
-const FROZEN={oanh:'Oanh đứng bất động, lọn tóc lơ lửng giữa không trung. Bạn khẽ vén tóc cho cô ấy – cô sẽ không bao giờ biết.',khoa:'Ly cà phê trên tay Khoa lơ lửng, từng giọt cà phê đóng băng giữa không trung.',tuan:'Tuấn đang há miệng cười dở một câu đùa. Nhìn buồn cười thật.',thoi:'Kỳ lạ thay, Ông Thời khẽ nháy mắt với bạn dù thời gian đang ngừng.'};
+const FROZEN={oanh:'Oanh đứng bất động, lọn tóc lơ lửng giữa không trung. Bạn khẽ vén tóc cho cô ấy – cô sẽ không bao giờ biết.',khoa:'Khoa đứng im, miệng còn đang lẩm nhẩm câu lệnh. Một giọt cà phê đóng băng ngay trên miệng cốc.',tuan:'Tuấn đang há miệng cười dở một câu đùa. Nhìn buồn cười thật.',thoi:'Kỳ lạ thay, Ông Thời khẽ nháy mắt với bạn dù thời gian đang ngừng.',bo:'Bố đứng im, tay còn cầm quân cờ lơ lửng. Bạn nhìn thấy những nếp nhăn mà ngày thường không để ý.',me:'Mẹ dừng lại giữa câu nói, hơi nóng từ nồi canh đứng yên như một dải lụa trắng.',funagai:'Funagai-san đứng im với cuốn sổ tiếng Việt, trên trang giấy là dòng chữ nắn nót: "Cảm ơn".',fukami:'Fukami-san đứng bất động. Trong túi áo, kim đồng hồ bỏ túi của ông vẫn chỉ 4 giờ 12 phút.',tam:'Bác Tâm đứng nghiêm ở cổng, tay giơ lên chào dở. Bạn chào lại dù bác không nhìn thấy.',mai:'Chị Mai đứng im, dòng cà phê đang rót đông cứng thành một sợi chỉ nâu.'};
+const slotOf=m=>m<300?'late':m<660?'morning':m<840?'noon':m<1080?'afternoon':m<1320?'evening':'late';
+function genLine(n){const L=LINES[n.id]||{};const pool=[];const e=n.entry;
+ if(e&&e.lines)pool.push(...e.lines,...e.lines);
+ pool.push(...(L[slotOf(minOfDay())]||[]));
+ if(isWeekend())pool.push(...(L.we||[]));
+ const r=relOf(n.id);if(r>=5)pool.push(...(L.r1||[]));if(r>=12)pool.push(...(L.r2||[]));
+ if(arcDone(n.id))pool.push(...(L.done||[]),...(L.done||[]));
+ if(S.ending)pool.push(...(L.end||[]));
+ if(n.id==='oanh'&&S.flags.toldOanh)pool.push(...L.told);
+ const c=pool.filter(t=>t!==n.last);const t=pick(c.length?c:pool)||'Chào bạn!';n.last=t;return t;}
+
+/* ================== PHẢN ỨNG VỚI CỐT TRUYỆN (mỗi phản ứng chỉ một lần) ================== */
+const REACTS=[
+ {id:'fuk1',who:'fukami',need:()=>past('c1_push'),run:d=>say([{who:'fukami',t:'Hưng-san. Sáng nay tôi vẫn không hiểu sao tủ server lại tự dựng đứng được.'},{who:'fukami',t:'Trong một giây tôi đã nghĩ... thôi bỏ đi. Cảm ơn cậu.'}],d)},
+ {id:'kho1',who:'khoa',need:()=>past('c1_push'),run:d=>say([{who:'khoa',t:'Anh Hưng, em kiểm tra log NTP rồi: đồng hồ server nhảy đúng 3 giây lúc anh vào phòng.'},{who:'khoa',t:'Trùng hợp kỳ lạ thật. Anh không phải siêu nhân đấy chứ, haha?'}],d)},
+ {id:'oan1',who:'oanh',need:()=>past('c1_push')&&!past('c4_save'),run:d=>say([{who:'oanh',t:'Hôm nay mặt anh lạ lắm, cứ như vừa gặp ma ấy.'},{who:'hung',t:'(Mình chưa thể kể với cô ấy... chưa phải lúc này.)'}],d)},
+ {id:'me1',who:'me',need:()=>past('c2_back'),run:d=>say([{who:'me',t:'Đồng hồ treo tường nhà mình tự nhiên chạy chậm, bố con thay pin hai lần rồi vẫn thế.'}],d)},
+ {id:'bo1',who:'bo',need:()=>past('c2_back'),run:d=>say([{who:'bo',t:'Bố đọc báo thấy người ta bảo đồng hồ cả thành phố lệch giây. Thời buổi gì lạ thế không biết.'}],d)},
+ {id:'tam1',who:'tam',need:()=>past('c3_call'),run:d=>say([{who:'tam',t:'Đêm qua bác trực, thấy một bóng người xám đi qua cổng mà camera không ghi lại gì cả.'},{who:'tam',t:'Cháu làm IT, xem giúp bác camera có hỏng không nhé. Mà thôi... cháu cũng cẩn thận đấy.'}],d)},
+ {id:'kho2',who:'khoa',need:()=>past('c3_report'),run:d=>say([{who:'khoa',t:'May mà anh đồng bộ lại switch lõi kịp, không thì xưởng dừng cả ca rồi.'},{who:'khoa',t:'Mà sao anh tìm ra lỗi nhanh thế? Em nhìn đồng hồ thì anh mới vào phòng có... một giây?'}],d)},
+ {id:'fun1',who:'funagai',need:()=>past('c3_report'),run:d=>say([{who:'funagai',t:'Hưng-san, báo cáo sự cố của cậu rất rõ ràng. Tôi đã gửi sang trụ sở Nhật làm mẫu.'}],d)},
+ {id:'mai1',who:'mai',need:()=>past('c4_save'),run:d=>say([{who:'mai',t:'Hôm trước chị thấy Oanh suýt bị xe đâm trước quán, thế mà chớp mắt đã đứng trên vỉa hè.'},{who:'mai',t:'Cậu chạy nhanh thật đấy. Hay là... thôi, chị không hỏi nữa.'}],d)},
+ {id:'tua1',who:'tuan',need:()=>past('c4_save'),run:d=>say([{who:'tuan',t:'Nghe nói hôm trước ông cứu vợ ngoạn mục lắm? Cả khu phố đồn ầm lên.'},{who:'tuan',t:'Kể chi tiết đi, tôi lấy làm tư liệu cho game!'}],d)},
+ {id:'oan2',who:'oanh',need:()=>past('c4_save'),run:d=>say([{who:'oanh',t:'Anh... em cứ nghĩ mãi chuyện hôm đó. Em đang ở giữa đường, rồi tự nhiên đứng trên vỉa hè.'},{who:'oanh',t:'Anh có chuyện gì giấu em không?',ch:[
+   {t:'Kể thật với Oanh về khả năng dừng thời gian',f:()=>{S.flags.toldOanh=true;addRel('oanh',4);say([{who:'hung',t:'Anh có thể dừng thời gian. Nghe điên rồ, nhưng hôm đó anh đã dừng nó để đưa em lên vỉa hè.'},{who:'oanh',t:'...Thảo nào anh hay nhìn đồng hồ. Em tin anh.'},{who:'oanh',t:'Nhưng anh hứa với em: đừng bao giờ dùng nó để làm thêm việc mà bỏ quên bản thân, nhé?'}],d);}},
+   {t:'Giữ bí mật, chỉ trấn an cô ấy',f:()=>{addRel('oanh',1);say([{who:'hung',t:'Chắc em hoảng quá nên không nhớ rõ thôi. Anh chỉ chạy nhanh thôi mà.'},{who:'oanh',t:'Ừm... chắc vậy. Dù sao cũng cảm ơn anh.'}],d);}}]}])},
+ {id:'fuk2',who:'fukami',need:()=>!!S.ending,run:d=>say([{who:'fukami',t:'Hưng-san, đêm qua tôi mơ thấy một chiếc đồng hồ đen vỡ tan thành đom đóm. Lạ thật.'}],d)},
+ {id:'bo2',who:'bo',need:()=>!!S.ending,run:d=>say([{who:'bo',t:'Con này, dạo này trông con thư thái hơn hẳn. Bố mừng.'}],d)}
+];
+function reactFor(n){return REACTS.find(r=>r.who===n.id&&!S.seen[r.id]&&r.need());}
+
+/* ================== TUYẾN NHÂN VẬT (nhiệm vụ phụ) ================== */
+const ARC=id=>S.arcs[id]||(S.arcs[id]={s:0,day:-1,data:{},done:false});
+const arcDone=id=>!!(S&&S.arcs&&S.arcs[id]&&S.arcs[id].done);
+const at=(id,...as)=>as.includes(areaOf(N(id)));
+const awake=id=>!N(id).asleep;
+const doing=(id,s)=>{const e=N(id).entry;return !!e&&e.act.includes(s);};
+const dayAfter=id=>dayNum()>ARC(id).day;
+const pp=(id,t)=>({who:id,t});
+const ARCS=[
+ {id:'oanh',npc:'oanh',title:'Tiệm bánh nhỏ của Oanh',unlock:()=>past('c1_push'),lock:'Hoàn thành Chương 1',reward:'Cuối tuần 07:30–09:00, Oanh làm bánh bò ở quán cà phê. Thân thiết Oanh +8.',
+  steps:[
+   {who:['oanh'],hint:'Nói chuyện với Oanh ở nhà vào buổi tối (18:00–22:30).',cond:()=>at('oanh','nhahung')&&inT('18:00','22:30'),
+    run:d=>say([pp('oanh','Anh này... em có chuyện muốn kể, nhưng anh đừng cười nhé.'),pp('oanh','Từ hồi bé em đã mơ có một tiệm bánh nhỏ. Làm ở quán chị Mai, em lại càng muốn.'),pp('oanh','Nhưng em sợ lắm: tiền thuê mặt bằng, rồi lỡ bánh không ai mua thì sao...'),
+     {who:'hung',t:'(Mình nên nói gì?)',ch:[{t:'Anh tin em làm được. Mình bắt đầu từ việc nhỏ thôi.',f:()=>{addRel('oanh',3);say([pp('oanh','Thật không anh? ...Vậy em thử nhé.')],d);}},{t:'Để anh tính thử chi phí rồi hai đứa cùng quyết.',f:()=>{addRel('oanh',2);say([pp('oanh','Anh đúng là dân kỹ thuật, cái gì cũng phải tính trước. Nhưng em thích thế.')],d);}}]}])},
+   {who:['mai'],hint:'Hỏi Chị Mai ở quán cà phê (06:00–21:30).',cond:()=>at('mai','cafe')&&awake('mai'),
+    run:d=>say([pp('mai','Oanh muốn làm bánh à? Chị cũng đang tính để trống góc quầy cạnh cửa sổ.'),pp('mai','Nhưng muốn bán ở quán chị thì phải có một món "đinh", ăn một lần là nhớ.'),pp('hung','(Bánh bò thốt nốt của mẹ mình... ngon nhất xóm.)'),pp('mai','Cứ mang công thức tới, sáng cuối tuần chị nhường góc quầy cho Oanh.')],()=>{addRel('mai',2);d();})},
+   {who:['me'],hint:'Xin công thức bánh của Mẹ (Mẹ đang thức, ở nhà bố mẹ hoặc sang chơi nhà bạn cuối tuần).',cond:()=>awake('me')&&at('me','parents','nhahung'),
+    run:d=>say([pp('me','Bánh bò thốt nốt à? Công thức này của bà ngoại con, mẹ giữ mấy chục năm rồi.'),pp('me','Bí quyết là ủ bột đủ sáu tiếng, không được vội. Làm bánh cũng như sống – vội là hỏng.'),pp('me','Mẹ chép ra đây. Bảo con Oanh cuối tuần sang, mẹ dạy tận tay.'),{who:null,t:'Bạn nhận được: Công thức bánh bò của bà ngoại.'}],()=>{addRel('me',3);d();})},
+   {who:['oanh'],hint:'Mang công thức về cho Oanh ở nhà (18:00–22:30).',cond:()=>at('oanh','nhahung')&&inT('18:00','22:30'),
+    run:d=>say([pp('oanh','Đây là... công thức của bà ngoại? Mẹ cho em thật sao?'),pp('hung','Chị Mai đồng ý nhường cho em góc quầy vào sáng cuối tuần rồi đấy.'),pp('oanh','Anh... anh lo hết cả rồi à?'),{who:null,t:'Oanh ôm chầm lấy bạn. Lần đầu tiên sau nhiều tuần, bạn thấy mình không cần dừng thời gian – vì khoảnh khắc này đã đủ trọn vẹn.'}],()=>{addRel('oanh',8);d();})}]},
+ {id:'khoa',npc:'khoa',title:'Kỳ thi CCNP của Khoa',unlock:()=>past('c1_push'),lock:'Hoàn thành Chương 1',reward:'Khoa đỗ CCNP. Thân thiết Khoa +5 đến +9.',
+  steps:[
+   {who:['khoa'],hint:'Gặp Khoa ở YKK vào ngày thường (07:00–17:00).',cond:()=>isYKK(areaOf(N('khoa')))&&!isWeekend()&&inT('07:00','17:00'),
+    run:d=>say([pp('khoa','Anh Hưng... em đăng ký thi lại CCNP rồi. Lần trước em trượt vì phần OSPF.'),pp('khoa','Em sợ lại trượt, mọi người trong phòng sẽ nghĩ em không đủ trình.'),
+     {who:'hung',t:'(Mình nên nói gì?)',ch:[{t:'Tối nay anh qua chung cư kèm em ôn bài.',f:()=>{addRel('khoa',3);say([pp('khoa','Thật ạ? Tối em ở nhà ôn bài, anh qua lúc nào cũng được!')],d);}},{t:'Trượt một lần có sao đâu, anh trượt CCNA hai lần đấy.',f:()=>{addRel('khoa',2);say([pp('khoa','Thật ạ? Haha, em thấy nhẹ cả người. Tối anh qua chỉ em vài chỗ nhé.')],d);}}]}])},
+   {who:['khoa'],hint:'Ôn bài cùng Khoa khi cậu ấy đang "Ôn thi CCNP" ở Khu chung cư (tối ngày thường, hoặc cuối tuần).',cond:()=>at('khoa','apt')&&doing('khoa','Ôn thi'),
+    run:d=>say([pp('khoa','Anh hỏi bài em đi... à không, em hỏi anh: bầu DR trong OSPF thì xét cái gì trước hả anh?'),
+     {who:'hung',t:'(Chọn câu giải thích đúng cho Khoa)',ch:[{t:'Router ID cao nhất.',f:()=>{addRel('khoa',1);say([pp('khoa','Ơ... em nhớ là xét Priority trên interface trước, hòa mới so Router ID chứ anh? Để em tra lại tài liệu.'),{who:null,t:'Hai anh em ôn bài tới khuya.'}],()=>{S.min+=60;d();});}},
+      {t:'Priority cao nhất trên interface; hòa thì so Router ID.',f:()=>{ARC('khoa').data.good=true;addRel('khoa',4);say([pp('khoa','À đúng rồi! Priority trước, hòa mới so Router ID. Em nhớ rồi!'),{who:null,t:'Hai anh em ôn bài tới khuya.'}],()=>{S.min+=60;d();});}},
+      {t:'Địa chỉ IP thấp nhất.',f:()=>{addRel('khoa',1);say([pp('khoa','Ủa, IP thấp nhất là... không phải đâu anh. Anh buồn ngủ rồi à? Haha.'),{who:null,t:'Hai anh em ôn bài tới khuya.'}],()=>{S.min+=60;d();});}}]}])},
+   {who:['khoa'],hint:'Hỏi kết quả thi của Khoa (từ ngày hôm sau).',cond:()=>dayAfter('khoa')&&awake('khoa'),
+    run:d=>say([pp('khoa',ARC('khoa').data.good?'Anh Hưng! Em đỗ CCNP rồi! Câu bầu DR ra đúng như hôm anh kèm em!':'Em đỗ rồi anh ơi! Sát nút thôi, may mà hôm đó em tự tra lại phần DR.'),pp('khoa','Tối nay em mời anh trà sữa nhé! Lần này em không ôn bài nữa đâu.')],()=>{addRel('khoa',5);d();})}]},
+ {id:'fukami',npc:'fukami',title:'Chiếc đồng hồ của cha',unlock:()=>past('c2_back'),lock:'Hoàn thành Chương 2',reward:'Đồng hồ của cha Fukami chạy lại. Thân thiết Fukami +8.',
+  steps:[
+   {who:['fukami'],hint:'Gặp Fukami-san đang ngắm tháp đồng hồ ở công viên (17:30–19:00 ngày thường, 11:00–16:00 cuối tuần).',cond:()=>at('fukami','park'),
+    run:d=>say([pp('fukami','Hưng-san. Cậu cũng thích tháp đồng hồ này à?'),pp('fukami','Cha tôi là thợ sửa đồng hồ ở Osaka. Ông có một chiếc đồng hồ bỏ túi không bao giờ rời người.'),pp('fukami','Nó dừng lại đúng lúc cha tôi mất: 4 giờ 12 phút. Tôi chưa bao giờ dám mang đi sửa.'),pp('fukami','Kỳ lạ là... mỗi khi đứng gần tháp này, tôi có cảm giác kim giây khẽ rung.')],d)},
+   {who:['thoi'],hint:'Hỏi Ông Thời về chiếc đồng hồ bỏ túi.',cond:()=>!!S.flags.thoi,
+    run:d=>say([pp('thoi','Đồng hồ của người thợ già ở Osaka à... Nó không hỏng đâu, cậu.'),pp('thoi','Có những chiếc đồng hồ giữ lại khoảnh khắc cuối cùng của chủ nhân. Chỉ người bước được trong thời gian ngừng trôi mới thấy.'),pp('thoi','Hãy dừng thời gian khi đứng cạnh Fukami ở công viên. Cậu sẽ hiểu.')],d)},
+   {who:['fukami'],stop:true,hint:'Dừng thời gian (T) rồi nói chuyện với Fukami-san ở công viên.',cond:()=>at('fukami','park'),
+    run:d=>say([{who:null,t:'Trong thế giới ngừng trôi, chiếc đồng hồ trong túi áo Fukami-san phát ra ánh sáng vàng nhạt.'},{who:null,t:'Bạn thấy một hình ảnh mờ: người thợ già cúi xuống bàn làm việc, khắc dòng chữ cuối cùng lên mặt trong nắp đồng hồ: "Đừng sống vội, con trai."'},{who:null,t:'Bạn khẽ vặn núm lên dây cót. Tích... tắc... Hãy để thời gian trôi lại rồi nói chuyện với ông.'}],d)},
+   {who:['fukami'],hint:'Cho thời gian trôi lại, rồi nói chuyện với Fukami-san.',cond:()=>at('fukami','park'),
+    run:d=>say([pp('fukami','Hưng-san... nó chạy rồi. Đồng hồ của cha tôi chạy lại rồi.'),pp('fukami','Mặt trong nắp có một dòng chữ tôi chưa từng thấy: "Đừng sống vội, con trai."'),pp('fukami','Tôi không biết cậu đã làm gì. Nhưng cảm ơn cậu.')],()=>{addRel('fukami',8);d();})}]},
+ {id:'funagai',npc:'funagai',title:'Bài phát biểu tiếng Việt',unlock:()=>past('c1_push'),lock:'Hoàn thành Chương 1',reward:'Funagai-san phát biểu thành công. Thân thiết Funagai +6 đến +9.',
+  steps:[
+   {who:['funagai'],hint:'Gặp Funagai-san ở YKK (ngày thường 07:00–17:30) hoặc quán cà phê (17:30–19:00).',cond:()=>(isYKK(areaOf(N('funagai')))||at('funagai','cafe'))&&awake('funagai'),
+    run:d=>say([pp('funagai','Hưng-san, tôi có việc riêng muốn nhờ.'),pp('funagai','Tiệc cuối năm, tôi muốn phát biểu bằng tiếng Việt để cảm ơn mọi người. Nhưng tôi sợ nói sai, mọi người sẽ cười.'),
+     {who:'hung',t:'(Mình nên nói gì?)',ch:[{t:'Em sẽ giúp anh luyện tập.',f:()=>{addRel('funagai',3);say([pp('funagai','Cảm ơn cậu. Chiều nào tôi cũng ở quán cà phê từ 17:30.')],d);}},{t:'Mọi người sẽ cảm động lắm, anh cứ thử đi.',f:()=>{addRel('funagai',2);say([pp('funagai','Cậu nghĩ vậy sao? Vậy hãy giúp tôi sửa câu chữ nhé. Tôi ở quán cà phê từ 17:30.')],d);}}]}])},
+   {who:['funagai'],hint:'Luyện tiếng Việt với Funagai-san ở quán cà phê (ngày thường 17:30–19:00).',cond:()=>at('funagai','cafe')&&doing('funagai','tiếng Việt'),
+    run:d=>say([pp('funagai','Tôi đã viết câu mở đầu. Câu nào nghe tự nhiên nhất?'),
+     {who:'hung',t:'(Chọn câu tự nhiên nhất)',ch:[{t:'"Cảm ơn mọi người đã vất vả suốt một năm qua."',f:()=>{ARC('funagai').data.good=true;addRel('funagai',3);say([pp('funagai','"Cảm ơn mọi người đã vất vả suốt một năm qua"... Được rồi, tôi sẽ luyện câu này mỗi tối!')],d);}},
+      {t:'"Cảm ơn mọi người đã vất vả cả năm nay rồi ạ nhé."',f:()=>{addRel('funagai',1);say([pp('hung','À... câu này hơi thừa chữ. Anh nói "đã vất vả suốt một năm qua" là đẹp nhất ạ.'),pp('funagai','Tiếng Việt khó thật. Cảm ơn cậu đã sửa.')],d);}},
+      {t:'"Mọi người làm việc vất vả, cảm ơn."',f:()=>{addRel('funagai',1);say([pp('hung','Câu này hơi cứng ạ. Anh nói "Cảm ơn mọi người đã vất vả suốt một năm qua" nhé.'),pp('funagai','À, như vậy mềm mại hơn nhiều.')],d);}}]}])},
+   {who:['funagai'],hint:'Gặp lại Funagai-san ở YKK vào ngày hôm sau.',cond:()=>dayAfter('funagai')&&isYKK(areaOf(N('funagai'))),
+    run:d=>say([{who:null,t:'Sáng nay, Funagai-san đọc thử bài phát biểu trong buổi họp giao ban.'},{who:null,t:'Cả phòng im lặng một giây, rồi vỗ tay rất lâu. Khoa còn huýt sáo.'},pp('funagai',ARC('funagai').data.good?'Hưng-san, mọi người đã cười... nhưng là cười vui. Cảm ơn cậu.':'Tôi nói vấp vài chỗ, nhưng mọi người vẫn vỗ tay. Cảm ơn cậu, Hưng-san.')],()=>{addRel('funagai',ARC('funagai').data.good?6:4);addRel('khoa',1);d();})}]},
+ {id:'bo',npc:'bo',title:'Những buổi tối đã lỡ',unlock:()=>past('c3_report'),lock:'Hoàn thành Chương 3',reward:'Chiều cuối tuần 15:00–17:30, Bố câu cá bên hồ công viên. Thân thiết Bố +6.',
+  steps:[
+   {who:['bo'],hint:'Nói chuyện với Bố (ở nhà bố mẹ, hoặc ván cờ ở công viên 17:30–19:30).',cond:()=>awake('bo')&&at('bo','parents','park','nhahung'),
+    run:d=>say([pp('bo','Con này... dạo này con có hay về muộn không?'),pp('bo','Hồi con học lớp 3, con diễn văn nghệ ở trường. Bố hứa sẽ đến. Hôm đó bố ở lại xưởng sửa máy tới tối.'),pp('bo','Con khóc cả đêm. Bố nhớ mãi chuyện đó.'),
+     {who:'hung',t:'(Mình nên nói gì?)',ch:[{t:'Con không còn giận bố nữa đâu.',f:()=>{addRel('bo',3);say([pp('bo','...Ừ. Cảm ơn con.')],d);}},{t:'Con đang làm y hệt bố ngày xưa, phải không bố?',f:()=>{addRel('bo',2);say([pp('bo','Bố không muốn con lặp lại chuyện của bố. Nhớ lấy điều đó.')],d);}}]}])},
+   {who:['tam'],hint:'Hỏi Bác Tâm về Bố (Bác Tâm trực cổng YKK ban ngày, chơi cờ ở công viên 17:30–19:30).',cond:()=>awake('tam'),
+    run:d=>say([pp('tam','Bố cháu à? Ông ấy chơi cờ dở lắm, haha.'),pp('tam','Nhưng ván nào ông ấy cũng kể về cháu: thằng con làm kỹ sư mạng ở công ty Nhật, giỏi lắm.'),pp('tam','Ông ấy chỉ tiếc một điều: ngày xưa ít đi chơi với cháu. Có lần ông bảo muốn rủ cháu đi câu cá mà ngại.')],()=>{addRel('tam',2);d();})},
+   {who:['bo'],hint:'Rủ Bố đi câu cá.',cond:()=>awake('bo'),
+    run:d=>say([pp('hung','Bố ơi, chiều cuối tuần này bố con mình ra hồ công viên câu cá nhé?'),pp('bo','Câu cá à? ...Được! Bố còn nguyên bộ cần từ hồi con bé xíu.'),{who:null,t:'Từ nay, chiều thứ Bảy và Chủ nhật (15:00–17:30), Bố sẽ ngồi câu cá bên hồ công viên.'}],()=>{addRel('bo',6);d();})}]},
+ {id:'tuan',npc:'tuan',title:'Dự án game của Tuấn',unlock:()=>past('c1_push'),lock:'Hoàn thành Chương 1',reward:'Tuấn có đồng đội cuối tuần. Thân thiết Tuấn +9 đến +12.',
+  steps:[
+   {who:['tuan'],hint:'Gặp Tuấn khi cậu ấy đang thức (ở nhà Tuấn, hoặc quán cà phê 13:00–16:00).',cond:()=>awake('tuan')&&at('tuan','tuan','cafe'),
+    run:d=>say([pp('tuan','Ông Hưng! Tôi đang làm một game pixel, nhân vật chính có thể... dừng thời gian. Nghe ngầu không?'),pp('hung','(Mình suýt sặc nước.)'),pp('tuan','Tôi đang bí cốt truyện. Theo ông, nhân vật nên dùng sức mạnh để làm gì?'),
+     {who:'hung',t:'(Mình nên nói gì?)',ch:[{t:'Để bảo vệ người mình thương.',f:()=>{ARC('tuan').data.idea='protect';addRel('tuan',3);say([pp('tuan','Hay! Ấm áp mà vẫn kịch tính. Chốt!')],d);}},{t:'Để có thêm thời gian làm việc.',f:()=>{ARC('tuan').data.idea='work';addRel('tuan',2);say([pp('tuan','Nghe hơi buồn nhỉ... Nhưng nếu cuối truyện nhân vật nhận ra mình sai thì hay đấy!')],d);}}]}])},
+   {who:['tuan'],hint:'Chơi thử bản demo ở nhà Tuấn (từ ngày hôm sau).',cond:()=>dayAfter('tuan')&&at('tuan','tuan')&&awake('tuan'),
+    run:d=>say([pp('tuan','Bản demo xong rồi! Ông chơi thử đi.'),{who:null,t:'Bạn chơi thử. Nhân vật trong game liên tục bị kẹt vào góc tường.'},
+     {who:'hung',t:'(Góp ý thế nào?)',ch:[{t:'Lỗi va chạm ở góc tường – cho nhân vật trượt dọc mép.',f:()=>{addRel('tuan',3);say([pp('tuan','Đúng là dân kỹ thuật! Sửa xong rồi, mượt hẳn.')],d);}},{t:'Game hay lắm, không có lỗi gì.',f:()=>{addRel('tuan',1);say([pp('tuan','Thật không? Tôi thấy nó kẹt suốt mà... Thôi để tôi tự sửa.')],d);}}]}])},
+   {who:['tuan'],hint:'Nghe đề nghị của Tuấn.',cond:()=>awake('tuan'),
+    run:d=>say([pp('tuan','Hưng, nói thật nhé: nghỉ YKK về làm studio game với tôi không? Ông lo mảng server, tôi lo game.'),
+     {who:'hung',t:'(Trả lời Tuấn)',ch:[{t:'Tôi yêu công việc ở YKK. Nhưng tôi sẽ test game cho ông mỗi cuối tuần.',f:()=>{addRel('tuan',5);say([pp('tuan','Chốt! Đồng đội cuối tuần. Tôi sẽ ghi tên ông vào phần cảm ơn.')],d);}},{t:'Cho tôi thêm thời gian suy nghĩ.',f:()=>{addRel('tuan',4);say([pp('tuan','Ừ, ông cứ từ từ. Đừng dừng thời gian để nghĩ là được, haha.'),pp('hung','(...Cậu ấy đùa thôi, đúng không?)')],d);}}]}])}]},
+ {id:'tam',npc:'tam',title:'Lá thư từ Nhật Bản',unlock:()=>past('c1_push'),lock:'Hoàn thành Chương 1',reward:'Bác Tâm biết tin cháu nội. Thân thiết Bác Tâm +6.',
+  steps:[
+   {who:['tam'],hint:'Gặp Bác Tâm ở cổng YKK (05:45–17:30).',cond:()=>at('tam','gate')&&awake('tam'),
+    run:d=>say([pp('tam','Cháu Hưng, cháu biết tiếng Nhật không?'),pp('tam','Thằng cháu nội bác đi du học ở Nhật, nó gửi thư tay về, viết toàn chữ Nhật. Bác đọc chẳng hiểu gì.'),pp('tam','Bác ngại nhờ mấy sếp Nhật lắm... Cháu giúp bác được không?')],d)},
+   {who:['fukami','funagai'],hint:'Nhờ Fukami-san hoặc Funagai-san dịch lá thư.',cond:()=>awake('fukami')||awake('funagai'),
+    run:(d,n)=>say([pp(n.id,'Để tôi xem nào...'),pp(n.id,'Cậu bé viết: "Ông ơi, cháu được học bổng toàn phần rồi. Tết này cháu về, cháu sẽ đứng gác cổng cùng ông một ngày."'),pp(n.id,'Một lá thư rất đẹp. Hãy gửi lời chúc mừng của tôi tới bác ấy.')],()=>{addRel(n.id,2);d();})},
+   {who:['tam'],hint:'Đọc thư cho Bác Tâm.',cond:()=>awake('tam'),
+    run:d=>say([pp('tam','...Thằng bé được học bổng rồi à?'),pp('tam','Ngày nó đi, bác còn sợ nó không theo nổi. Giờ nó lại muốn đứng gác cùng bác...'),pp('tam','Cảm ơn cháu. Mai bác pha trà mời cả hai ông sếp Nhật.')],()=>{addRel('tam',6);addRel('funagai',1);addRel('fukami',1);d();})}]},
+ {id:'mai',npc:'mai',title:'Vị khách lúc 9 giờ tối',unlock:()=>past('c3_report'),lock:'Hoàn thành Chương 3',reward:'Năng lượng thời gian tối đa +10. Thân thiết Chị Mai +3.',
+  steps:[
+   {who:['mai'],hint:'Nói chuyện với Chị Mai ở quán cà phê (06:00–21:30).',cond:()=>at('mai','cafe')&&awake('mai'),
+    run:d=>say([pp('mai','Cậu Hưng, có chuyện này kỳ lắm. Tối nào cũng có một vị khách mặc đồ xám ghé quán lúc 9 giờ.'),pp('mai','Anh ta gọi một ly cà phê sữa đá ít đường – y hệt món của cậu – rồi ngồi ở bàn góc, không uống.'),pp('mai','Lạ nhất là... ly cà phê ấy không bao giờ tan đá.')],()=>{addRel('mai',1);d();})},
+   {obj:'cafeTable',hint:'Dừng thời gian ở bàn góc quán cà phê (20:30–21:30), rồi kiểm tra ly cà phê.',cond:()=>inT('20:30','21:30'),
+    run:d=>say([{who:null,t:'Trong thời gian ngừng trôi, ly cà phê trên bàn góc vẫn bốc hơi lạnh – như thể nó thuộc về một dòng thời gian khác.'},{who:null,t:'Dưới đáy ly có một mẩu giấy: "Đ.Q.H – còn 10 năm. Đừng quên lời hứa đi dạo."'}],d)},
+   {who:['thoi'],hint:'Kể cho Ông Thời về mẩu giấy.',cond:()=>!!S.flags.thoi,
+    run:d=>say(S.ending?[pp('thoi','Cậu đã gặp người viết mẩu giấy ấy rồi, phải không? Hắn để lại lời nhắc cuối cùng cho cậu.'),pp('thoi','Giữ lấy lời hứa đi dạo đó. Nó đáng giá hơn mọi giây cậu dừng lại.')]:[pp('thoi','Người để lại mẩu giấy ấy biết cậu rõ hơn ai hết.'),pp('thoi','Có những lời nhắn được gửi ngược dòng thời gian, khi người gửi không còn đường quay lại.'),pp('thoi','Hãy giữ lấy lời hứa đó, cậu Hưng.')],()=>{S.maxChrono+=10;S.chrono=S.maxChrono;addRel('mai',2);d();})}]},
+ {id:'thoi',npc:'thoi',title:'Biên niên sử Người Giữ Đồng Hồ',unlock:()=>past('c2_back'),lock:'Hoàn thành Chương 2',reward:'Năng lượng thời gian tối đa +20.',
+  steps:[
+   {who:['thoi'],hint:'Hỏi Ông Thời về những người giữ đồng hồ trước đây.',cond:()=>true,
+    run:d=>say([pp('thoi','Người giữ đồng hồ đầu tiên của thành phố là một người lái đò. Ông dừng thời gian để cứu một đứa trẻ rơi xuống sông.'),pp('thoi','Từ đó, sức mạnh truyền qua những người biết dừng lại vì người khác.')],d)},
+   {who:['thoi'],hint:'Quay lại gặp Ông Thời vào ngày hôm sau.',cond:()=>dayAfter('thoi'),
+    run:d=>say([pp('thoi','Người thứ tư là một bác sĩ. Bà dừng thời gian mỗi đêm để cứu thêm bệnh nhân.'),pp('thoi','Đến năm năm mươi tuổi, bà nhận ra mình đã sống gấp đôi số giờ của người khác – và chẳng còn ai bên cạnh.'),pp('thoi','Sức mạnh này có giá, cậu Hưng. Giá của nó là chính thời gian của cậu.')],d)},
+   {who:['thoi'],hint:'Gặp Ông Thời vào buổi tối (19:00–24:00) của một ngày sau đó.',cond:()=>dayAfter('thoi')&&inT('19:00','24:00'),
+    run:d=>say([pp('thoi','Còn ta... ta là người giữ đồng hồ thứ bảy. Ta đã dừng thời gian lâu đến mức quên mất tuổi của mình.'),pp('thoi','Ta ở lại bên tháp này để những người như cậu không phải cô đơn khi lần đầu thấy thế giới đứng yên.'),pp('thoi','Nhận lấy chút năng lượng của ta. Hãy dùng nó cho những điều đáng giá.')],()=>{S.maxChrono+=20;S.chrono=S.maxChrono;d();})}]}
+];
+const arcOpen=a=>a.unlock();
+function arcStep(a){const st=ARC(a.id);return st.done?null:a.steps[st.s];}
+function finishStep(a){const st=ARC(a.id);st.s++;st.day=dayNum();if(st.s>=a.steps.length){st.done=true;toast('<b>Hoàn thành tuyến nhân vật:</b> '+a.title+'<br><span class="sm">'+a.reward+'</span>',6000);}else toast('Tuyến <b>'+a.title+'</b>: '+a.steps[st.s].hint,5000);updateObj();saveGame();}
+// tìm bước tuyến có thể thực hiện với NPC này ngay lúc này
+function arcFor(n){if(!S.started)return null;for(const a of ARCS){if(!arcOpen(a))continue;const s=arcStep(a);if(!s||!s.who||!s.who.includes(n.id))continue;if(!!s.stop!==!!S.stopped)continue;if(n.asleep&&!s.stop)continue;if(s.cond())return {a,s};}return null;}
+// NPC có "chuyện cần kể" (để vẽ dấu !)
+function hasNews(n){if(!npcVisible(n)||n.asleep)return false;const st=STEP();if(st.talk&&st.talk[n.id])return false;if(arcFor(n))return true;return !S.stopped&&!!reactFor(n);}
+
+/* ================== TƯƠNG TÁC ================== */
 function npcVisible(n){return n.id!=='thoi'||S.flags.thoi;}
 function talkNPC(n){
  const st=STEP();if(st.talk&&st.talk[n.id]&&!(S.stopped&&n.id!=='thoi')){st.talk[n.id]();return;}
  if(S.story==='c4_save'&&n.id==='oanh'){if(S.stopped&&!S.flags.oanhSafe){say([{who:'hung',t:'Anh sẽ không để mất em đâu.'},{who:null,t:'Bạn nhẹ nhàng đưa Oanh lên vỉa hè, rồi đỡ lại chiếc túi xách đang lơ lửng của cô.'}],()=>{const o=N('oanh');o.force={x:23,y:24};o.x=23*TS+8;o.y=24*TS+11;o.tkey='23,24';S.flags.oanhSafe=true;updateObj();toast('Oanh đã an toàn. Nhấn T để thời gian trôi tiếp.');});}else if(!S.stopped)toast('Không kịp nữa! Dừng thời gian ngay!');return;}
+ const arc=arcFor(n);if(arc){arc.s.run(()=>finishStep(arc.a),n);return;}
  if(S.stopped){say([{who:null,t:FROZEN[n.id]||(LOOKS[n.id].n+' đứng bất động như một bức tượng.')}]);return;}
- const d=dayNum();let extra=false;if(S.talked[n.id]!==d){S.talked[n.id]=d;S.rel[n.id]=(S.rel[n.id]||0)+1;extra=true;}
- const m=minOfDay();let t=pick(LINES[n.id]||['Chào bạn!']);if(m>=1320||m<300)t='Muộn rồi, về nghỉ ngơi đi kẻo mai mệt.';
- say([{who:n.id,t}]);if(extra)toast(LOOKS[n.id].n+' (Thân thiết +1)',1800);}
-function nearNPC(){let best=null,bd=26;for(const n of NPCS){if(!npcVisible(n))continue;const d=dist(n,P);if(d<bd){bd=d;best=n;}}return best;}
+ if(n.asleep){say([{who:null,t:n.id==='oanh'?'Oanh đang ngủ, hơi thở đều đều. Bạn khẽ kéo chăn đắp lại cho cô ấy.':LOOKS[n.id].n+' đang ngủ say. Bạn không nỡ đánh thức.'}]);return;}
+ const rc=reactFor(n);if(rc){S.seen[rc.id]=1;rc.run(()=>saveGame());return;}
+ if(n.path&&n.path.length>5&&!n.force){const t=targetOf(n);say([{who:n.id,t:'Mình đang đi tới '+areaName(TP(t.x,t.y))+' ('+lf(actOf(n))+'), nói chuyện sau nhé!'}]);return;}
+ const d=dayNum();let extra=false;if(S.talked[n.id]!==d){S.talked[n.id]=d;addRel(n.id,1);extra=true;}
+ say([{who:n.id,t:genLine(n)}]);if(extra)toast(LOOKS[n.id].n+' (Thân thiết +1)',1800);}
+function nearNPC(){let best=null,bd=1e9;for(const n of NPCS){if(!npcVisible(n))continue;const d=dist(n,P);if(d>=26)continue;const sc=d-(hasNews(n)?8:0);if(sc<bd){bd=sc;best=n;}}return best;}
 function nearTile(types){const t=tileOf(P);const fx={left:-1,right:1,up:0,down:0}[P.dir],fy={left:0,right:0,up:-1,down:1}[P.dir];const order=[[fx,fy],[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];for(const o of order){const x=t.x+o[0],y=t.y+o[1];if(types.includes(gt(x,y)))return {x,y,t:gt(x,y)};}return null;}
+function cafeTableStep(){const a=ARCS.find(x=>x.id==='mai');if(!arcOpen(a))return null;const s=arcStep(a);if(!s||s.obj!=='cafeTable'||!S.stopped||!s.cond())return null;return dist(P,TP(27,11))<30?{a,s}:null;}
 function interactTarget(){
  const sid=S.story;
  if(sid==='c1_push'&&dist(P,TP(55,5))<34)return {k:'rack',label:'Đẩy tủ server'};
  if(sid==='c3_clues'&&S.stopped){const c=CLUES.find(c=>!S.clues[c.id]&&dist(P,TP(c.x,c.y))<30);if(c)return {k:'clue',c,label:'Kiểm tra vết nứt thời gian'};}
- const n=nearNPC();if(n)return {k:'npc',n,label:'Nói chuyện với '+LOOKS[n.id].n};
+ const ct=cafeTableStep();if(ct)return {k:'arcobj',arc:ct,label:'Kiểm tra ly cà phê đóng băng'};
+ const n=nearNPC();if(n)return {k:'npc',n,label:(hasNews(n)?'(!) ':'')+(n.asleep?'Nhìn '+LOOKS[n.id].n+' (đang ngủ)':'Nói chuyện với '+LOOKS[n.id].n+' · '+lf(actOf(n)))};
  const tl=nearTile([11,24,12,27,15,23,25,18]);if(tl){const LB={11:'Ngủ',24:'Dùng máy tính',12:'Xem tủ server',27:'Bắt xe đưa đón',15:'Xem tháp đồng hồ',23:'Nấu ăn',25:'Xem kệ đồ',18:'Xem máy móc'};return {k:'tile',tl,label:LB[tl.t]};}
  return null;}
 function interact(){
@@ -463,9 +681,10 @@ function interact(){
  if(DLG.active){advance();return;}if(MODAL)return;
  const it=interactTarget();if(!it)return;
  if(it.k==='rack'){say([{who:'hung',t:'Mọi thứ... đứng yên? Mình là người duy nhất còn cử động?'},{who:null,t:'Bạn dồn sức đẩy tủ server về vị trí cũ và siết chặt chốt khóa.'}],()=>{S.flags.rackFall=false;resumeTime();
-  say([{who:'fukami',t:'...Hả? Tôi tưởng nó đổ rồi chứ. Hưng-san, cậu vừa ở tận cửa mà?'},{who:'hung',t:'Em... chạy nhanh thôi ạ. Anh không sao chứ?'},{who:'fukami',t:'Không sao. Cảm ơn cậu. Nhưng kỳ lạ thật – đồng hồ server vừa nhảy thêm 3 giây nữa.'},{who:null,t:'Điện thoại bạn rung lên. Tin nhắn từ một số lạ: "Tháp đồng hồ công viên. Cậu đã thức tỉnh."'}],()=>{N('fukami').force=null;N('khoa').force=null;go('c1_tower');});});return;}
+  say([{who:'fukami',t:'...Hả? Tôi tưởng nó đổ rồi chứ. Hưng-san, cậu vừa ở tận cửa mà?'},{who:'hung',t:'Em... chạy nhanh thôi ạ. Anh không sao chứ?'},{who:'fukami',t:'Không sao. Cảm ơn cậu. Nhưng kỳ lạ thật – đồng hồ server vừa nhảy thêm 3 giây nữa.'},{who:null,t:'Điện thoại bạn rung lên. Tin nhắn từ một số lạ: "Tháp đồng hồ công viên. Cậu đã thức tỉnh."'}],()=>{N('fukami').force=null;N('khoa').force=null;S.seen.fuk1=1;go('c1_tower');});});return;}
  if(it.k==='clue'){S.clues[it.c.id]=true;say([{who:null,t:it.c.t}],updateObj);return;}
- if(it.k==='npc'){const n=it.n;if(!S.stopped){n.dir=Math.abs(P.x-n.x)>Math.abs(P.y-n.y)?(P.x>n.x?'right':'left'):(P.y>n.y?'down':'up');}talkNPC(n);return;}
+ if(it.k==='arcobj'){it.arc.s.run(()=>finishStep(it.arc.a));return;}
+ if(it.k==='npc'){const n=it.n;if(!S.stopped&&!n.asleep){n.dir=Math.abs(P.x-n.x)>Math.abs(P.y-n.y)?(P.x>n.x?'right':'left'):(P.y>n.y?'down':'up');}talkNPC(n);return;}
  const tl=it.tl;
  if(tl.t===11){if(S.stopped){toast('Không thể ngủ khi thời gian đang ngừng.');return;}if(['c1_push','c4_save','c5_chase','c5_reveal'].includes(S.story)){toast('Bây giờ không phải lúc để ngủ!');return;}
   say([{who:null,t:'Bạn muốn ngủ tới 06:00 sáng hôm sau?',ch:[{t:'Ngủ',f:()=>{const m=minOfDay();S.min=(m>=360?dayNum()+1:dayNum())*1440+360;S.chrono=S.maxChrono;snapNPCs();say([{who:null,t:'Bạn ngủ một giấc thật ngon. '+WD[dayNum()%7]+', 06:00.'}]);saveGame();}},{t:'Thôi',f:()=>{}}]}]);return;}
@@ -483,17 +702,30 @@ function movePlayer(dt){
  P.moving=false;
  if(l>0.15){P.path=null;P.autoTalk=null;vx/=Math.max(1,l);vy/=Math.max(1,l);const sp=76;const nx=P.x+vx*sp*dt,ny=P.y+vy*sp*dt;let mv=false;
   if(!blocked(nx,P.y)){P.x=nx;mv=true;}if(!blocked(P.x,ny)){P.y=ny;mv=true;}
-  if(!mv){// trượt dọc mép tường để không bị kẹt góc
-   const cx=Math.floor(P.x/TS)*TS+8,cy=Math.floor(P.y/TS)*TS+11;if(Math.abs(vx)>Math.abs(vy)){const ny2=P.y+Math.sign(cy-P.y)*Math.min(Math.abs(cy-P.y),sp*dt);if(!blocked(P.x,ny2))P.y=ny2;}else{const nx2=P.x+Math.sign(cx-P.x)*Math.min(Math.abs(cx-P.x),sp*dt);if(!blocked(nx2,P.y))P.x=nx2;}}
+  if(!mv){const cx=Math.floor(P.x/TS)*TS+8,cy=Math.floor(P.y/TS)*TS+11;if(Math.abs(vx)>Math.abs(vy)){const ny2=P.y+Math.sign(cy-P.y)*Math.min(Math.abs(cy-P.y),sp*dt);if(!blocked(P.x,ny2))P.y=ny2;}else{const nx2=P.x+Math.sign(cx-P.x)*Math.min(Math.abs(cx-P.x),sp*dt);if(!blocked(nx2,P.y))P.x=nx2;}}
   if(Math.abs(vx)>Math.abs(vy))P.dir=vx>0?'right':'left';else P.dir=vy>0?'down':'up';P.moving=true;}
  else if(P.path&&P.path.length){P.moving=follow(P,76,dt);if(!P.path.length){P.path=null;if(P.autoTalk){const n=N(P.autoTalk);P.autoTalk=null;if(n&&dist(n,P)<30)interact();}}}
  if(P.moving)P.anim+=dt;P.x=clamp(P.x,6,MW*TS-6);P.y=clamp(P.y,6,MH*TS-4);unstick(P);}
-function targetOf(n){if(n.force)return n.force;const m=minOfDay();for(const e of n.sched)if(m>=e[0]&&m<e[1])return {x:e[2],y:e[3]};return n.home;}
-function updateNPCs(dt){for(const n of NPCS){if(!npcVisible(n))continue;const t=targetOf(n);const k=t.x+','+t.y;
+function targetOf(n){if(n.force)return n.force;const e=curEntry(n);return e?{x:e.x,y:e.y}:n.home;}
+function updateNPCs(dt){for(const n of NPCS){if(!npcVisible(n))continue;n.entry=n.force?null:curEntry(n);const t=targetOf(n);const k=t.x+','+t.y;
  if(k!==n.tkey){n.tkey=k;const s=tileOf(n);n.path=bfs(s.x,s.y,t.x,t.y)||[];if(!n.path.length&&dist(n,TP(t.x,t.y))>40){n.x=t.x*TS+8;n.y=t.y*TS+11;}}
+ const arrived=!(n.path&&n.path.length)&&dist(n,TP(t.x,t.y))<40;
+ n.asleep=!!(n.entry&&n.entry.act.startsWith('Ngủ')&&arrived);
  n.moving=false;if(n.script)continue;
  if(n.path&&n.path.length){n.moving=follow(n,44*Math.min(S.speed,3),dt);if(n.moving)n.anim+=dt;}
- else if(!n.still&&!n.force){n.wait-=dt;if(n.wait<=0){n.wait=4+Math.random()*5;const c=nearestFree(t.x+Math.round((Math.random()-.5)*4),t.y+Math.round((Math.random()-.5)*4));if(c&&Math.hypot(c.x-t.x,c.y-t.y)<=3){const s=tileOf(n);n.path=bfs(s.x,s.y,c.x,c.y)||[];}}}}}
+ else if(!n.asleep&&!n.force&&n.entry&&n.entry.wander!==false){n.wait-=dt;if(n.wait<=0){n.wait=4+Math.random()*5;const c=nearestFree(t.x+Math.round((Math.random()-.5)*4),t.y+Math.round((Math.random()-.5)*4));if(c&&Math.hypot(c.x-t.x,c.y-t.y)<=3){const s=tileOf(n);n.path=bfs(s.x,s.y,c.x,c.y)||[];}}}
+ else if(n.asleep)n.dir='down';}}
+/* ---- bong bóng hội thoại giữa các NPC ---- */
+const PAIRS={'bo|tam':['Chiếu tướng!','Nước này hay đấy...','Ông đi nhanh lên!'],'khoa|tuan':['Ván nữa!','Gánh team đi!','GG!'],'me|oanh':['Thêm chút đường nữa con.','Mẹ ơi, nếm thử giúp con.'],'mai|oanh':['Bàn số 3 nhé!','Hai bạc xỉu!'],'funagai|mai':['Cà phê... sữa đá?','Chị Mai, "cảm ơn" đúng không?'],'fukami|funagai':['Hôm nay vất vả rồi.','Báo cáo xong chưa?'],'bo|me':['Bà ơi, trưa nay ăn gì?','Ông tưới rau chưa?'],'bo|oanh':['Con dâu khéo quá!'],'me|tuan':['Tuấn gầy quá, ăn nhiều vào!'],'khoa|mai':['Một trà đào ạ!']};
+const SOLO={tuan:['GG!','Bug nữa rồi...','Thêm một ván!'],khoa:['OSPF... DR... BDR...','Ticket mới!'],thoi:['Tích... tắc...'],bo:['Luống cải tốt quá.'],me:['Bánh sắp chín rồi.'],mai:['Mời quý khách!'],funagai:['Cảm... ơn... nhé.'],fukami:['22 độ, ổn.'],tam:['Mời anh xuất trình thẻ.'],oanh:['Lalala~']};
+const BUB={};let bubT=2;
+function updateBubbles(dt){for(const k in BUB){BUB[k].t-=dt;if(BUB[k].t<=0)delete BUB[k];}bubT-=dt;if(bubT>0)return;bubT=2.5+Math.random()*3;
+ const vis=NPCS.filter(n=>npcVisible(n)&&!n.asleep&&!n.moving&&!n.script&&Math.abs(n.x-P.x)<200&&Math.abs(n.y-P.y)<150&&!BUB[n.id]);if(!vis.length)return;
+ const a=pick(vis);const b=vis.find(o=>o!==a&&dist(o,a)<40);let txt=null;
+ if(b){const key=[a.id,b.id].sort().join('|');txt=pick(PAIRS[key]||['Haha, thật à?','Ừ, đúng rồi.','Kể tiếp đi!']);}
+ else if(SOLO[a.id]&&Math.random()<0.6)txt=pick(SOLO[a.id]);
+ if(txt)BUB[a.id]={text:txt,t:3};}
+const cars0=[];
 const CARCOL=['#c62828','#1565c0','#f9a825','#2e7d32','#6a1b9a','#ef6c00','#eceff1','#455a64','#212121'];
 function onCross(e){return gt(Math.floor(e.x/TS),Math.floor(e.y/TS))===16;}
 function updateCars(dt){
@@ -522,7 +754,7 @@ function update(dt){
  if(S.stopped){if(!S.forced){S.chrono-=dt*drainRate();if(S.chrono<=0){S.chrono=0;resumeTime();toast('Năng lượng thời gian đã cạn – thời gian trôi trở lại.');}}}
  else{S.chrono=Math.min(S.maxChrono,S.chrono+dt*3);S.min+=dt*S.speed;}
  movePlayer(dt);
- if(!S.stopped){updateNPCs(dt);updateCars(dt);}
+ if(!S.stopped){updateNPCs(dt);updateCars(dt);updateBubbles(dt);}
  updateLeaves(dt);updateShadow(dt);
  const st=STEP();if(st.tick&&!DLG.active)st.tick(dt);
 }
@@ -558,6 +790,13 @@ function drawFallRack(){ctx.save();ctx.translate(55*TS+8,5*TS+2);ctx.rotate(0.55
 function drawLeaf(l){const y=l.y+leafOff(l);const sw=Math.sin((leafT+l.ph)*3)*3;const x=l.x+sw;ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin((leafT+l.ph)*2)*0.6);ctx.fillStyle='#ffca28';ctx.beginPath();ctx.ellipse(0,0,3.5,1.8,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e65100';ctx.fillRect(-3,-.2,6,.5);ctx.restore();
  if(S.stopped){ctx.strokeStyle='rgba(255,236,120,.85)';ctx.lineWidth=.6;ctx.beginPath();ctx.arc(x,y,6+Math.sin(nowT*6),0,Math.PI*2);ctx.stroke();}}
 function drawClue(c){const p=TP(c.x,c.y);const r=4+Math.sin(nowT*5)*1.5;const g=ctx.createRadialGradient(p.x,p.y-6,0,p.x,p.y-6,r+7);g.addColorStop(0,'rgba(220,160,255,.7)');g.addColorStop(1,'rgba(199,125,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y-6,r+7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e6c2ff';ctx.beginPath();ctx.moveTo(p.x,p.y-6-r);ctx.lineTo(p.x+r*0.6,p.y-6);ctx.lineTo(p.x,p.y-6+r);ctx.lineTo(p.x-r*0.6,p.y-6);ctx.fill();}
+function drawOverlays(vw,vh){
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ for(const n of NPCS){if(!npcVisible(n))continue;if(n.x<camX-20||n.x>camX+vw+20||n.y<camY-30||n.y>camY+vh+30)continue;
+  if(n.asleep&&!S.stopped){const k=(nowT*0.7+n.x*0.01)%1;ctx.globalAlpha=1-k;ctx.fillStyle='#e8ecff';ctx.font='bold 6px sans-serif';ctx.fillText('z',n.x+5+k*4,n.y-24-k*8);ctx.font='bold 4px sans-serif';ctx.fillText('z',n.x+2+k*3,n.y-20-k*6);ctx.globalAlpha=1;}
+  if(hasNews(n)){const b=Math.sin(nowT*5)*1.2;ctx.fillStyle='#ffd54a';ctx.strokeStyle='#5a3d00';ctx.lineWidth=.7;ctx.beginPath();ctx.arc(n.x,n.y-28+b,4.2,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#4a2c00';ctx.font='bold 6px sans-serif';ctx.fillText('!',n.x,n.y-27.6+b);}
+  const bb=BUB[n.id];if(bb&&!S.stopped&&!hasNews(n)){ctx.font='5px sans-serif';const w=ctx.measureText(bb.text).width+6;const bx=n.x-w/2,by=n.y-34;ctx.globalAlpha=Math.min(1,bb.t*2);ctx.fillStyle='rgba(255,255,255,.93)';rr(bx,by,w,8,2.5);ctx.beginPath();ctx.moveTo(n.x-2,by+8);ctx.lineTo(n.x+2,by+8);ctx.lineTo(n.x,by+10.5);ctx.fill();ctx.fillStyle='#1a1d40';ctx.fillText(bb.text,n.x,by+4.3);ctx.globalAlpha=1;}}
+ ctx.textAlign='start';ctx.textBaseline='alphabetic';}
 function darkness(){const h=minOfDay()/60;if(h>=7&&h<17)return 0;if(h>=17&&h<19.5)return (h-17)/2.5*0.62;if(h>=19.5||h<5)return 0.62;return (7-h)/2*0.62;}
 function warmth(){const h=minOfDay()/60;if(h>=5&&h<8)return {c:'255,150,80',a:0.14*(1-Math.abs(h-6.3)/1.7)};if(h>=16&&h<19.5)return {c:'255,120,60',a:0.18*(1-Math.abs(h-18)/2)};return null;}
 let lc=null,lx=null;
@@ -582,7 +821,6 @@ function render(){
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#14301a';ctx.fillRect(0,0,cv.width,cv.height);
  ctx.setTransform(Q,0,0,Q,-camX*Q,-camY*Q);
  ctx.drawImage(mapC,0,0,ww,wh);
- // gợn nước
  const tw=S.stopped?0:nowT;ctx.fillStyle='rgba(200,235,255,.35)';for(let y=46;y<=51;y++)for(let x=17;x<=22;x++){const o=(Math.sin(tw*1.6+x*1.3+y*0.7)+1)*6;ctx.fillRect(x*TS+o,y*TS+4+((x+y)%3)*4,3,0.5);}
  cars.forEach(drawCar);
  const list=[];NPCS.forEach(n=>{if(npcVisible(n))list.push({y:n.y,d:()=>drawChar(n,n.id)});});
@@ -592,17 +830,17 @@ function render(){
  list.push({y:41*TS+15,d:drawTower});if(S.flags.rackFall)list.push({y:6*TS,d:drawFallRack});
  list.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
  if(S.leaves&&!S.stopped)S.leaves.forEach(l=>{if(!l.got)drawLeaf(l);});
- // bóng mây ban ngày
  if(DK<0.3&&!S.stopped){ctx.fillStyle='rgba(10,20,40,.07)';for(let i=0;i<4;i++){const cx=((nowT*6+i*420)%(ww+400))-200,cy=(i*331)%wh;ctx.beginPath();ctx.ellipse(cx,cy,90,40,0.3,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(cx+60,cy+20,60,30,0.2,0,Math.PI*2);ctx.fill();}}
- // ánh sáng & màu sắc theo giờ
  const w=warmth();if(w){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='rgba('+w.c+','+w.a+')';ctx.fillRect(0,0,cv.width,cv.height);}
  drawLighting(vw,vh);
  if(S.stopped){ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='saturation';ctx.fillStyle='#808080';ctx.fillRect(0,0,cv.width,cv.height);ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgba(70,60,170,.22)';ctx.fillRect(0,0,cv.width,cv.height);
   ctx.setTransform(Q,0,0,Q,-camX*Q,-camY*Q);
   if(S.leaves)S.leaves.forEach(l=>{if(!l.got)drawLeaf(l);});
   if(S.story==='c3_clues')CLUES.forEach(c=>{if(!S.clues[c.id])drawClue(c);});
+  if(cafeTableStep()||(()=>{const a=ARCS.find(x=>x.id==='mai');const s=arcOpen(a)&&arcStep(a);return s&&s.obj==='cafeTable'&&s.cond();})())drawClue({x:27,y:11});
   if(S.shadow&&!S.shadow.caught){const g=ctx.createRadialGradient(S.shadow.x,S.shadow.y-8,0,S.shadow.x,S.shadow.y-8,16);g.addColorStop(0,'rgba(199,125,255,.55)');g.addColorStop(1,'rgba(199,125,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(S.shadow.x,S.shadow.y-8,16,0,Math.PI*2);ctx.fill();drawChar(S.shadow,'shadow');}
   const g2=ctx.createRadialGradient(P.x,P.y-8,0,P.x,P.y-8,14);g2.addColorStop(0,'rgba(95,211,255,.45)');g2.addColorStop(1,'rgba(95,211,255,0)');ctx.fillStyle=g2;ctx.beginPath();ctx.arc(P.x,P.y-8,14,0,Math.PI*2);ctx.fill();drawChar(P,'hung');}
+ ctx.setTransform(Q,0,0,Q,-camX*Q,-camY*Q);drawOverlays(vw,vh);
  ctx.setTransform(Q,0,0,Q,0,0);
  if(ripple){ripple.t+=1/60;const r=(ripple.out?ripple.t:(0.6-ripple.t))/0.6*Math.max(vw,vh);ctx.strokeStyle='rgba(143,123,255,'+Math.max(0,1-ripple.t/0.6)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(P.x-camX,P.y-8-camY,Math.max(1,r),0,Math.PI*2);ctx.stroke();if(ripple.t>=0.6)ripple=null;}
  const tg=S.started?STEP().tgt():null;
@@ -615,7 +853,7 @@ function render(){
 /* ================== HUD ================== */
 let hudT=0;
 function updateHUD(){const m=minOfDay();$('#clk').textContent=pad(Math.floor(m/60))+':'+pad(m%60)+(S.stopped?' ■':'');
- $('#day').textContent=WD[dayNum()%7]+' · Ngày '+(dayNum()+1)+(S.stopped?' · THỜI GIAN NGỪNG':'');
+ $('#day').textContent=WD[dayNum()%7]+' · Ngày '+(dayNum()+1)+(S.stopped?' · THỜI GIAN NGỪNG':(isWeekend()?' · Cuối tuần':''));
  $('#cbar').style.width=(S.chrono/S.maxChrono*100).toFixed(1)+'%';$('#cval').textContent=S.ability?Math.floor(S.chrono)+' / '+S.maxChrono:'Chưa thức tỉnh';
  $('#bT').classList.toggle('on',S.stopped);document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===S.speed));
  updateObj();
@@ -627,28 +865,38 @@ function openModal(title,html,mount){MODAL=title;$('#mTitle').textContent=title;
 function closeModal(){MODAL=null;$('#modal').style.display='none';$('#mBody').innerHTML='';}
 function askYesNo(title,msg,yes){openModal(title,'<p>'+msg+'</p><div class="qbtn"><button type="button" id="ynY">Đồng ý</button><button type="button" id="ynN">Hủy</button></div>',b=>{b.querySelector('#ynY').addEventListener('click',()=>{closeModal();yes();});b.querySelector('#ynN').addEventListener('click',closeModal);});}
 function autoWalk(tx,ty,talkId){const s=tileOf(P);const p=bfs(s.x,s.y,clamp(tx,0,MW-1),clamp(ty,0,MH-1));if(p===null){toast('Không tìm được đường tới đó.');return false;}P.path=p;P.autoTalk=talkId||null;return true;}
-function openMap(){if(!S.started)return;openModal('Bản đồ thành phố','<canvas id="mapCv" aria-label="Bản đồ – chạm để tự động di chuyển"></canvas><div class="sm" style="margin-top:6px">Chạm vào bản đồ hoặc chọn địa điểm để nhân vật tự đi tới. Chấm vàng: mục tiêu · Chấm đỏ: bạn.</div><div class="qbtn">'+PLACES.map((p,i)=>'<button type="button" data-pl="'+i+'">'+p.n+'</button>').join('')+'</div>',b=>{
+function openMap(){if(!S.started)return;openModal('Bản đồ thành phố','<canvas id="mapCv" aria-label="Bản đồ – chạm để tự động di chuyển"></canvas><div class="sm" style="margin-top:6px">Chạm vào bản đồ hoặc chọn địa điểm để tự đi tới. Chấm vàng: mục tiêu chính · Chấm đỏ: bạn · Viền vàng: nhân vật có chuyện muốn kể.</div><div class="qbtn">'+PLACES.map((p,i)=>'<button type="button" data-pl="'+i+'">'+p.n+'</button>').join('')+'</div>',b=>{
  const mc=b.querySelector('#mapCv');mc.width=MW*TS;mc.height=MH*TS;const c=mc.getContext('2d');c.drawImage(mapC,0,0,MW*TS,MH*TS);
  TREES.forEach(t=>{c.fillStyle='#2f6e33';c.beginPath();c.arc(t.x*TS+8,t.y*TS+4,11,0,Math.PI*2);c.fill();});
- NPCS.forEach(n=>{if(!npcVisible(n))return;c.fillStyle=LOOKS[n.id].shirt;c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.arc(n.x,n.y-6,7,0,Math.PI*2);c.fill();c.stroke();});
+ NPCS.forEach(n=>{if(!npcVisible(n))return;const news=hasNews(n);c.fillStyle=LOOKS[n.id].shirt;c.strokeStyle=news?'#ffd54a':'#000';c.lineWidth=news?5:2;c.beginPath();c.arc(n.x,n.y-6,7,0,Math.PI*2);c.fill();c.stroke();});
  const tg=STEP().tgt();if(tg){c.fillStyle='#ffd54a';c.strokeStyle='#5a3d00';c.lineWidth=3;c.beginPath();c.arc(tg.x,tg.y-6,12,0,Math.PI*2);c.fill();c.stroke();}
  c.fillStyle='#ff1744';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(P.x,P.y-6,11,0,Math.PI*2);c.fill();c.stroke();
  c.font='bold 22px sans-serif';c.textAlign='center';PLACES.forEach(p=>{c.lineWidth=5;c.strokeStyle='rgba(0,0,0,.8)';c.strokeText(p.n,p.x*TS+8,p.y*TS-6);c.fillStyle='#fff';c.fillText(p.n,p.x*TS+8,p.y*TS-6);});
  mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect();const tx=Math.floor((e.clientX-r.left)/r.width*MW),ty=Math.floor((e.clientY-r.top)/r.height*MH);if(autoWalk(tx,ty)){closeModal();toast('Đang tự động di chuyển... (di chuyển tay để hủy)');}});
  b.querySelectorAll('[data-pl]').forEach(x=>x.addEventListener('click',()=>{const p=PLACES[+x.dataset.pl];if(autoWalk(p.x,p.y)){closeModal();toast('Đang tự động đi tới <b>'+p.n+'</b>');}}));});}
-function openJournal(){if(!S.started)return;const cur=STEP().ch;
- const rel=Object.keys(LOOKS).filter(k=>k!=='hung'&&k!=='shadow'&&(k!=='thoi'||S.flags.thoi)).map(k=>'<div>'+LOOKS[k].n+': '+'♥'.repeat(Math.min(10,S.rel[k]||0))+' <span class="sm">('+(S.rel[k]||0)+')</span></div>').join('');
- openModal('Nhật ký','<b>'+CH[cur]+'</b><div class="sm" style="margin:4px 0 8px">'+STEP().obj()+'</div><div class="list">'+[1,2,3,4,5].map(i=>'<div>'+(i<cur?'✔ ':i===cur?'▶ ':'🔒 ')+CH[i]+'</div>').join('')+'</div>'+(S.ending?'<p>Kết thúc đã đạt: <b>'+(S.ending==='free'?'Thời gian cho người thương':'Người Giữ Thời Gian')+'</b></p>':'')+
- '<h4>Mối quan hệ</h4><div class="list">'+rel+'</div><h4>Điều khiển</h4><div class="sm">WASD/mũi tên hoặc cần điều khiển: di chuyển · Chạm màn hình/bản đồ: tự đi tới · E/Space: tương tác · T: dừng/tiếp tục thời gian · M: bản đồ · J: nhật ký. Qua đường ở vạch kẻ trắng để xe dừng lại.</div>'+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let JTAB='story';
+function hearts(v){return '♥'.repeat(clamp(Math.floor(v/2),0,10))||'–';}
+function openJournal(tab){if(!S.started)return;JTAB=tab||JTAB;const cur=STEP().ch;let body='';
+ if(JTAB==='story'){body='<b>'+CH[cur]+'</b><div class="sm" style="margin:4px 0 8px">'+esc(STEP().obj())+'</div><div class="list">'+[1,2,3,4,5].map(i=>'<div class="'+(i<cur?'done':'')+'">'+(i<cur?'✔ ':i===cur?'▶ ':'🔒 ')+CH[i]+'</div>').join('')+'</div>'+(S.ending?'<p>Kết thúc đã đạt: <b>'+(S.ending==='free'?'Thời gian cho người thương':'Người Giữ Thời Gian')+'</b></p>':'')+
+  '<h4>Điều khiển</h4><div class="sm">WASD/mũi tên hoặc cần điều khiển: di chuyển · Chạm màn hình/bản đồ: tự đi tới · E/Space: tương tác · T: dừng/tiếp tục thời gian · M: bản đồ · J: nhật ký. Dấu ! vàng trên đầu nhân vật: họ có chuyện muốn kể. Chữ z: đang ngủ.</div>';}
+ else if(JTAB==='arcs'){body='<div class="sm">Mỗi tuyến diễn ra theo giờ giấc và địa điểm sinh hoạt thật của nhân vật. Làm theo gợi ý, nhân vật sẽ hiện dấu ! khi đúng lúc.</div><div class="list">'+ARCS.map(a=>{const open=arcOpen(a),st=ARC(a.id);
+  if(!open)return '<div class="done">🔒 <b>'+a.title+'</b> <span class="tag">'+LOOKS[a.npc].n+'</span><br><span class="sm">Mở khóa: '+a.lock+'</span></div>';
+  if(st.done)return '<div class="done">✔ <b>'+a.title+'</b> <span class="tag ok">Hoàn thành</span><br><span class="sm">'+a.reward+'</span></div>';
+  return '<div>▶ <b>'+a.title+'</b> <span class="tag go">Bước '+(st.s+1)+'/'+a.steps.length+'</span><br><span class="sm">'+a.steps[st.s].hint+'</span></div>';}).join('')+'</div>';}
+ else{body='<div class="sm">Hoạt động được cập nhật theo thời gian thực trong game.</div><div class="list">'+Object.keys(LOOKS).filter(k=>k!=='hung'&&k!=='shadow'&&(k!=='thoi'||S.flags.thoi)).map(k=>{const n=N(k);const L=LOOKS[k];const where=n.path&&n.path.length?'Đang di chuyển':areaName(n);
+  return '<div><b>'+L.n+'</b>'+(hasNews(n)?' <span class="tag go">Có chuyện muốn kể</span>':'')+' <span class="sm">· '+L.age+' tuổi · '+L.job+'</span><br><span class="sm">📍 '+where+' – '+(n.asleep?'Đang ngủ':actOf(n))+' · Thân thiết: '+hearts(relOf(k))+' ('+relOf(k)+')</span><br><span class="sm" style="opacity:.85">'+L.bio+'</span></div>';}).join('')+(past('c5_chase')||S.ending?'<div><b>Bóng Xám</b> <span class="sm">· '+LOOKS.shadow.bio+'</span></div>':'')+'</div>';}
+ openModal('Nhật ký','<div class="jtabs"><button type="button" data-jt="story" class="'+(JTAB==='story'?'on':'')+'">Cốt truyện</button><button type="button" data-jt="arcs" class="'+(JTAB==='arcs'?'on':'')+'">Tuyến nhân vật ('+ARCS.filter(a=>arcDone(a.id)).length+'/'+ARCS.length+')</button><button type="button" data-jt="ppl" class="'+(JTAB==='ppl'?'on':'')+'">Danh bạ</button></div>'+body+
  (STORE_OK?'':'<p class="sm" style="color:#ffcf7a">Trình duyệt đang chặn bộ nhớ lưu trữ – tiến trình chỉ được giữ trong phiên này. Hãy tải file về máy và mở bằng Edge/Chrome để lưu lâu dài.</p>')+
  '<div class="qbtn"><button type="button" id="jSave">Lưu game</button><button type="button" id="jReset">Chơi lại từ đầu</button></div>',b=>{
+ b.querySelectorAll('[data-jt]').forEach(x=>x.addEventListener('click',()=>openJournal(x.dataset.jt)));
  b.querySelector('#jSave').addEventListener('click',()=>{saveGame();toast('Đã lưu game.');});
  b.querySelector('#jReset').addEventListener('click',()=>{askYesNo('Chơi lại','Xóa tiến trình và chơi lại từ đầu?',()=>{store.del(SKEY);newGame();});});});}
 /* ================== LƯU ================== */
 const SKEY='kknd_pixel_v2';
 const RESUME={c1_push:'c1_server',c1_server:'c1_server',c4_save:'c4_cafe',c5_chase:'c5_reveal'};
 function saveGame(){if(!S||!S.started)return;try{const d=JSON.parse(JSON.stringify(Object.assign({},S,{stopped:false,forced:false,shadow:null})));d.story=RESUME[S.story]||S.story;if(d.story!==S.story)d.flags.rackFall=false;d.P={x:P.x,y:P.y,dir:P.dir};d.npcs=NPCS.map(n=>({id:n.id,x:n.x,y:n.y}));store.set(SKEY,JSON.stringify(d));}catch(e){}}
-function loadGame(){try{const raw=store.get(SKEY);if(!raw)return false;const d=JSON.parse(raw);if(!d||!d.story||!d.P)return false;S=Object.assign(newState(),d);S.stopped=false;S.forced=false;S.shadow=null;S.started=true;initNPCs();(d.npcs||[]).forEach(o=>{const n=N(o.id);if(n){n.x=o.x;n.y=o.y;}});P.x=d.P.x;P.y=d.P.y;P.dir=d.P.dir||'down';P.path=null;unstick(P);const s=STEP();if(s.enter)s.enter();cars=[];return true;}catch(e){return false;}}
+function loadGame(){try{const raw=store.get(SKEY);if(!raw)return false;const d=JSON.parse(raw);if(!d||!d.story||!d.P)return false;S=Object.assign(newState(),d);S.arcs=S.arcs||{};S.seen=S.seen||{};delete S.rel.nam;S.stopped=false;S.forced=false;S.shadow=null;S.started=true;initNPCs();(d.npcs||[]).forEach(o=>{const n=N(o.id);if(n){n.x=o.x;n.y=o.y;unstick(n);}});P.x=d.P.x;P.y=d.P.y;P.dir=d.P.dir||'down';P.path=null;unstick(P);const s=STEP();if(s.enter)s.enter();cars=[];return true;}catch(e){return false;}}
 function newGame(){S=newState();S.started=true;initNPCs();P.x=5*TS+8;P.y=6*TS+11;P.dir='down';P.path=null;cars=[];closeModal();DLG.active=false;$('#dlg').style.display='none';const s=STEP();if(s.enter)s.enter();$('#title').style.display='none';
  say([{who:null,t:'Thứ Hai, 06:00. Một buổi sáng bình thường ở thành phố của Đỗ Quốc Hưng – kỹ sư mạng tại YKK.'},{who:null,t:'Nhưng sáng nay, mọi chiếc đồng hồ trong nhà đều chạy chậm đúng 3 giây.'}]);DLG.shownAt=0;saveGame();}
 /* ================== ĐIỀU KHIỂN ================== */
@@ -663,7 +911,6 @@ window.addEventListener('keydown',e=>{if(!S||!S.started)return;
  else if(e.code==='KeyJ'){if(!DLG.active)openJournal();}});
 window.addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=false;});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;jx=jy=0;});
-// bỏ focus khỏi nút sau khi bấm để phím Space/Enter không kích hoạt lại nút
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('button'):null;if(b)setTimeout(()=>b.blur(),0);});
 $('#dlg').addEventListener('click',()=>advance());
 $('#bA').addEventListener('click',()=>interact());
