@@ -3191,5 +3191,121 @@ $('#money').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&S&
 
 boot();
 </script>
+<script>
+/* =====================================================================
+   BẢN CÂN BẰNG v6.1 – Khoảnh Khắc Ngưng Đọng
+   Dán đoạn này vào CUỐI file game (ngay trước </body>), bọc trong <script>...</script>.
+   Mọi thay đổi đều ghi đè có kiểm tra – nếu thiếu hàm nào, phần đó tự bỏ qua.
+   ===================================================================== */
+(function(){
+"use strict";
+const ok=n=>{try{return typeof eval(n)!=='undefined';}catch(e){return false;}};
+const need=['S','item','ITEM_DEF','takeItem','addItem','earn','econ','ensureEcon','ledger','likesOf','giftReact','giftName','relOf','addRel','RBASE','dayNum','minOfDay','toast','say','escH','logEv','vnd'];
+const missing=need.filter(n=>!ok(n));
+if(missing.length){console.warn('[Cân bằng v6.1] Thiếu:',missing.join(', '),'– bỏ qua bản vá.');return;}
+const BAL={
+ salary:450000,weekCost:1200000,          // lương ngày làm việc, chi phí sinh hoạt mỗi tuần
+ attFull:240,attHalf:60,                  // phút có mặt ở YKK (07:00–17:30) để nhận đủ / nửa lương
+ tkGood:60000,tkCap:4,                    // thưởng ticket xuất sắc, tối đa số ticket có thưởng mỗi ngày
+ sellRate:0.4,giftCD:3,repeatDays:7,
+ missInvite:-3,missBday:-2
+};
+window.BAL_V61=BAL;
+/* ---------- 1. Đồ ăn uống: ~1 năng lượng / 1.000đ ---------- */
+const FOOD={cafe_sua:[30000,30],tra_dao:[35000,30],banh_mi:[25000,25],com_hop:[45000,45],nuoc_tl:[25000,25],banh_bo:[40000,35]};
+ITEM_DEF.forEach(it=>{const f=FOOD[it.id];if(f){it.price=f[0];it.eff=f[1];it.desc='Hồi '+f[1]+' năng lượng thời gian.'+(it.id==='banh_bo'?' Món "đinh" của quán.':'');}});
+try{ITEMS_DIRTY=true;}catch(e){}
+/* ---------- 2. Giá trị quà tặng theo sở thích, giá, tính cách, quan hệ ---------- */
+const ORIG_TONE={oanh:'diu',khoa:'ngai',funagai:'jp',fukami:'jp',bo:'triet',me:'diu',tuan:'hai',tam:'hai',mai:'vui',thoi:'triet'};
+const GIFT_MULT={nghiem:0.7,jp:0.8,nhanh:0.9,triet:0.9,ngai:1,lo:1,diu:1.1,hai:1.1,vui:1.2,tre:1.2};
+const toneOf=id=>(typeof DBI!=='undefined'&&DBI[id]&&DBI[id].raw&&DBI[id].raw.tn)||ORIG_TONE[id]||'diu';
+function giftValue(id,it,mode,r,ctx){
+ let v=r==='like'?6:r==='ok'?3:-2;const p=+it.price||0;const tier=p>=300000?3:p>=150000?2:p>=50000?1:0;
+ if(r!=='dislike')v+=tier;
+ let awkward=false;if(ctx.rel<21&&p>=200000&&mode!=='bday'){awkward=true;v=Math.min(v,2);}
+ if(r!=='dislike')v=Math.round(v*(GIFT_MULT[ctx.tone]||1));
+ if(ctx.repeat&&r!=='dislike')v=Math.max(1,Math.floor(v/2));
+ if(mode==='bday'){v+=4;if(it.id==='banh_kem')v+=3;}
+ if(mode==='visit')v=r==='dislike'?0:v+1;
+ return {v,awkward};}
+window.giftValueV61=giftValue;
+function giftLineV61(id,r,it,o){const nm=it.n.toLowerCase();const D0=typeof DBI!=='undefined'&&DBI[id];const f=t=>D0&&typeof fill==='function'?fill(t,D0.raw):t.replace(/\{A\}/g,'anh').replace(/\{S\}/g,'mình');
+ if(o.awkward)return f('Ơ... '+nm+' đắt thế này, {S} ngại lắm. Mình mới quen mà, {A} đừng tốn kém vậy nhé.');
+ if(o.repeat&&r!=='dislike')return f('Lại '+nm+' à? Cảm ơn {A}, nhưng hôm trước {S} vừa nhận rồi đấy, hihi.');
+ if(r==='dislike')return f(pick(['À... '+nm+' à. Thật ra {S} không dùng món này. Nhưng cảm ơn {A}.','Cảm ơn {A}... món này không hợp với {S} lắm.']));
+ return typeof giftLine==='function'?giftLine(id,r,it):f('Cảm ơn {A} nhé!');}
+giveItem=function(id,itId,mode,done){ensureEcon();const it=item(itId);if(!it){toast('Không tìm thấy vật phẩm.');return;}
+ S.giftLog=S.giftLog||{};const d=dayNum();
+ if(mode==='normal'){const gk=S.gift[id];if(gk!==undefined&&d-gk<BAL.giftCD){toast('Bạn vừa tặng quà '+escH(giftName(id))+' cách đây chưa lâu. Thử lại sau '+(BAL.giftCD-(d-gk))+' ngày.',3500);return;}}
+ if(!takeItem(itId)){toast('Không còn món này trong túi đồ.');return;}
+ const r=giftReact(id,it);const lg=S.giftLog[id]||(S.giftLog[id]={});const repeat=lg[itId]!==undefined&&d-lg[itId]<BAL.repeatDays;
+ const o=giftValue(id,it,mode,r,{rel:relOf(id),tone:toneOf(id),repeat});o.repeat=repeat;lg[itId]=d;
+ addRel(id,o.v);if(typeof remember==='function')remember(id,r==='dislike'?'refuse':'gift',it.n);
+ S.likesSeen[id]=S.likesSeen[id]||{};{const LL=likesOf(id);(it.tags||[]).forEach(t=>{S.likesSeen[id][t]=LL.like.includes(t)?'like':(LL.dislike||[]).includes(t)?'dislike':'ok';});}
+ if(mode==='normal')S.gift[id]=d;if(mode==='bday')S.bday[id]=d;
+ logEv('Tặng '+it.n+' cho '+giftName(id)+(r==='like'?' (rất thích)':r==='dislike'?' (không thích)':'')+(o.awkward?' (ngại vì quá đắt)':''));PARTNER=id;
+ say([{who:'hung',t:'Tặng '+(mode==='bday'?'bạn món quà sinh nhật':'bạn')+' '+it.n.toLowerCase()+' này.'},{who:id,t:giftLineV61(id,r,it,o)}],()=>{
+  toast('Thân thiết với '+escH(giftName(id))+' '+(o.v>=0?'+':'')+o.v+(r==='like'?' · Họ rất thích món này!':r==='dislike'?' · Họ không thích món này.':'')+(o.repeat?' · Tặng trùng món':''),3800);if(typeof saveGame==='function')saveGame();if(done)done();});};
+/* ---------- 3. Lương theo chuyên cần, chi phí sinh hoạt, hậu quả lỡ hẹn ---------- */
+function dailyPass(pd){const wd=pd%7;
+ if(wd<5){const a=(S.att&&S.att[pd])||0;const st=S.storyDay&&S.storyDay[pd];const rate=st?1:a>=BAL.attFull?1:a>=BAL.attHalf?0.5:0;const pay=Math.round(BAL.salary*rate);
+  if(pay>0){earn(pay,'Lương ngày '+dmOf(pd)+(rate<1?' (nửa ngày)':''),true);toast('Lương ngày '+dmOf(pd)+': <b>+'+vnd(pay)+'</b>'+(rate<1?' (có mặt '+Math.round(a)+' phút – nửa ngày công)':''),3800);}
+  else{ledger(0,'Không có mặt ở công ty ngày '+dmOf(pd));toast('Ngày '+dmOf(pd)+' bạn không có mặt ở YKK – không có lương ngày này.',4200);}
+  logEv('Công ngày '+dmOf(pd)+': '+(st?'đủ (nhiệm vụ chính)':Math.round(a)+' phút')+' → '+vnd(pay));}
+ if(wd===6){S.money-=BAL.weekCost;ledger(-BAL.weekCost,'Chi phí sinh hoạt tuần (điện nước, đi chợ, xăng xe)');toast('Đã trả chi phí sinh hoạt tuần: <b>−'+vnd(BAL.weekCost)+'</b>'+(S.money<0?' · Số dư đang âm!':''),4200);logEv('Chi phí sinh hoạt tuần −'+vnd(BAL.weekCost));}
+ Object.entries(S.invH||{}).forEach(([id,v])=>{if(v.day===pd&&!v.done&&!v.missed){v.missed=true;addRel(id,BAL.missInvite);if(typeof remember==='function')remember(id,'refuse','lời mời tới nhà');logEv('Lỡ hẹn tới nhà '+giftName(id)+' ('+BAL.missInvite+')');toast(escH(giftName(id))+' đã chờ bạn tới ăn tối nhưng bạn không đến (thân thiết '+BAL.missInvite+').',4500);}});
+ if(typeof RAW!=='undefined'&&typeof dmOf==='function'){const dm=dmOf(pd);RAW.forEach(c=>{if(c.b===dm&&S.met&&S.met[c.i]&&relOf(c.i)>=61&&S.bday[c.i]!==pd){addRel(c.i,BAL.missBday);if(typeof remember==='function')remember(c.i,'refuse','sinh nhật');logEv('Quên sinh nhật '+c.n+' ('+BAL.missBday+')');}});}
+ if(S.att)Object.keys(S.att).forEach(k=>{if(+k<pd-14)delete S.att[k];});
+ if(S.storyDay)Object.keys(S.storyDay).forEach(k=>{if(+k<pd-14)delete S.storyDay[k];});
+ if(S.tkPaid)Object.keys(S.tkPaid).forEach(k=>{if(+k<pd-14)delete S.tkPaid[k];});}
+window.dailyPassV61=dailyPass;
+econTick=function(){if(!S||!S.started)return;ensureEcon();const d=dayNum();if(S.lastPay<0){S.lastPay=d;return;}let g=0;while(S.lastPay<d&&g++<60){const pd=S.lastPay;S.lastPay++;dailyPass(pd);}};
+/* ---------- 4. Ticket IT: xáo trộn đáp án, thưởng có giới hạn ---------- */
+function shuffleTickets(){if(typeof TT==='undefined')return;Object.values(TT).forEach(T=>{const a=T.ch;for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}});}
+shuffleTickets();
+if(typeof _resolveTicket==='function'){resolveTicket=function(t,o){_resolveTicket(t,o);const d=dayNum();S.tkPaid=S.tkPaid||{};const n=S.tkPaid[d]||0;const g=o[1]===1;
+ S.att=S.att||{};S.att[d]=(S.att[d]||0)+30;
+ if(g&&n<BAL.tkCap){S.tkPaid[d]=n+1;earn(BAL.tkGood,'Thưởng ticket '+t.id+' ('+(n+1)+'/'+BAL.tkCap+' hôm nay)');}
+ else setTimeout(()=>toast(g?'Đã đủ '+BAL.tkCap+' ticket có thưởng hôm nay – mọi người vẫn rất cảm kích!':'Cách xử lý chưa tối ưu nên không có thưởng ticket này.',3500),400);};}
+/* ---------- 5. Sự kiện nội bộ: thưởng theo mức thân thiết, ủng hộ thiện nguyện ---------- */
+if(typeof activeCo==='function'&&typeof coWho==='function'){let coT2=0;
+ coTick=function(dt){coT2-=dt;if(coT2>0)return;coT2=0.7;if(!S.started||S.stopped||DLG.active||MODAL)return;
+  for(const e of activeCo()){if(e.deptRoom)continue;const key=e.id+'_'+dayNum();if(S.evj[key])continue;if(P.scene!==e.at.scene||dist(P,TP(e.at.x,e.at.y))>150)continue;
+   S.evj[key]=1;const lines=e.lines.map(l=>{const mm=/^([a-z_]+):(.*)$/.exec(l);if(l.startsWith('*'))return {who:null,t:l.slice(1)};if(mm&&LOOKS[mm[1]])return {who:mm[1],t:mm[2]};return {who:null,t:l};});
+   const join=(donate)=>{const ids=[...coWho(e)].slice(0,40);let fr=0;ids.forEach(id=>{const v=relOf(id)>=41?2:1;if(v===2)fr++;addRel(id,v+(donate?1:0));if(typeof meet==='function')meet(id);if(typeof remember==='function')remember(id,'event',e.name);});(e.orig||[]).forEach(id=>addRel(id,1));
+    if(donate){S.money-=100000;ledger(-100000,'Ủng hộ '+e.name);addRel('adm_thao',3);}logEv('Tham gia sự kiện: '+e.name+(donate?' (ủng hộ 100.000đ)':''));
+    say(lines,()=>{toast('Đã tham gia <b>'+escH(e.name)+'</b>. Bạn bè +2, người khác +1'+(donate?' · Ủng hộ thêm +1 cho mọi người':'')+'.',4500);if(typeof saveGame==='function')saveGame();});};
+   const ch=[{t:'Tham gia',f:()=>join(false)}];if(e.id==='charity')ch.push({t:'Tham gia và ủng hộ 100.000đ',f:()=>{if(S.money<100000){toast('Không đủ tiền để ủng hộ.');join(false);return;}join(true);}});ch.push({t:'Để lúc khác',f:()=>{}});
+   say([{who:null,t:'Sự kiện: '+e.name},{who:'hung',t:'(Tham gia cùng mọi người?)',ch}]);return;}};}
+/* ---------- 6. Trò chuyện: người hướng nội thân chậm hơn ---------- */
+if(typeof empMenu==='function'){const _em=empMenu;empMenu=function(n){const d=dayNum();const first=S.talked[n.id]!==d;_em(n);if(first&&['ngai','nghiem','jp'].includes(toneOf(n.id)))addRel(n.id,-1);};}
+/* ---------- 7. Lời mời tới nhà: không trùng lịch ---------- */
+if(typeof homeInvite==='function'){const _hi=homeInvite;homeInvite=function(n){if(!_hi(n))return false;const sat=Math.floor(dayNum()/7)*7+5;return !Object.values(S.invH||{}).some(v=>v.day===sat&&!v.done&&!v.missed);};}
+/* ---------- 8. Quà được tặng lại không bán được; bán đồ 40% ---------- */
+if(typeof storyGift==='function'){storyGift=function(id){const L=likesOf(id);const all=Object.values(itemsDB());const pool=all.filter(it=>it.cat==='gift'&&(it.tags||[]).some(t=>L.like.includes(t))&&it.price<=200000);const it=pick(pool.length?pool:all.filter(i=>i.cat==='gift'&&i.price<=200000));if(!it)return;addItem(it.id);S.recv=S.recv||{};S.recv[it.id]=(S.recv[it.id]||0)+1;setTimeout(()=>toast(escH(giftName(id))+' tặng lại bạn <b>'+escH(it.n)+'</b> để cảm ơn (đã vào túi đồ, không bán được).',4500),600);};}
+const sellPrice=it=>Math.floor((+it.price||0)*BAL.sellRate);
+const sellable=id=>(S.bag[id]||0)>((S.recv&&S.recv[id])||0);
+openBag=function(fromJ){ensureEcon();const list=bagList();const near=nearbyPeople();
+ const head=fromJ?'<div class="jtabs">'+[['prof','Hồ sơ'],['cow','Đồng nghiệp'],['fr','Bạn bè'],['fam','Gia đình'],['work','Công việc'],['main','Nhiệm vụ chính'],['side','Nhiệm vụ phụ'],['ev','Sự kiện'],['cal','Lịch'],['rel','Quan hệ'],['bag','Túi đồ']].map(t=>'<button type="button" data-jt="'+t[0]+'" class="'+(t[0]==='bag'?'on':'')+'">'+t[1]+'</button>').join('')+'</div>':'';
+ const today=dayNum(),att=Math.round((S.att&&S.att[today])||0);
+ openModal(fromJ?'Nhật ký cuộc sống':'Túi đồ',head+'<div class="box"><b>Số dư: '+vnd(S.money)+'</b><div class="sm">Lương '+vnd(BAL.salary)+'/ngày làm việc nếu có mặt ở YKK ≥ '+BAL.attFull/60+' giờ (nửa lương nếu ≥ '+BAL.attHalf+' phút) · Hôm nay đã có mặt '+att+' phút'+(S.story!=='free'?' (đang làm nhiệm vụ chính – tính đủ công)':'')+'<br>Chi phí sinh hoạt '+vnd(BAL.weekCost)+' trừ cuối mỗi Chủ nhật · Thưởng ticket '+vnd(BAL.tkGood)+' (tối đa '+BAL.tkCap+'/ngày, hôm nay '+((S.tkPaid&&S.tkPaid[today])||0)+').</div></div>'+
+  '<div class="list">'+(list.length?list.map(id=>{const it=item(id);const sl=sellable(id);return '<div class="it row" style="flex-wrap:nowrap">'+ico(it)+'<div style="flex:1;min-width:0"><b>'+escH(it.n)+'</b> ×'+S.bag[id]+((S.recv&&S.recv[id])?' <span class="tag">'+S.recv[id]+' được tặng</span>':'')+'<br><span class="sm">'+escH(it.desc||'')+'</span></div><div class="row" style="justify-content:flex-end">'+(it.cat==='food'?'<button type="button" class="pri" data-use="'+id+'">Dùng</button>':'')+(near.length&&it.cat!=='special'?'<button type="button" data-give="'+id+'">Tặng</button>':'')+(sl?'<button type="button" data-sell="'+id+'">Bán '+vnd(sellPrice(it))+'</button>':'')+'</div></div>';}).join(''):'<div class="it sm">Túi đồ trống. Mua đồ ở Cửa hàng tiện lợi, quán cà phê, căng tin YKK hoặc máy bán hàng ở Pantry (đứng trước quầy và nhấn E).</div>')+'</div>'+
+  (near.length?'<div class="sm">Người ở gần có thể nhận quà: '+near.map(id=>escH(giftName(id))).join(', ')+'</div>':'<div class="sm">Lại gần một người (hoặc chọn "Tặng quà" khi trò chuyện) để tặng quà.</div>')+
+  '<div class="dept">Thu chi gần đây</div><div class="list">'+(S.ledger.slice(-12).reverse().map(l=>'<div class="it sm" style="padding:3px 8px">'+dmOf(l.d)+' '+m2s(l.m)+' · <b style="color:'+(l.v>=0?'#5ee6a0':'#ff8a9a')+'">'+(l.v>=0?'+':'−')+vnd(Math.abs(l.v))+'</b> · '+escH(l.t)+'</div>').join('')||'<div class="it sm">Chưa có giao dịch.</div>')+'</div>',b=>{
+  b.querySelectorAll('[data-jt]').forEach(x=>x.addEventListener('click',()=>{if(x.dataset.jt!=='prof')JSEL=null;openJournal(x.dataset.jt);}));
+  b.querySelectorAll('[data-use]').forEach(x=>x.addEventListener('click',()=>{const it=item(x.dataset.use);if(!takeItem(it.id))return;if(S.recv&&(S.recv[it.id]||0)>(S.bag[it.id]||0))S.recv[it.id]=S.bag[it.id]||0;const before=S.chrono;S.chrono=Math.min(S.maxChrono,S.chrono+(+it.eff||0));toast('Đã dùng '+escH(it.n)+(S.ability?' · Năng lượng thời gian +'+Math.round(S.chrono-before):' · Bạn thấy tỉnh táo hơn.'),2500);if(typeof saveGame==='function')saveGame();openBag(fromJ);}));
+  b.querySelectorAll('[data-sell]').forEach(x=>x.addEventListener('click',()=>{const it=item(x.dataset.sell);if(!sellable(it.id)||!takeItem(it.id))return;const p=sellPrice(it);earn(p,'Bán '+it.n,true);toast('Đã bán '+escH(it.n)+' (+'+vnd(p)+')',2000);if(typeof saveGame==='function')saveGame();openBag(fromJ);}));
+  b.querySelectorAll('[data-give]').forEach(x=>x.addEventListener('click',()=>{const iid=x.dataset.give;const ppl=nearbyPeople();closeModal();const give=id=>{giveItem(id,iid,'normal');if(S.recv&&S.recv[iid]>(S.bag[iid]||0))S.recv[iid]=S.bag[iid]||0;};if(ppl.length===1){give(ppl[0]);return;}say([{who:'hung',t:'(Tặng '+item(iid).n+' cho ai?)',ch:ppl.slice(0,8).map(id=>({t:giftName(id),f:()=>give(id)})).concat([{t:'Thôi',f:()=>{}}])}]);}));});};
+/* ---------- 9. Theo dõi chuyên cần & kẹp chỉ số quan hệ 0–100 ---------- */
+let accT=0;const _upd=update;
+update=function(dt){_upd(dt);if(!S||!S.started)return;
+ const d=dayNum();if(S.story!=='free'){S.storyDay=S.storyDay||{};S.storyDay[d]=1;}
+ if(!S.stopped&&!DLG.active&&!MODAL&&d%7<5){const m=minOfDay();if(m>=420&&m<1050&&typeof areaOf==='function'&&typeof isYKK==='function'&&isYKK(areaOf(P))){S.att=S.att||{};S.att[d]=(S.att[d]||0)+dt*S.speed;}}
+ if(S.tkSeq!==S._tkSeen){S._tkSeen=S.tkSeq;shuffleTickets();}
+ accT+=dt;if(accT>1){accT=0;for(const id in S.rel){const base=RBASE[id]!==undefined?RBASE[id]:(typeof DBI!=='undefined'&&DBI[id]?DBI[id].r0:10);const v=S.rel[id];if(typeof v!=='number'||!isFinite(v)){S.rel[id]=0;continue;}S.rel[id]=clamp(v,-base,100-base);}}};
+try{if(typeof econ==='function'){const E0=econ();BAL.salary=E0.salary;}}catch(e){}
+console.info('[Cân bằng v6.1] Đã áp dụng.');
+})();
+</script>
 </body>
 </html>
