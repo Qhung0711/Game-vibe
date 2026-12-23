@@ -1,0 +1,47 @@
+:root {
+  --bg-dark: #0b0818;
+  --bg-mid: #1c1438;
+  --gold: #f4c95d;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(ellipse at center, var(--bg-mid) 0%, var(--bg-dark) 75%);
+  font-family: "Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+  touch-action: none; overscroll-behavior: none;
+}
+#app { position: fixed; inset: 0; }
+#game-root {
+  position: absolute; inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display: flex; align-items: center; justify-content: center;
+}
+#game-root canvas {
+  display: block; touch-action: none;
+  border-radius: 0;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+}
+@media (min-aspect-ratio: 3/4) {
+  #game-root canvas { border-radius: 18px; }
+}
+#boot-loader {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px; color: var(--gold);
+  background: radial-gradient(ellipse at center, #2a1d55 0%, var(--bg-dark) 80%);
+  transition: opacity 0.4s ease; z-index: 5;
+}
+#boot-loader.hidden { opacity: 0; pointer-events: none; }
+.boot-title { font-size: 34px; font-weight: 900; letter-spacing: 3px; text-shadow: 0 3px 0 #6b3d0e, 0 0 24px rgba(244,201,93,.5); }
+.boot-sub { font-size: 14px; letter-spacing: 6px; color: #d9cfff; }
+.boot-bar { width: 180px; height: 8px; border-radius: 6px; background: #2b2150; overflow: hidden; margin-top: 14px; }
+.boot-bar span { display: block; height: 100%; width: 40%; background: linear-gradient(90deg, #f4c95d, #ff9e3d); animation: load 1s ease-in-out infinite alternate; }
+@keyframes load { from { transform: translateX(-60%); } to { transform: translateX(200%); } }
+#rotate-hint { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  #rotate-hint {
+    display: flex; position: absolute; inset: 0; z-index: 10; align-items: center; justify-content: center;
+    background: var(--bg-dark); color: #fff; font-size: 18px; text-align: center; padding: 24px;
+  }
+}

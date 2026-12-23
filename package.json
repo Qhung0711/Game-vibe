@@ -1,0 +1,24 @@
+{
+  "name": "hero-merge-legends-awaken",
+  "private": true,
+  "version": "0.1.0",
+  "description": "HERO MERGE – LEGENDS AWAKEN: Mobile RPG (Merge + Idle + Auto Battle) built with Phaser 3",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npm run build && npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.4.3",
+    "@capacitor/core": "^8.4.3",
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.4.3",
+    "vite": "^7.3.8"
+  }
+}
