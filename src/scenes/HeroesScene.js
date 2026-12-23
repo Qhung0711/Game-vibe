@@ -9,6 +9,7 @@ import Inventory from '../inventory/InventorySystem.js';
 import FormationSystem from '../battle/FormationSystem.js';
 import { HEROES } from '../data/heroes.js';
 import { RARITIES } from '../data/elements.js';
+import { equipmentIcon } from '../ui/Badges.js';
 import { createHeroCard } from '../ui/HeroCard.js';
 import { openHeroDetail } from '../ui/HeroDetailModal.js';
 import ScrollArea from '../ui/ScrollArea.js';
@@ -56,23 +57,22 @@ export default class HeroesScene extends BaseScreen {
     const owned = HeroCollection.sortedByPower();
     const totalPower = owned.reduce((s, h) => s + computeHeroPower(h), 0);
     this.summary.setText(`Sở hữu ${owned.length}/${HEROES.length} · Tổng lực chiến ${formatNumber(totalPower)}`);
-    const rarOrder = { SSR: 0, SR: 1, R: 2 };
-    const locked = HEROES.filter((h) => !HeroCollection.owns(h.id)).sort((a, b) => rarOrder[a.rarity] - rarOrder[b.rarity]);
-    const cols = 3, cw = 206, ch = 270, gap = 16;
+    const locked = HEROES.filter((h) => !HeroCollection.owns(h.id)).sort((a, b) => RARITIES[b.rarity].order - RARITIES[a.rarity].order);
+    const cols = 2, cw = 310, ch = 400, gap = 26;
     const startX = (this.W - (cols * cw + (cols - 1) * gap)) / 2 + cw / 2;
     const entries = [...owned.map((o) => ({ owned: o })), ...locked.map((d) => ({ heroId: d.id }))];
     entries.forEach((e, i) => {
       const x = startX + (i % cols) * (cw + gap);
-      const y = 12 + ch / 2 + Math.floor(i / cols) * (ch + gap);
+      const y = 26 + ch / 2 + Math.floor(i / cols) * (ch + gap);
       const card = createHeroCard(this, x, y, cw, ch, { owned: e.owned, heroId: e.heroId, selected: e.owned && FormationSystem.isInTeam(e.owned.uid) });
       makeTappable(card, () => {
         if (e.owned) openHeroDetail(this, e.owned.uid, () => this.setTab('heroes'));
-        else this.toast('Triệu hồi ở HOME để mở khóa anh hùng này', 'info');
+        else openHeroDetail(this, null, null, e.heroId);
       }, { clip: this.scroll.rect });
       this.scroll.add(card);
     });
     const rows = Math.ceil(entries.length / cols);
-    this.scroll.setContentHeight(24 + rows * (ch + gap));
+    this.scroll.setContentHeight(40 + rows * (ch + gap));
   }
 
   renderItems() {
@@ -89,7 +89,7 @@ export default class HeroesScene extends BaseScreen {
       const h = 116;
       const c = this.add.container(0, y);
       c.add(panel(this, 24, 0, W - 48, h, { fill: COLORS.panel, border: COLORS.borderSoft, radius: 18 }));
-      c.add(this.add.image(84, h / 2, icon).setDisplaySize(76, 76));
+      c.add(typeof icon === 'function' ? icon(84, h / 2) : this.add.image(84, h / 2, icon).setDisplaySize(76, 76));
       c.add(txt(this, 140, 34, name, 24, color, { originX: 0 }));
       c.add(txt(this, 140, 76, desc, 18, TEXT.soft, { originX: 0, wrap: W - 340, align: 'left' }));
       c.add(txt(this, W - 50, h / 2, right, 26, TEXT.gold, { originX: 1 }));
@@ -112,7 +112,8 @@ export default class HeroesScene extends BaseScreen {
     section('Trang bị');
     equips.forEach((e) => {
       const stats = Object.entries(e.def.stats).map(([k, v]) => `+${v} ${k.toUpperCase()}`).join('  ');
-      row(e.def.icon, e.def.name, `${stats} · Mặc trang bị mở ở giai đoạn sau`, e.def.rarity, `#${RARITIES[e.def.rarity].color.toString(16).padStart(6, '0')}`);
+      const rar = RARITIES[e.def.rarity];
+      row((x, yy) => equipmentIcon(this, x, yy, e.def, { size: 84 }), e.def.name, `${stats} · Mặc trang bị mở ở giai đoạn sau`, rar.name, `#${rar.color.toString(16).padStart(6, '0')}`);
     });
     this.scroll.setContentHeight(y + 20);
   }

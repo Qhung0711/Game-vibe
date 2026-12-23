@@ -1,4 +1,4 @@
-# HERO MERGE – LEGENDS AWAKEN (Giai đoạn 1)
+# HERO MERGE – LEGENDS AWAKEN (Giai đoạn 1 + 2)
 
 Game Mobile RPG kết hợp **Merge + Idle + Auto Battle**, màn hình dọc 9:16, xây dựng bằng **Phaser 3 + JavaScript ES6 + Vite**, lưu game bằng **LocalStorage**, sẵn cấu hình **Capacitor** cho Android.
 
@@ -62,3 +62,45 @@ Cài đặt (chạm avatar): đổi tên, bật/tắt âm thanh và rung, lưu n
 
 ## Debug (chỉ khi `npm run dev`)
 Trong console trình duyệt: `__HERO_MERGE__.GameState.player` để xem dữ liệu người chơi.
+
+---
+
+## Giai đoạn 2 – Đồ họa, nhân vật & hiệu ứng
+
+### 6 hệ phái · 6 anh hùng khởi đầu
+| Anh hùng | Hệ phái | Độ hiếm | Vũ khí / phong cách | Hào quang |
+|---|---|---|---|---|
+| Blaze Knight | WARRIOR | Rare | Đại kiếm lửa, giáp đỏ đen | Tàn lửa |
+| Luna Witch | MAGE | Rare | Trượng trăng khuyết, váy tím, mũ phù thủy | Sao ma thuật |
+| Sylvan | ARCHER | Common | Cung xanh dây leo, áo rừng, tai elf | Lá & ánh sáng |
+| Shadow | ASSASSIN | Epic | Song đao, áo choàng đen, khăn che mặt | Khói bóng tối |
+| Aegis | PALADIN | Legendary | Kiếm & khiên vàng, giáp thánh, mũ cánh | Ánh sáng thánh |
+| Mortis | NECROMANCER | Mythic | Lưỡi hái, áo choàng tím đen | Linh hồn |
+
+Mỗi anh hùng có bản vẽ riêng (`src/heroes/art/<id>.js`) – không dùng chung một mẫu rồi đổi màu.
+
+### Hệ thống hình ảnh nhân vật
+- Nhân vật được vẽ thành **từng bộ phận** (áo choàng, 2 chân, thân, đầu, 2 tay, vũ khí, khiên/cung) bằng Canvas2D, độ phân giải x2.
+- `HeroRig` ghép bộ phận thành nhân vật động (cutout animation) theo khung xương chung `RigConfig.js`.
+- Texture sinh ra mỗi anh hùng: `rig_<id>_*` (bộ phận), `hero_<id>` (sprite toàn thân), `portrait_<id>` (chân dung), `avatar_<id>` (avatar tròn).
+- Animation (`src/heroes/rig/clips.js`): **Idle, Attack, Skill, Hit, Death, Summon** – riêng theo hệ phái.
+- Hiệu ứng kỹ năng & đạn bay: `src/battle/fx/SkillFX.js`; hạt hào quang: `src/assets/AuraParticles.js`.
+
+### Độ hiếm (5 cấp)
+Common (xám) · Rare (xanh dương) · Epic (tím) · Legendary (vàng) · Mythic (đỏ).
+Mỗi cấp có khung thẻ riêng (`ui/rarity/CardFrames.js`), ánh sáng riêng và hiệu ứng xuất hiện riêng (`ui/rarity/RarityFX.js`).
+
+### UI mới
+Hero Card, Hero Detail (sân khấu nhân vật + nút xem thử 6 animation), Hero Portrait, Rarity/Level/Star/Class Badge, Skill Icon, Equipment Icon (`ui/Badges.js`, `assets/EmblemPainter.js`).
+
+### Tối ưu
+- Mọi texture tạo **một lần** lúc khởi động và dùng lại; khung thẻ được cache theo kích thước.
+- Animation nhân vật nội suy keyframe trong 1 hàm update/nhân vật (không tạo tween cho từng bộ phận); tự bỏ qua khi ẩn.
+- Ô merge, thẻ danh sách dùng ảnh tĩnh (chân dung/sprite); chỉ HOME (tối đa 3), BATTLE và Hero Detail dùng nhân vật động.
+- Trong trận, hạt hào quang chỉ bật cho tối đa 3 anh hùng.
+
+### Lưu game
+Save Giai đoạn 1 (version 1) được **tự động chuyển đổi** sang anh hùng mới (gộp bản trùng, giữ cấp/sao cao nhất, cập nhật đội hình, bàn merge, avatar).
+
+### Công cụ xem trước đồ họa (dev)
+Chạy `npm run dev` rồi mở `http://localhost:5173/art-preview.html` để xem toàn bộ 6 nhân vật và các khung hình animation mà không cần vào game.

@@ -215,13 +215,13 @@ export function floatText(scene, x, y, str, color = TEXT.gold, size = 28, icon =
 }
 
 /** Hiệu ứng tia sáng nổ tung. */
-export function burst(scene, x, y, color = 0xffe08a, count = 14) {
-  const glow = scene.add.image(x, y, 'fx_glow').setTint(color).setScale(0.2).setDepth(850).setBlendMode(Phaser.BlendModes.ADD);
+export function burst(scene, x, y, color = 0xffe08a, count = 14, depth = 850) {
+  const glow = scene.add.image(x, y, 'fx_glow').setTint(color).setScale(0.2).setDepth(depth).setBlendMode(Phaser.BlendModes.ADD);
   scene.tweens.add({ targets: glow, scale: 1.1, alpha: 0, duration: 520, ease: 'Cubic.easeOut', onComplete: () => glow.destroy() });
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2 + Math.random() * 0.4;
     const d = 60 + Math.random() * 70;
-    const s = scene.add.image(x, y, 'fx_spark').setTint(color).setScale(0.6 + Math.random() * 0.8).setDepth(851).setBlendMode(Phaser.BlendModes.ADD);
+    const s = scene.add.image(x, y, 'fx_spark').setTint(color).setScale(0.6 + Math.random() * 0.8).setDepth(depth + 1).setBlendMode(Phaser.BlendModes.ADD);
     scene.tweens.add({ targets: s, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, alpha: 0, scale: 0.1, duration: 500 + Math.random() * 300, ease: 'Cubic.easeOut', onComplete: () => s.destroy() });
   }
 }

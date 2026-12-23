@@ -15,6 +15,11 @@ import { getHeroDef } from '../data/heroes.js';
 import { ELEMENTS, RARITIES, TIER_COLORS, TIER_NAMES } from '../data/elements.js';
 import { IDLE_TICK_SECONDS, idleGoldPerTick, MAX_TIER } from '../data/progression.js';
 import { Button, txt, panel, makeTappable, starRow, floatText, burst } from '../ui/UIKit.js';
+import HeroRig from '../heroes/rig/HeroRig.js';
+import { heroPortrait } from '../ui/HeroVisuals.js';
+import { cardFrameKey, cardBgKey } from '../ui/rarity/CardFrames.js';
+import { playAppear } from '../ui/rarity/RarityFX.js';
+import { rarityBadge } from '../ui/Badges.js';
 import { openAltarModal } from '../ui/AltarModal.js';
 import { COLORS, TEXT } from '../ui/Theme.js';
 import { formatNumber } from '../utils/format.js';
@@ -99,16 +104,18 @@ export default class HomeScene extends BaseScreen {
     const team = FormationSystem.heroes().filter(Boolean).slice(0, 3);
     const groundY = this.gridY - 8;
     const avail = groundY - (top + 112);
-    const baseScale = Phaser.Math.Clamp(avail / 240, 0.5, 1.05);
-    const xs = team.length === 1 ? [this.W / 2] : team.length === 2 ? [this.W / 2 - 110, this.W / 2 + 110] : [this.W / 2 - 200, this.W / 2, this.W / 2 + 200];
-    team.forEach((h, i) => {
+    const baseScale = Phaser.Math.Clamp(avail / 300, 0.45, 0.95);
+    const xs = team.length === 1 ? [this.W / 2] : team.length === 2 ? [this.W / 2 - 120, this.W / 2 + 120] : [this.W / 2 - 210, this.W / 2 - 10, this.W / 2 + 200];
+    // Nhân vật động (HeroRig) – tối đa 3 để giữ hiệu năng
+    this.showcase = team.map((h, i) => {
       const def = getHeroDef(h.heroId);
       const isCenter = team.length === 3 ? i === 1 : true;
       const s = baseScale * (isCenter ? 1 : 0.88);
-      const glow = this.add.image(xs[i], groundY - 30, 'fx_glow').setTint(ELEMENTS[def.element].color).setAlpha(0.45).setScale(0.9 * s, 0.35 * s);
-      const img = this.add.image(xs[i], groundY, `hero_${h.heroId}`).setOrigin(0.5, 0.95).setScale(s);
-      this.tweens.add({ targets: img, scaleY: s * 1.03, y: groundY - 4, duration: 900 + i * 120, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      this.tweens.add({ targets: glow, alpha: 0.2, duration: 1300, yoyo: true, repeat: -1 });
+      const glow = this.add.image(xs[i], groundY - 20, 'fx_glow').setTint(ELEMENTS[def.element].color).setAlpha(0.4).setScale(1.0 * s, 0.32 * s);
+      this.tweens.add({ targets: glow, alpha: 0.18, duration: 1300, yoyo: true, repeat: -1 });
+      const rig = new HeroRig(this, xs[i], groundY, h.heroId, { scale: s });
+      rig.setDepth(isCenter ? 3 : 2);
+      return rig;
     });
     if (!team.length) {
       txt(this, this.W / 2, (top + 120 + groundY) / 2, 'Chưa có đội hình.\nVào BATTLE để chọn anh hùng!', 24, '#ffffff', { wrap: 520 });
@@ -147,21 +154,21 @@ export default class HomeScene extends BaseScreen {
     const def = getHeroDef(unit.heroId);
     const tc = TIER_COLORS[unit.tier];
     const c = this.add.container(x, y);
-    const g = this.add.graphics();
-    g.fillStyle(tint(tc, -0.55), 1); g.fillRoundedRect(-CELL / 2 + 4, -CELL / 2 + 4, CELL - 8, CELL - 8, 16);
-    g.fillStyle(ELEMENTS[def.element].color, 0.28); g.fillCircle(0, -4, CELL * 0.38);
-    g.fillStyle(0xffffff, 0.08); g.fillRoundedRect(-CELL / 2 + 8, -CELL / 2 + 8, CELL - 16, CELL * 0.4, 12);
-    g.lineStyle(4, tc, 1); g.strokeRoundedRect(-CELL / 2 + 4, -CELL / 2 + 4, CELL - 8, CELL - 8, 16);
-    const img = this.add.image(0, -6, `hero_${unit.heroId}`).setScale((CELL * 0.98) / 260);
+    const inner = CELL - 8;
+    // thẻ mini: nền nguyên tố + chân dung + khung độ hiếm
+    const bg = this.add.image(0, 0, cardBgKey(this, def.element, def.rarity, inner, inner)).setScale(0.5);
+    const img = heroPortrait(this, 0, -2, unit.heroId, inner - 8);
+    const shade = this.add.graphics();
+    shade.fillStyle(0x0a0614, 0.7); shade.fillRect(-inner / 2 + 5, inner / 2 - 30, inner - 10, 25);
+    const frame = this.add.image(0, 0, cardFrameKey(this, def.rarity, inner, inner)).setScale(0.5);
     const badge = this.add.graphics();
+    badge.fillStyle(0x000000, 0.45); badge.fillCircle(-CELL / 2 + 21, -CELL / 2 + 23, 15);
     badge.fillStyle(tc, 1); badge.fillCircle(-CELL / 2 + 20, -CELL / 2 + 20, 15);
     badge.lineStyle(3, 0x1a1030, 1); badge.strokeCircle(-CELL / 2 + 20, -CELL / 2 + 20, 15);
     const tierT = txt(this, -CELL / 2 + 20, -CELL / 2 + 20, String(unit.tier), 18, '#ffffff');
-    const rar = this.add.graphics();
-    rar.fillStyle(RARITIES[def.rarity].color, 1); rar.fillRoundedRect(CELL / 2 - 46, -CELL / 2 + 8, 38, 20, 7);
-    const rarT = txt(this, CELL / 2 - 27, -CELL / 2 + 18, def.rarity, 13, '#ffffff');
+    const rar = rarityBadge(this, CELL / 2 - 22, -CELL / 2 + 20, def.rarity, { size: 'sm' }).setScale(0.85);
     const stars = starRow(this, 0, CELL / 2 - 18, unit.tier, unit.tier, 20);
-    c.add([g, img, badge, tierT, rar, rarT, stars]);
+    c.add([bg, img, shade, frame, badge, tierT, rar, stars]);
     c.setSize(CELL, CELL);
     c.setInteractive({ draggable: true, useHandCursor: true });
     c.slotIndex = index;
@@ -271,9 +278,11 @@ export default class HomeScene extends BaseScreen {
       v.setScale(0);
       this.tweens.add({ targets: v, scale: 1, duration: 380, ease: 'Back.easeOut' });
     }
-    burst(this, c.x, c.y, RARITIES[def.rarity].color, def.rarity === 'SSR' ? 26 : 14);
-    if (r.isNew) this.toast(`Anh hùng mới: ${def.name} (${def.rarity})!`, 'reward');
-    else if (def.rarity !== 'R') this.toast(`Triệu hồi ${def.rarity}: ${def.name}`, 'success');
+    // hiệu ứng xuất hiện riêng theo độ hiếm
+    playAppear(this, c.x, c.y, def.rarity, { scale: this.cell / 150 });
+    const rn = RARITIES[def.rarity].name;
+    if (r.isNew) this.toast(`Anh hùng mới: ${def.name} (${rn})!`, 'reward');
+    else if (def.rarity !== 'common') this.toast(`Triệu hồi ${rn}: ${def.name}`, 'success');
   }
 
   refreshUI() {

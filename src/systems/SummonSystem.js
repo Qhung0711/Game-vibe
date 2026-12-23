@@ -15,8 +15,12 @@ const SummonSystem = {
   },
 
   rollHero(premium = false) {
-    const weights = premium ? { R: 0, SR: 80, SSR: 20 } : Object.fromEntries(Object.entries(RARITIES).map(([k, v]) => [k, v.weight]));
-    const rarity = weightedPick(Object.entries(weights).filter(([, w]) => w > 0).map(([value, weight]) => ({ value, weight })));
+    // Chỉ xét các độ hiếm đang có anh hùng trong danh mục.
+    const available = Object.values(RARITIES).filter((r) => HEROES.some((h) => h.rarity === r.key));
+    const entries = available
+      .map((r) => ({ value: r.key, weight: premium ? r.premiumWeight : r.weight }))
+      .filter((e) => e.weight > 0);
+    const rarity = weightedPick(entries);
     return pick(HEROES.filter((h) => h.rarity === rarity));
   },
 

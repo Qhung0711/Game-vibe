@@ -13,7 +13,7 @@ export const LAYOUT = {
 export const FONT = '"Trebuchet MS", "Segoe UI", Roboto, Arial, sans-serif';
 
 export const SAVE_KEY = 'heromerge_legends_save_v1';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const AUTOSAVE_INTERVAL_MS = 15000;
 
 /** Tính chiều cao logic từ kích thước vùng chứa (đã trừ safe-area). */

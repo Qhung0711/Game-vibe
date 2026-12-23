@@ -56,7 +56,7 @@ const BattleController = {
       .map(({ heroUid }) => {
         const h = GameState.player.heroCollection.find((x) => x.uid === heroUid);
         const def = getHeroDef(h.heroId);
-        return { key: h.uid, name: def.name, role: def.role, element: def.element, texture: `hero_${h.heroId}`, stats: computeHeroStats(h) };
+        return { key: h.uid, heroId: h.heroId, name: def.name, role: def.role, element: def.element, texture: `hero_${h.heroId}`, stats: computeHeroStats(h) };
       });
   },
 

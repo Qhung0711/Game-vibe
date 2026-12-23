@@ -5,14 +5,14 @@ import { SAVE_VERSION } from '../core/config.js';
  * Dữ liệu mặc định cho người chơi mới (kèm dữ liệu mẫu để không màn hình nào trống).
  */
 export function createDefaultPlayer() {
-  const kael = { uid: uid('h'), heroId: 'kael', level: 3, exp: 0, stars: 1 };
-  const lyra = { uid: uid('h'), heroId: 'lyra', level: 2, exp: 0, stars: 1 };
-  const thorn = { uid: uid('h'), heroId: 'thorn', level: 2, exp: 0, stars: 1 };
+  const kael = { uid: uid('h'), heroId: 'blaze_knight', level: 3, exp: 0, stars: 1 };
+  const lyra = { uid: uid('h'), heroId: 'luna_witch', level: 2, exp: 0, stars: 1 };
+  const thorn = { uid: uid('h'), heroId: 'sylvan', level: 2, exp: 0, stars: 1 };
 
   return {
     id: uid('P').toUpperCase(),
     username: 'Hiệp Sĩ Mới',
-    avatar: 'kael',
+    avatar: 'blaze_knight',
     level: 1,
     experience: 0,
     gold: 1500,
@@ -41,12 +41,12 @@ export function createDefaultPlayer() {
     mergeBoard: {
       altarLevel: 1,
       slots: [
-        { id: uid('u'), heroId: 'kael', tier: 1 },
-        { id: uid('u'), heroId: 'kael', tier: 1 },
+        { id: uid('u'), heroId: 'blaze_knight', tier: 1 },
+        { id: uid('u'), heroId: 'blaze_knight', tier: 1 },
         null,
-        { id: uid('u'), heroId: 'lyra', tier: 1 },
+        { id: uid('u'), heroId: 'luna_witch', tier: 1 },
         null, null, null, null,
-        { id: uid('u'), heroId: 'thorn', tier: 2 },
+        { id: uid('u'), heroId: 'sylvan', tier: 2 },
         null, null, null
       ]
     },

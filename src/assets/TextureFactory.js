@@ -1,7 +1,10 @@
 import { HEROES } from '../data/heroes.js';
 import { ENEMIES } from '../data/enemies.js';
 import { ELEMENTS } from '../data/elements.js';
-import { drawCharacter, CHAR_W, CHAR_H } from '../heroes/HeroArtist.js';
+import { drawCharacter, CHAR_W, CHAR_H } from '../battle/EnemyArtist.js';
+import { buildHeroTextures } from '../heroes/HeroTextureBuilder.js';
+import { generateFxTextures } from './FxPainter.js';
+import { generateEmblems } from './EmblemPainter.js';
 import { ICON_PAINTERS, ICON_SIZE, paintElementOrb } from './IconPainter.js';
 import { numToHex } from './canvasUtils.js';
 import {
@@ -23,11 +26,11 @@ function canvasTex(scene, key, w, h, paint) {
 }
 
 export function generateAllTextures(scene) {
-  // Nhân vật
-  for (const h of HEROES) {
-    const tex = canvasTex(scene, `hero_${h.id}`, CHAR_W, CHAR_H, (ctx) => drawCharacter(ctx, h.art));
-    makeAvatar(scene, `avatar_${h.id}`, tex.getSourceImage(), ELEMENTS[h.element].color);
-  }
+  // Anh hùng: ghép từ bộ phận (rig) + sprite toàn thân + chân dung + avatar
+  for (const h of HEROES) buildHeroTextures(scene, h.id);
+  generateFxTextures(scene);
+  generateEmblems(scene);
+  // Quái vật (giữ phong cách chibi của Giai đoạn 1)
   for (const e of ENEMIES) {
     canvasTex(scene, `enemy_${e.id}`, CHAR_W, CHAR_H, (ctx) => drawCharacter(ctx, e.art));
   }
@@ -54,19 +57,5 @@ export function generateAllTextures(scene) {
     const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
     g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(0.5, 'rgba(255,255,255,0.25)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
-  });
-}
-
-function makeAvatar(scene, key, src, ringColor) {
-  const S = 112;
-  canvasTex(scene, key, S, S, (ctx) => {
-    ctx.save();
-    ctx.beginPath(); ctx.arc(S / 2, S / 2, S / 2 - 4, 0, Math.PI * 2); ctx.closePath();
-    const bg = ctx.createRadialGradient(S / 2, S / 3, 4, S / 2, S / 2, S / 2);
-    bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, numToHex(ringColor));
-    ctx.fillStyle = bg; ctx.fill();
-    ctx.clip();
-    ctx.drawImage(src, 110 - 72, 104 - 74, 144, 144, 0, 4, S, S);
-    ctx.restore();
   });
 }

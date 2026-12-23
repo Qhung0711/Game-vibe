@@ -14,6 +14,8 @@ import { ELEMENTS } from '../data/elements.js';
 import { rewardEntries } from '../systems/RewardSystem.js';
 import AudioSystem from '../systems/AudioSystem.js';
 import { createHeroCard } from '../ui/HeroCard.js';
+import { heroPortrait } from '../ui/HeroVisuals.js';
+import { cardFrameKey, cardBgKey } from '../ui/rarity/CardFrames.js';
 import ScrollArea from '../ui/ScrollArea.js';
 import Modal from '../ui/Modal.js';
 import { Button, txt, panel, makeTappable, burst } from '../ui/UIKit.js';
@@ -108,11 +110,12 @@ export default class BattleScene extends BaseScreen {
       const g = this.add.graphics();
       if (h) {
         const def = getHeroDef(h.heroId);
-        g.fillStyle(tint(ELEMENTS[def.element].color, -0.5), 1); g.fillRoundedRect(-size / 2, -size / 2, size, size, 16);
-        g.lineStyle(3, 0x7dff8a, 1); g.strokeRoundedRect(-size / 2, -size / 2, size, size, 16);
+        c.add(this.add.image(0, 0, cardBgKey(this, def.element, def.rarity, size, size)).setScale(0.5));
+        c.add(heroPortrait(this, 0, -4, h.heroId, size - 10));
+        g.fillStyle(0x0a0614, 0.7); g.fillRect(-size / 2 + 6, size / 2 - 26, size - 12, 20);
         c.add(g);
-        c.add(this.add.image(0, -6, `hero_${h.heroId}`).setScale((size * 0.9) / 260));
-        c.add(txt(this, 0, size / 2 - 12, `Lv ${h.level}`, 15, TEXT.gold));
+        c.add(this.add.image(0, 0, cardFrameKey(this, def.rarity, size, size)).setScale(0.5));
+        c.add(txt(this, 0, size / 2 - 16, `Lv ${h.level}`, 15, TEXT.gold));
       } else {
         g.fillStyle(0x000000, 0.45); g.fillRoundedRect(-size / 2, -size / 2, size, size, 16);
         g.lineStyle(2, 0x5ad0ff, 0.6); g.strokeRoundedRect(-size / 2, -size / 2, size, size, 16);
